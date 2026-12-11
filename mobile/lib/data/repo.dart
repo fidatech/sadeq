@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
@@ -278,7 +279,8 @@ class Repo {
     final rows = await db.query('outbox', orderBy: 'seq');
     return rows.map((r) {
       final data = jsonDecode('${r['data']}') as Map<String, dynamic>;
-      final summary = [data['name'], data['amount'], data['transaction_type'] ?? data['expense_type'], data['note'] ?? data['description']]
+      final amount = data['amount'] is num ? NumberFormat('#,##0.##', 'en').format(data['amount']) : data['amount'];
+      final summary = [data['name'], amount, data['transaction_type'] ?? data['expense_type'], data['note'] ?? data['description']]
           .where((v) => v != null && '$v'.isNotEmpty)
           .join(' · ');
       return OutboxItem(r['seq'] as int, '${r['uuid']}', '${r['type']}', '${r['state']}', r['message'] as String?,

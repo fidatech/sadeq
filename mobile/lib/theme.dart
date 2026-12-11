@@ -86,8 +86,9 @@ ThemeData buildTheme() {
       height: 68,
       labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
             fontFamily: 'NotoKufi',
-            fontSize: 11.5,
-            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            // one weight for both states, so a long label never wraps when it is selected
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
             color: s.contains(WidgetState.selected) ? AppColors.primary : AppColors.muted,
           )),
     ),

@@ -171,14 +171,13 @@ class TxnTile extends StatelessWidget {
                 ),
                 if (txn.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
               ]),
+              if (showAccount && note.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.text)),
+                ),
               const SizedBox(height: 2),
-              Row(children: [
-                Num(dateTime(txn.createdAt), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                if (showAccount && note.isNotEmpty) ...[
-                  const Text('  ·  ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                  Expanded(child: Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted))),
-                ],
-              ]),
+              Num(dateTime(txn.createdAt), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
           const SizedBox(width: 8),
