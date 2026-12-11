@@ -150,47 +150,57 @@ void main() {
 
   Future<void> boot(WidgetTester tester, String lang) async {
     FlutterSecureStorage.setMockInitialValues({});
-    final dbPath = await getDatabasesPath();
-    final dbFile = File('$dbPath/sadeq.db');
-    if (dbFile.existsSync()) dbFile.deleteSync();
     server = FakeServer();
-    final db = await AppDb.open();
-    await db.setMeta('language', lang);
-    settings = await AppSettings.load(db);
-    final api = Api(client: server.client);
-    repo = Repo(db);
-    sync = SyncService(db, api, repo);
-    session = Session(db, api, sync);
-    await session.restore();
+    // the database works with real time, outside the test's fake clock
+    await tester.runAsync(() async {
+      final dbPath = await getDatabasesPath();
+      final dbFile = File('$dbPath/sadeq.db');
+      if (dbFile.existsSync()) dbFile.deleteSync();
+      final db = await AppDb.open();
+      await db.setMeta('language', lang);
+      settings = await AppSettings.load(db);
+      final api = Api(client: server.client);
+      repo = Repo(db);
+      sync = SyncService(db, api, repo);
+      session = Session(db, api, sync);
+      await session.restore();
+    });
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     await tester.pumpWidget(appWith(settings: settings, sync: sync, session: session, repo: repo));
-    await tester.pumpAndSettle();
+    await settle(tester);
+  }
+
+  /// Lets the database answer (real time), then draws (fake time); a few rounds.
+  Future<void> settle(WidgetTester tester) async {
+    // no pumpAndSettle: a spinner would keep it waiting for ever
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pump(const Duration(milliseconds: 400));
   }
 
   Future<void> signIn(WidgetTester tester) async {
     await tester.runAsync(() => session.signIn('sadeqzadran', 'secret'));
-    await tester.pumpAndSettle();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
   Future<void> shot(WidgetTester tester, String name) async {
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
   }
 
   Future<void> tab(WidgetTester tester, int index) async {
     await tester.tap(find.byType(NavigationDestination).at(index));
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
   tearDown(() {
     sync.stop();
   });
 
-  testWidgets('Pashto: every screen', (tester) async {
+  testWidgets('Pashto: every screen', timeout: const Timeout(Duration(minutes: 4)), (tester) async {
     await boot(tester, 'ps');
     await shot(tester, '01_login_ps');
     await signIn(tester);
@@ -199,41 +209,41 @@ void main() {
     await tab(tester, 1);
     await shot(tester, '03_accounts_ps');
     await tester.tap(find.text('حاجي ګل خان'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await shot(tester, '04_account_ps');
     await tester.tap(find.ancestor(of: find.text('کریډیټ'), matching: find.byWidgetPredicate((w) => w is FilledButton)).first);
-    await tester.pumpAndSettle();
+    await settle(tester);
     await shot(tester, '05_transaction_form_ps');
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     await tab(tester, 2);
     await tester.tap(find.byType(ChoiceChip).at(3));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await shot(tester, '06_transactions_ps');
     await tester.tap(find.text('د کېبل پیرود').first);
-    await tester.pumpAndSettle();
+    await settle(tester);
     await shot(tester, '07_transaction_sheet_ps');
     await tester.tapAt(const Offset(20, 40));
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     await tab(tester, 3);
     await tester.tap(find.byType(ChoiceChip).at(1));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await shot(tester, '08_expenses_ps');
     await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await shot(tester, '09_expense_form_ps');
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     await tab(tester, 4);
     await shot(tester, '10_more_ps');
   });
 
-  testWidgets('English: offline change waits, then is sent', (tester) async {
+  testWidgets('English: offline change waits, then is sent', timeout: const Timeout(Duration(minutes: 4)), (tester) async {
     await boot(tester, 'en');
     await signIn(tester);
 
@@ -241,7 +251,7 @@ void main() {
     server.online = false;
     final key = await tester.runAsync(() => repo.createTransaction(accountKey: 'id:2', currencyId: 1, amount: 9000, type: 'credit', isCash: true, note: 'Paid at the site'));
     await tester.runAsync(() => sync.sendSoon(key!));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(sync.pending, 1);
     expect(server.pushed, isEmpty);
     await shot(tester, '11_dashboard_offline_en');
@@ -249,22 +259,22 @@ void main() {
     await tab(tester, 2);
     await shot(tester, '12_transactions_offline_en');
     await tester.tap(find.byType(NavigationDestination).at(4));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.tap(find.text('Waiting to send'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await shot(tester, '13_sync_waiting_en');
 
     // internet is back
     server.online = true;
     await tester.runAsync(() => sync.syncNow());
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(sync.pending, 0);
     expect(server.pushed.single['type'], 'transaction.create');
     expect(server.pushed.single['data']['account_id'], 2);
     final sent = await tester.runAsync(() => repo.transactions(accountKey: 'id:2'));
     expect(sent!.where((t) => t.pending), isEmpty);
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tab(tester, 0);
     await shot(tester, '14_dashboard_en');
   });

@@ -43,6 +43,7 @@ jobs:
       - name: Tests
         run: flutter test test/format_test.dart
       - name: Screens (pictures in test/goldens, published on the branch ci/screens)
+        timeout-minutes: 12
         run: flutter test --update-goldens test/screens_test.dart
       - name: Publish the pictures
         if: always()
