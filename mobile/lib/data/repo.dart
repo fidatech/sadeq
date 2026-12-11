@@ -273,6 +273,13 @@ class Repo {
 
   // ------------------------------------------------------------------ outbox
 
+  /// The company's name, address, contact and its logo (kept on the phone).
+  Future<(Map<String, dynamic>, List<int>?)> company() async {
+    final c = await _db.meta('company');
+    final logo = await _db.meta('logo_data');
+    return (c == null ? <String, dynamic>{} : jsonDecode(c) as Map<String, dynamic>, logo == null ? null : base64Decode(logo));
+  }
+
   Future<int> pendingCount() async => Sqflite.firstIntValue(await db.rawQuery("SELECT COUNT(*) FROM outbox WHERE state = 'pending'")) ?? 0;
 
   Future<List<OutboxItem>> outbox() async {
@@ -280,7 +287,7 @@ class Repo {
     return rows.map((r) {
       final data = jsonDecode('${r['data']}') as Map<String, dynamic>;
       final amount = data['amount'] is num ? NumberFormat('#,##0.##', 'en').format(data['amount']) : data['amount'];
-      final summary = [data['name'], amount, data['transaction_type'] ?? data['expense_type'], data['note'] ?? data['description']]
+      final summary = [data['label'], data['name'], amount, data['transaction_type'] ?? data['expense_type'], data['note'] ?? data['description']]
           .where((v) => v != null && '$v'.isNotEmpty)
           .join(' · ');
       return OutboxItem(r['seq'] as int, '${r['uuid']}', '${r['type']}', '${r['state']}', r['message'] as String?,
@@ -295,7 +302,18 @@ class Repo {
       if (rows.isEmpty) return;
       final key = '${rows.first['entity_key']}';
       await tx.delete('outbox', where: 'seq = ?', whereArgs: [item.seq]);
-      if (item.type.endsWith('.create')) {
+      if (item.type == 'web') {
+        // a panel change: a row made on the phone goes, a changed one waits for the server's version
+        if (key.contains('|')) {
+          final table = key.split('|').first;
+          final rowKey = key.substring(table.length + 1);
+          if (rowKey.startsWith('uuid:') || table.startsWith('_')) {
+            await tx.delete('rows', where: 'tbl = ? AND key = ?', whereArgs: [table, rowKey]);
+          } else {
+            await tx.update('rows', {'pending': 0, 'deleted': 0}, where: 'tbl = ? AND key = ?', whereArgs: [table, rowKey]);
+          }
+        }
+      } else if (item.type.endsWith('.create')) {
         final table = item.type.startsWith('account') ? 'accounts' : item.type.startsWith('expense') ? 'expenses' : 'transactions';
         await tx.delete(table, where: 'key = ? AND id IS NULL', whereArgs: [key]);
         if (table == 'accounts') {
@@ -314,6 +332,22 @@ class Repo {
   }
 
   Future<void> retry(OutboxItem item) => db.update('outbox', {'state': 'pending', 'message': null}, where: 'seq = ?', whereArgs: [item.seq]);
+
+  /// Expenses of one project (as the website lists them), with the account paid from and the vendor.
+  Future<List<Map<String, Object?>>> projectExpenses(int projectId) => db.rawQuery('''
+      SELECT e.*, pf.name AS paid_from_name, v.name AS vendor_name, c.code AS currency_code FROM expenses e
+      LEFT JOIN accounts pf ON pf.id = e.paid_from_account_id
+      LEFT JOIN accounts v ON v.id = e.vendor_account_id
+      LEFT JOIN currencies c ON c.id = e.currency_id
+      WHERE e.project_id = ? ORDER BY e.expense_date DESC, e.id DESC''', [projectId]);
+
+  /// Accounts by server id, for names in the panel's lists.
+  Future<Map<int, Account>> accountsById() async {
+    final rows = await db.rawQuery('$_accountSelect WHERE a.id IS NOT NULL');
+    return {for (final r in rows) r['id'] as int: Account.fromRow(r)};
+  }
+
+  Future<Map<int, Currency>> currenciesById() async => {for (final c in await currencies()) c.id: c};
 
   // ----------------------------------------------------------------- helpers
 

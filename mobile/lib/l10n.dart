@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
 import 'data/settings.dart';
+import 'l10n_panel.dart';
 
 /// The words of the app in Pashto, Dari and English (the website's own words where it has them).
 const Map<String, Map<String, String>> _words = {
@@ -116,7 +117,8 @@ String t(BuildContext context, String key, [Map<String, Object>? args]) {
 
 /// The same without watching (for code outside build methods).
 String tr(String lang, String key, [Map<String, Object>? args]) {
-  var text = _words[key]?[lang] ?? _words[key]?['en'] ?? key;
+  final w = _words[key] ?? panelWords[key];
+  var text = w?[lang] ?? w?['en'] ?? key;
   args?.forEach((k, v) => text = text.replaceAll('{$k}', '$v'));
   return text;
 }

@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/models.dart';
+import '../../data/panel.dart';
+import '../../data/repo.dart';
+import '../../data/sync.dart';
+import '../../l10n.dart';
+import '../../theme.dart';
+import '../../widgets/common.dart';
+import '../../widgets/loader.dart';
+import 'project_common.dart';
+import 'project_form.dart';
+import 'project_screen.dart';
+
+class _Data {
+  _Data(this.items);
+  final List<ProjectFacts> items;
+}
+
+/// All projects, like the website's Projects page.
+class ProjectsScreen extends StatefulWidget {
+  const ProjectsScreen({super.key});
+
+  @override
+  State<ProjectsScreen> createState() => _ProjectsScreenState();
+}
+
+class _ProjectsScreenState extends State<ProjectsScreen> {
+  String? _status;
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final panel = context.read<Panel>();
+    final repo = context.read<Repo>();
+    return Scaffold(
+      appBar: AppBar(title: Text(t(context, 'projects')), actions: const [SyncChip()]),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'projects-fab',
+        icon: const Icon(Icons.add),
+        label: Text(t(context, 'new_project')),
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProjectForm())),
+      ),
+      body: RefreshIndicator(
+        onRefresh: () => context.read<SyncService>().syncNow(),
+        child: Loader<_Data>(
+          deps: [_status, _query],
+          load: () async {
+            final q = _query.trim().toLowerCase();
+            final projects = await panel.all('projects', where: (p) => (_status == null || p.s('status') == _status) && (q.isEmpty || '${p.s('name')} ${p.s('code')}'.toLowerCase().contains(q)));
+            final payments = await panel.all('project_payments');
+            final materials = await panel.all('project_materials');
+            final accounts = await repo.accountsById();
+            final currencies = await repo.currenciesById();
+            projects.sort((a, b) => b.s('start_date').compareTo(a.s('start_date')));
+            return _Data([
+              for (final p in projects)
+                ProjectFacts(
+                  p,
+                  payments.where((x) => x.d['project_id'] == p.id || x.d['project_id'] == p.ref).toList(),
+                  materials.where((x) => x.d['project_id'] == p.id || x.d['project_id'] == p.ref).toList(),
+                  accounts[p.i('client_account_id')],
+                  currencies[p.i('currency_id')],
+                ),
+            ]);
+          },
+          builder: (context, d) => ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+            children: [
+              TextField(
+                onChanged: (v) => setState(() => _query = v),
+                decoration: InputDecoration(hintText: t(context, 'search'), prefixIcon: const Icon(Icons.search)),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 46,
+                child: ListView(scrollDirection: Axis.horizontal, children: [
+                  _chip(t(context, 'all'), _status == null, () => setState(() => _status = null)),
+                  for (final s in projectStatuses) _chip(t(context, s), _status == s, () => setState(() => _status = _status == s ? null : s)),
+                ]),
+              ),
+              const SizedBox(height: 4),
+              if (d.items.isEmpty) EmptyState(icon: Icons.apartment_outlined, text: t(context, 'no_data')),
+              for (final f in d.items) Padding(padding: const EdgeInsets.only(bottom: 10), child: ProjectCard(facts: f)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
+        padding: const EdgeInsetsDirectional.only(end: 8),
+        child: ChoiceChip(label: Text(label), selected: selected, onSelected: (_) => onTap()),
+      );
+}
+
+class ProjectCard extends StatelessWidget {
+  const ProjectCard({super.key, required this.facts});
+  final ProjectFacts facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = facts.project;
+    return Panel(
+      child: InkWell(
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectScreen(projectKey: p.key))),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(12)),
+                child: const Icon(Icons.apartment, color: AppColors.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Flexible(child: Text(p.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.heading))),
+                    if (p.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
+                  ]),
+                  Row(children: [
+                    Num(p.s('code'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    if (facts.client != null) ...[
+                      const Text('  ·  ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      Flexible(child: Text(facts.client!.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+                    ],
+                  ]),
+                ]),
+              ),
+              StatusTag(p.s('status')),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: _fig(context, 'contract', money(facts.contract, facts.code), AppColors.heading)),
+              Expanded(child: _fig(context, 'received', money(facts.received, facts.code), AppColors.credit)),
+              Expanded(child: _fig(context, 'remaining', money(facts.remaining, facts.code), facts.remaining > 0 ? AppColors.warning : AppColors.muted)),
+            ]),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(value: facts.progress, minHeight: 6, backgroundColor: AppColors.border, color: AppColors.credit),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _fig(BuildContext context, String key, String value, Color color) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(t(context, key), style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+        Num(value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color)),
+      ]);
+}

@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sadeq/data/api.dart';
 import 'package:sadeq/data/db.dart';
+import 'package:sadeq/data/panel.dart';
 import 'package:sadeq/data/repo.dart';
 import 'package:sadeq/data/session.dart';
 import 'package:sadeq/data/settings.dart';
@@ -71,12 +72,55 @@ class FakeServer {
     ],
     'expenses': [
       {'id': 1, 'uuid': null, 'expense_type': 'company', 'expense_category_id': 1, 'currency_id': 1, 'amount': '3500.00', 'expense_date': _ago(24).substring(0, 10), 'description': 'December rent', 'status': 'approved', 'created_at': _ago(24), 'updated_at': _ago(24)},
-      {'id': 2, 'uuid': null, 'expense_type': 'project', 'expense_category_id': 13, 'currency_id': 1, 'amount': '12800.00', 'expense_date': _ago(48).substring(0, 10), 'description': 'Wire and breakers', 'status': 'approved', 'created_at': _ago(48), 'updated_at': _ago(48)},
+      {'id': 2, 'uuid': null, 'expense_type': 'project', 'expense_category_id': 13, 'project_id': 1, 'paid_from_account_id': 1, 'currency_id': 1, 'amount': '12800.00', 'expense_date': _ago(48).substring(0, 10), 'description': 'Wire and breakers', 'status': 'approved', 'created_at': _ago(48), 'updated_at': _ago(48)},
     ],
+    'tables': {
+      'projects': [
+        {'id': 1, 'name': 'Khost substation wiring', 'code': 'PRJ-2611', 'client_account_id': 2, 'start_date': '2026-11-01', 'end_date': null, 'status': 'in_progress',
+         'currency_id': 1, 'contract_amount': '450000.00', 'total_expenses': '12800.00', 'total_profit': '0.00', 'description': 'Main panel and 400 m of cable'},
+        {'id': 2, 'name': 'Matun clinic lighting', 'code': 'PRJ-2610', 'client_account_id': 5, 'start_date': '2026-10-05', 'end_date': '2026-11-20', 'status': 'completed',
+         'currency_id': 1, 'contract_amount': '120000.00', 'total_expenses': '70000.00', 'total_profit': '50000.00', 'description': null},
+      ],
+      'project_employee': [
+        {'id': 1, 'project_id': 1, 'employee_id': 1, 'role': 'Electrician', 'share_weight': 2, 'is_lead': 1},
+        {'id': 2, 'project_id': 1, 'employee_id': 2, 'role': 'Helper', 'share_weight': 1, 'is_lead': 0},
+      ],
+      'project_profit_share_details': [
+        {'id': 1, 'project_id': 2, 'employee_id': 1, 'share_weight': 2, 'share_percent': '10.00', 'amount': '5000.00'},
+      ],
+      'materials': [
+        {'id': 1, 'name': 'Copper cable 10 mm', 'unit': 'm', 'purchase_price': '95.00', 'sale_price': '120.00', 'currency_id': 1, 'available_items': '600.00', 'description': null, 'is_active': 1},
+        {'id': 2, 'name': 'Breaker 63A', 'unit': 'pcs', 'purchase_price': '850.00', 'sale_price': '1100.00', 'currency_id': 1, 'available_items': '0.00', 'description': null, 'is_active': 1},
+      ],
+      'employees': [
+        {'id': 1, 'name': 'Ahmadullah Rahmani', 'phone': '+93 700 111 222', 'position': 'Electrician', 'salary_type': 'daily', 'daily_wage': '900.00', 'monthly_salary': null, 'joining_date': '2025-04-01', 'account_id': 3, 'is_active': 1},
+        {'id': 2, 'name': 'Gul Agha', 'phone': null, 'position': 'Helper', 'salary_type': 'monthly', 'daily_wage': null, 'monthly_salary': '15000.00', 'joining_date': null, 'account_id': null, 'is_active': 1},
+      ],
+      'salary_payments': [
+        {'id': 1, 'employee_id': 1, 'payment_date': '2026-11-21', 'present_days': 24, 'half_days': 1, 'absent_days': 1, 'salary_amount': '22050.00', 'month': '8', 'year': '1405'},
+      ],
+      'project_materials': [
+        {'id': 1, 'project_id': 1, 'material_id': 1, 'quantity': '400.00', 'unit_price': '95.00', 'currency_id': 1, 'total_cost': '38000.00', 'created_at': _ago(72)},
+      ],
+      'project_payments': [
+        {'id': 1, 'project_id': 1, 'client_account_id': 2, 'employee_id': null, 'currency_id': 1, 'amount': '20000.00', 'payment_date': _ago(5).substring(0, 10), 'note': 'لومړۍ قسط'},
+        {'id': 2, 'project_id': 2, 'client_account_id': 5, 'employee_id': null, 'currency_id': 1, 'amount': '120000.00', 'payment_date': '2026-11-20', 'note': null},
+      ],
+      'material_purchases': [
+        {'id': 1, 'material_id': 1, 'quantity': '1000.00', 'purchase_price': '95.00', 'sale_price': '120.00', 'total_cost': '95000.00', 'currency_id': 1,
+         'vendor_account_id': 4, 'paid_from_account_id': 1, 'project_id': null, 'purchase_date': _ago(100).substring(0, 10), 'notes': null, 'payment_status': 'paid'},
+      ],
+      'employee_attendances': [
+        {'id': 1, 'employee_id': 1, 'date': _now.toLocal().toIso8601String().substring(0, 10), 'status': 'present', 'project_id': 1},
+      ],
+    },
+    'company': {'name': 'Sadeq Zadran Electric Company', 'logo': 'https://sadeq.fida.af/images/logo.png', 'contact': '+93 799 000 000', 'address': 'Khost, Afghanistan'},
     'ids': {
       'accounts': [1, 2, 3, 4, 5],
       'transactions': [1, 2, 3, 4, 5, 6, 7, 8],
       'expenses': [1, 2],
+      'projects': [1, 2], 'project_employee': [1, 2], 'project_profit_share_details': [1], 'materials': [1, 2], 'employees': [1, 2],
+      'salary_payments': [1], 'project_materials': [1], 'project_payments': [1, 2], 'material_purchases': [1], 'employee_attendances': [1],
     },
   };
 
@@ -96,7 +140,15 @@ class FakeServer {
     if (!online) throw const SocketException('no internet');
     final path = request.url.path;
     Map<String, dynamic> body = {};
-    if (path.endsWith('auth/login')) {
+    if (path.endsWith('images/logo.png')) {
+      return http.Response.bytes(File('assets/images/icon.png').readAsBytesSync(), 200, headers: {'content-type': 'image/png'});
+    }
+    if (path.endsWith('/web')) {
+      body = {'month': 9, 'year': 1405, 'data': [
+        {'employee_id': 1, 'employee_name': 'Ahmadullah Rahmani', 'salary_type': 'daily', 'present_days': 18, 'half_days': 1, 'absent_days': 0, 'salary_amount': 16650, 'is_paid': false, 'employee_account_id': 3},
+        {'employee_id': 2, 'employee_name': 'Gul Agha', 'salary_type': 'monthly', 'present_days': 19, 'half_days': 0, 'absent_days': 0, 'salary_amount': 15000, 'is_paid': true, 'employee_account_id': null},
+      ]};
+    } else if (path.endsWith('auth/login')) {
       body = {'token': 'test-token', 'user': _user};
     } else if (path.endsWith('auth/me')) {
       body = {'user': _user};
@@ -141,6 +193,8 @@ void main() {
   late SyncService sync;
   late Session session;
   late Repo repo;
+  late Panel panel;
+  late Api api;
 
   /// Lets the database answer (real time), then draws (fake time); a few rounds.
   Future<void> settle(WidgetTester tester) async {
@@ -174,15 +228,16 @@ void main() {
       final db = await AppDb.open(name: 'sadeq_$lang.db');
       await db.setMeta('language', lang);
       settings = await AppSettings.load(db);
-      final api = Api(client: server.client);
+      api = Api(client: server.client);
       repo = Repo(db);
+      panel = Panel(db);
       sync = SyncService(db, api, repo);
       session = Session(db, api, sync);
       await session.restore();
     });
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
-    await tester.pumpWidget(appWith(settings: settings, sync: sync, session: session, repo: repo));
+    await tester.pumpWidget(appWith(settings: settings, sync: sync, session: session, repo: repo, panel: panel, api: api));
     await settle(tester);
   }
 
@@ -213,7 +268,7 @@ void main() {
     await signIn(tester);
     await shot(tester, '02_dashboard_ps');
 
-    await tab(tester, 1);
+    await tab(tester, 2);
     await shot(tester, '03_accounts_ps');
     await tester.tap(find.text('حاجي ګل خان'));
     await settle(tester);
@@ -226,7 +281,7 @@ void main() {
     back(tester);
     await settle(tester);
 
-    await tab(tester, 2);
+    await tab(tester, 3);
     await tester.tap(find.byType(ChoiceChip).at(3));
     await settle(tester);
     await shot(tester, '06_transactions_ps');
@@ -236,13 +291,80 @@ void main() {
     await tester.tapAt(const Offset(20, 40));
     await settle(tester);
 
-    await tab(tester, 3);
-    await tester.tap(find.byType(ChoiceChip).at(1));
+    // projects
+    await tab(tester, 1);
+    await shot(tester, '20_projects_ps');
+    await tester.tap(find.text('Khost substation wiring'));
     await settle(tester);
-    await shot(tester, '08_expenses_ps');
+    await shot(tester, '21_project_overview_ps');
+    for (final (i, name) in [(1, '22_project_expenses_ps'), (2, '23_project_materials_ps'), (3, '24_project_payments_ps'), (4, '25_project_employees_ps'), (5, '26_project_attendance_ps')]) {
+      await tester.tap(find.byType(Tab).at(i));
+      await settle(tester);
+      await shot(tester, name);
+    }
+    await tester.tap(find.byType(Tab).at(2));
+    await settle(tester);
+    await tester.tap(find.byType(OutlinedButton).first);
+    await settle(tester);
+    await shot(tester, '27_project_material_form_ps');
+    back(tester);
+    await settle(tester);
+    back(tester);
+    await settle(tester);
     await tester.tap(find.byType(FloatingActionButton));
     await settle(tester);
-    await shot(tester, '09_expense_form_ps');
+    await shot(tester, '28_project_form_ps');
+    back(tester);
+    await settle(tester);
+
+    // the modules in More
+    Future<void> open(String key, String name) async {
+      await tab(tester, 4);
+      await tester.scrollUntilVisible(find.text(key), 200, scrollable: find.byType(Scrollable).last);
+      await tester.tap(find.text(key));
+      await settle(tester);
+      await shot(tester, name);
+    }
+
+    await open('لګښتونه', '08_expenses_ps');
+    back(tester);
+    await settle(tester);
+    await open('مواد', '30_materials_ps');
+    await tester.tap(find.text('Copper cable 10 mm'));
+    await settle(tester);
+    await shot(tester, '31_material_ps');
+    back(tester);
+    await settle(tester);
+    back(tester);
+    await settle(tester);
+    await open('د موادو پېرود', '32_purchases_ps');
+    await tester.tap(find.byType(FloatingActionButton));
+    await settle(tester);
+    await shot(tester, '33_purchase_form_ps');
+    back(tester);
+    await settle(tester);
+    back(tester);
+    await settle(tester);
+    await open('کارکوونکي', '34_employees_ps');
+    await tester.tap(find.text('Ahmadullah Rahmani'));
+    await settle(tester);
+    await shot(tester, '35_employee_ps');
+    back(tester);
+    await settle(tester);
+    back(tester);
+    await settle(tester);
+    await open('حاضري', '36_attendance_ps');
+    back(tester);
+    await settle(tester);
+    await open('معاشونه', '37_payroll_ps');
+    back(tester);
+    await settle(tester);
+    await open('راپورونه', '38_reports_ps');
+    await tester.tap(find.text('پوروال').first);
+    await settle(tester);
+    await shot(tester, '39_debtors_ps');
+    back(tester);
+    await settle(tester);
     back(tester);
     await settle(tester);
 
@@ -263,7 +385,7 @@ void main() {
     expect(server.pushed, isEmpty);
     await shot(tester, '11_dashboard_offline_en');
 
-    await tab(tester, 2);
+    await tab(tester, 3);
     await shot(tester, '12_transactions_offline_en');
     await tester.tap(find.byType(NavigationDestination).at(4));
     await settle(tester);

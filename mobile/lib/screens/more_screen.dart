@@ -7,6 +7,13 @@ import '../data/sync.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'expenses_screen.dart';
+import 'reports/reports_screen.dart';
+import 'staff/attendance_screen.dart';
+import 'staff/employees_screen.dart';
+import 'staff/payroll_screen.dart';
+import 'stock/materials_screen.dart';
+import 'stock/purchases_screen.dart';
 import 'sync_screen.dart';
 
 /// Set at build time: flutter build apk --dart-define=APP_VERSION=1.0.12
@@ -40,6 +47,18 @@ class MoreScreen extends StatelessWidget {
                     Text('${session.company['name'] ?? ''}', style: const TextStyle(fontSize: 12.5, color: AppColors.text)),
                   ]),
                 ),
+              ]),
+            ),
+            SectionTitle(t(context, 'more')),
+            Panel(
+              child: Column(children: [
+                _item(context, Icons.account_balance_wallet_outlined, AppColors.warning, 'expenses', const ExpensesScreen()),
+                _item(context, Icons.inventory_2_outlined, AppColors.primary, 'products', const MaterialsScreen()),
+                _item(context, Icons.shopping_cart_outlined, AppColors.primaryDeep, 'material_purchases', const PurchasesScreen()),
+                _item(context, Icons.badge_outlined, AppColors.text, 'employees', const EmployeesScreen()),
+                _item(context, Icons.fact_check_outlined, AppColors.credit, 'attendance', const AttendanceScreen()),
+                _item(context, Icons.payments_outlined, AppColors.credit, 'payroll', const PayrollScreen()),
+                _item(context, Icons.query_stats, AppColors.debit, 'reports', const ReportsScreen(), last: true),
               ]),
             ),
             SectionTitle(t(context, 'sync')),
@@ -100,6 +119,21 @@ class MoreScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _item(BuildContext context, IconData icon, Color color, String key, Widget page, {bool last = false}) => Column(children: [
+        ListTile(
+          leading: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(10)),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          title: Text(t(context, key), style: const TextStyle(fontWeight: FontWeight.w600)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)),
+        ),
+        if (!last) const Divider(indent: 66),
+      ]);
 
   Widget _count(int n, bool error) => Container(
         margin: const EdgeInsetsDirectional.only(end: 6),

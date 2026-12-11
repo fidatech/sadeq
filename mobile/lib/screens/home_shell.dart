@@ -5,8 +5,8 @@ import '../data/sync.dart';
 import '../l10n.dart';
 import 'accounts_screen.dart';
 import 'dashboard_screen.dart';
-import 'expenses_screen.dart';
 import 'more_screen.dart';
+import 'projects/projects_screen.dart';
 import 'transactions_screen.dart';
 
 /// The five tabs of the app.
@@ -55,9 +55,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       child: Scaffold(
         body: IndexedStack(index: _tab, children: const [
           DashboardScreen(),
+          ProjectsScreen(),
           AccountsScreen(),
           TransactionsScreen(),
-          ExpensesScreen(),
           MoreScreen(),
         ]),
         bottomNavigationBar: NavigationBar(
@@ -65,9 +65,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           onDestinationSelected: _select,
           destinations: [
             NavigationDestination(icon: const Icon(Icons.space_dashboard_outlined), selectedIcon: const Icon(Icons.space_dashboard), label: t(context, 'dashboard')),
+            NavigationDestination(icon: const Icon(Icons.apartment_outlined), selectedIcon: const Icon(Icons.apartment), label: t(context, 'projects')),
             NavigationDestination(icon: const Icon(Icons.people_alt_outlined), selectedIcon: const Icon(Icons.people_alt), label: t(context, 'accounts')),
             NavigationDestination(icon: const Icon(Icons.swap_horiz), selectedIcon: const Icon(Icons.swap_horiz), label: t(context, 'transactions')),
-            NavigationDestination(icon: const Icon(Icons.account_balance_wallet_outlined), selectedIcon: const Icon(Icons.account_balance_wallet), label: t(context, 'expenses')),
             NavigationDestination(icon: const Icon(Icons.menu), selectedIcon: const Icon(Icons.menu_open), label: t(context, 'more')),
           ],
         ),

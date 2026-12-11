@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'data/api.dart';
 import 'data/db.dart';
+import 'data/panel.dart';
 import 'data/repo.dart';
 import 'data/session.dart';
 import 'data/settings.dart';
@@ -22,16 +23,19 @@ Future<void> main() async {
   final settings = await AppSettings.load(db);
   final api = Api();
   final repo = Repo(db);
+  final panel = Panel(db);
   final sync = SyncService(db, api, repo);
   final session = Session(db, api, sync);
   await session.restore();
 
-  runApp(appWith(settings: settings, sync: sync, session: session, repo: repo));
+  runApp(appWith(settings: settings, sync: sync, session: session, repo: repo, panel: panel, api: api));
 }
 
 /// The app with its services (also used by the screen tests).
-Widget appWith({required AppSettings settings, required SyncService sync, required Session session, required Repo repo}) => MultiProvider(
+Widget appWith({required AppSettings settings, required SyncService sync, required Session session, required Repo repo, required Panel panel, required Api api}) => MultiProvider(
       providers: [
+        Provider.value(value: panel),
+        Provider.value(value: api),
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: sync),
         ChangeNotifierProvider.value(value: session),

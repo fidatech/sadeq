@@ -1,0 +1,293 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/models.dart';
+import '../../data/panel.dart';
+import '../../data/repo.dart';
+import '../../data/sync.dart';
+import '../../l10n.dart';
+import '../../theme.dart';
+import '../../widgets/common.dart';
+import '../../widgets/forms.dart';
+import '../../widgets/loader.dart';
+import 'project_common.dart';
+import 'project_form.dart';
+import 'project_parts.dart';
+
+/// Everything about one project, in the tabs of the website's project page.
+class ProjectBundle {
+  ProjectBundle({
+    required this.facts,
+    required this.expenses,
+    required this.assigned,
+    required this.attendance,
+    required this.shares,
+    required this.employees,
+    required this.materials,
+    required this.accounts,
+  });
+
+  final ProjectFacts facts;
+  final List<ExpenseItem> expenses;
+  final List<R> assigned;
+  final Map<String, String> attendance; // 'employeeId|date' → status
+  final List<R> shares;
+  final Map<int, R> employees;
+  final Map<int, R> materials;
+  final Map<int, Account> accounts;
+
+  R get project => facts.project;
+}
+
+/// An expense of the project: from the server, or a preview of a change not sent yet.
+class ExpenseItem {
+  ExpenseItem({required this.key, this.id, required this.amount, required this.date, this.description, this.paidFrom, this.vendor, this.paidFromId, this.vendorId, this.currencyId, this.pending = false});
+  final String key;
+  final int? id;
+  final double amount;
+  final String date;
+  final String? description;
+  final String? paidFrom;
+  final String? vendor;
+  final int? paidFromId;
+  final int? vendorId;
+  final int? currencyId;
+  final bool pending;
+}
+
+Future<ProjectBundle?> loadProject(BuildContext context, String key) async {
+  final panel = context.read<Panel>();
+  final repo = context.read<Repo>();
+  var project = await panel.one('projects', key);
+  if (project == null && key.startsWith('uuid:')) {
+    // made on the phone and since saved under its server id
+    final rows = await panel.db.query('outbox', where: 'entity_key = ?', whereArgs: ['projects|$key']);
+    if (rows.isEmpty) return null;
+  }
+  if (project == null) return null;
+  final match = project.id ?? project.ref;
+  bool mine(R r) => r.d['project_id'] == match || (project!.id != null && '${r.d['project_id']}' == '${project.id}');
+
+  final accounts = await repo.accountsById();
+  final currencies = await repo.currenciesById();
+  final payments = (await panel.all('project_payments', where: mine))..sort((a, b) => b.s('payment_date').compareTo(a.s('payment_date')));
+  final usedMaterials = (await panel.all('project_materials', where: mine))..sort((a, b) => b.s('created_at').compareTo(a.s('created_at')));
+
+  // expenses: the server's, with the phone's changes over them
+  final previews = {for (final r in await panel.all('_expenses', where: mine)) r.key: r};
+  final expenses = <ExpenseItem>[];
+  if (project.id != null) {
+    for (final e in await repo.projectExpenses(project.id!)) {
+      final preview = previews.remove('id:${e['id']}');
+      if (preview?.b('_deleted') == true) continue;
+      final d = preview?.d ?? e;
+      expenses.add(ExpenseItem(
+        key: 'id:${e['id']}',
+        id: e['id'] as int,
+        amount: double.tryParse('${d['amount']}') ?? 0,
+        date: '${d['expense_date']}',
+        description: d['description'] as String?,
+        paidFromId: int.tryParse('${d['paid_from_account_id']}'),
+        vendorId: int.tryParse('${d['vendor_account_id'] ?? ''}'),
+        currencyId: int.tryParse('${d['currency_id']}'),
+        paidFrom: accounts[int.tryParse('${d['paid_from_account_id']}')]?.name,
+        vendor: accounts[int.tryParse('${d['vendor_account_id'] ?? ''}')]?.name,
+        pending: preview != null,
+      ));
+    }
+  }
+  for (final p in previews.values.where((p) => p.key.startsWith('uuid:'))) {
+    expenses.insert(0, ExpenseItem(
+      key: p.key,
+      amount: p.n('amount'),
+      date: p.s('expense_date'),
+      description: p.sn('description'),
+      paidFrom: accounts[p.i('paid_from_account_id')]?.name,
+      vendor: accounts[p.i('vendor_account_id')]?.name,
+      pending: true,
+    ));
+  }
+
+  final attendance = <String, String>{};
+  for (final a in await panel.all('employee_attendances', where: mine)) {
+    attendance['${a.d['employee_id']}|${a.s('date').substring(0, 10)}'] = a.s('status');
+  }
+  for (final a in await panel.all('_attendance', where: mine)) {
+    attendance['${a.d['employee_id']}|${a.s('date')}'] = a.s('status');
+  }
+
+  return ProjectBundle(
+    facts: ProjectFacts(project, payments, usedMaterials, accounts[project.i('client_account_id')], currencies[project.i('currency_id')]),
+    expenses: expenses,
+    assigned: await panel.all('project_employee', where: mine),
+    attendance: attendance,
+    shares: await panel.all('project_profit_share_details', where: mine),
+    employees: await panel.byId('employees'),
+    materials: await panel.byId('materials'),
+    accounts: accounts,
+  );
+}
+
+class ProjectScreen extends StatelessWidget {
+  const ProjectScreen({super.key, required this.projectKey});
+  final String projectKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Loader<ProjectBundle?>(
+      load: () => loadProject(context, projectKey),
+      builder: (context, b) {
+        if (b == null) return Scaffold(appBar: AppBar(), body: EmptyState(icon: Icons.apartment_outlined, text: t(context, 'needs_sync_first')));
+        final p = b.project;
+        return DefaultTabController(
+          length: 6,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(p.s('name'), overflow: TextOverflow.ellipsis),
+              actions: [
+                const SyncChip(),
+                PopupMenuButton<String>(
+                  onSelected: (v) => _menu(context, v, b),
+                  itemBuilder: (c) => [
+                    PopupMenuItem(value: 'edit', child: Text(t(c, 'edit_project'))),
+                    if (p.s('status') != 'completed') PopupMenuItem(value: 'complete', child: Text(t(c, 'mark_completed'))),
+                    PopupMenuItem(value: 'delete', child: Text(t(c, 'delete'), style: const TextStyle(color: AppColors.debit))),
+                  ],
+                ),
+              ],
+              bottom: TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                tabs: [
+                  Tab(text: t(context, 'overview')),
+                  Tab(text: '${t(context, 'expenses')} (${b.expenses.length})'),
+                  Tab(text: '${t(context, 'materials')} (${b.facts.materials.length})'),
+                  Tab(text: '${t(context, 'payments')} (${b.facts.payments.length})'),
+                  Tab(text: '${t(context, 'employees')} (${b.assigned.length})'),
+                  Tab(text: t(context, 'attendance')),
+                ],
+              ),
+            ),
+            body: RefreshIndicator(
+              onRefresh: () => context.read<SyncService>().syncNow(),
+              child: TabBarView(children: [
+                _Overview(b: b),
+                ProjectExpensesTab(b: b),
+                ProjectMaterialsTab(b: b),
+                ProjectPaymentsTab(b: b),
+                ProjectEmployeesTab(b: b),
+                ProjectAttendanceTab(b: b),
+              ]),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _menu(BuildContext context, String action, ProjectBundle b) async {
+    final p = b.project;
+    final panel = context.read<Panel>();
+    switch (action) {
+      case 'edit':
+        Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectForm(project: p)));
+      case 'complete':
+        if (await confirm(context, t(context, 'mark_completed_confirm'), action: t(context, 'mark_completed'), danger: false) && context.mounted) {
+          await saveAndSend(context, () => panel.change(method: 'POST', path: 'admin/projects/${p.ref}/mark-completed', label: '${t(context, 'mark_completed')}: ${p.s('name')}'), pop: false);
+        }
+      case 'delete':
+        if (await confirm(context, t(context, 'delete_project')) && context.mounted) {
+          final ok = await saveAndSend(context, () => panel.change(method: 'DELETE', path: 'admin/projects/${p.ref}', table: 'projects', deletes: p.key, label: p.s('name')), pop: false);
+          if (ok && context.mounted) Navigator.pop(context);
+        }
+    }
+  }
+}
+
+class _Overview extends StatelessWidget {
+  const _Overview({required this.b});
+  final ProjectBundle b;
+
+  @override
+  Widget build(BuildContext context) {
+    final f = b.facts;
+    final p = b.project;
+    final c = f.code;
+    final distributed = b.shares.fold<double>(0, (s, x) => s + x.n('amount'));
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(gradient: AppColors.gradient, borderRadius: BorderRadius.circular(18)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Num(p.s('code'), style: const TextStyle(color: Colors.white70))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(10)),
+              child: Text(t(context, p.s('status')), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Text(t(context, 'contract_amount'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          Num(money(f.contract, c), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(value: f.progress, minHeight: 7, backgroundColor: Colors.white24, color: Colors.white),
+          ),
+          const SizedBox(height: 6),
+          Row(children: [
+            Text('${t(context, 'received')}: ', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+            Num(money(f.received, c), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5)),
+            const Spacer(),
+            Num('${(f.progress * 100).round()}%', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+          ]),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      Panel(
+        child: Column(children: [
+          InfoRow(t(context, 'received'), money(f.received, c), color: AppColors.credit),
+          const Divider(indent: 14, endIndent: 14),
+          InfoRow(t(context, 'remaining'), money(f.remaining, c), color: f.remaining > 0 ? AppColors.warning : AppColors.muted),
+          const Divider(indent: 14, endIndent: 14),
+          InfoRow(t(context, 'total_expenses'), money(f.expenses, c), color: AppColors.debit),
+          const Divider(indent: 14, endIndent: 14),
+          InfoRow(t(context, 'materials_cost'), money(f.materialsCost, c)),
+          const Divider(indent: 14, endIndent: 14),
+          InfoRow(t(context, 'net_profit'), money(f.profit, c), color: f.profit >= 0 ? AppColors.credit : AppColors.debit, bold: true),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      Panel(
+        child: Column(children: [
+          InfoRow(t(context, 'client'), f.client?.name ?? '—'),
+          const Divider(indent: 14, endIndent: 14),
+          InfoRow(t(context, 'start_date'), p.s('start_date').split('T').first),
+          const Divider(indent: 14, endIndent: 14),
+          InfoRow(t(context, 'end_date'), p.sn('end_date')?.split('T').first ?? '—'),
+          if (p.sn('description') != null) ...[
+            const Divider(indent: 14, endIndent: 14),
+            Padding(padding: const EdgeInsets.all(14), child: Text(p.s('description'))),
+          ],
+        ]),
+      ),
+      SectionTitle(t(context, 'profit_share_distribution')),
+      Panel(
+        child: b.shares.isEmpty
+            ? Padding(padding: const EdgeInsets.all(16), child: Text(t(context, 'no_profit_yet'), style: const TextStyle(color: AppColors.muted)))
+            : Column(children: [
+                for (final s in b.shares)
+                  ListTile(
+                    title: Text(b.employees[s.i('employee_id')]?.s('name') ?? '#${s.s('employee_id')}'),
+                    subtitle: Num('${s.n('share_percent').toStringAsFixed(1)}%  ·  ${t(context, 'share_weight')}: ${s.s('share_weight')}'),
+                    trailing: Num(money(s.n('amount'), c), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.credit)),
+                  ),
+                const Divider(),
+                InfoRow(t(context, 'total_distributed'), money(distributed, c)),
+                InfoRow(t(context, 'company_profit'), money(f.profit - distributed, c), bold: true),
+              ]),
+      ),
+    ]);
+  }
+}

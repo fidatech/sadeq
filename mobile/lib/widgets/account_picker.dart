@@ -8,17 +8,18 @@ import '../theme.dart';
 import 'common.dart';
 
 /// Choose an account from a searchable sheet.
-Future<Account?> pickAccount(BuildContext context) => showModalBottomSheet<Account>(
+Future<Account?> pickAccount(BuildContext context, {bool safesOnly = false}) => showModalBottomSheet<Account>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
       backgroundColor: Colors.white,
-      builder: (_) => const _AccountPicker(),
+      builder: (_) => _AccountPicker(safesOnly: safesOnly),
     );
 
 class _AccountPicker extends StatefulWidget {
-  const _AccountPicker();
+  const _AccountPicker({this.safesOnly = false});
+  final bool safesOnly;
 
   @override
   State<_AccountPicker> createState() => _AccountPickerState();
@@ -31,7 +32,7 @@ class _AccountPickerState extends State<_AccountPicker> {
   @override
   void initState() {
     super.initState();
-    context.read<Repo>().accounts().then((list) {
+    context.read<Repo>().accounts(safesOnly: widget.safesOnly).then((list) {
       if (mounted) setState(() => _all = list);
     });
   }

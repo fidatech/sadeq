@@ -113,6 +113,14 @@ class SyncService extends ChangeNotifier {
     return left.isEmpty;
   }
 
+  /// After saving a change and trying to send it: null when the server has it, the server's reason
+  /// when it refused it, or '' when it waits for internet.
+  Future<String?> outcome(String entityKey) async {
+    final rows = await _sql.query('outbox', where: 'entity_key = ?', whereArgs: [entityKey], orderBy: 'seq DESC', limit: 1);
+    if (rows.isEmpty) return null;
+    return rows.first['state'] == 'rejected' ? '${rows.first['message'] ?? ''}' : '';
+  }
+
   Future<void> _run(bool full) async {
     if (_api.token == null) return;
     syncing = true;
@@ -184,6 +192,7 @@ class SyncService extends ChangeNotifier {
   Future<void> _accepted(Map<String, Object?> row, int? id) async {
     final type = '${row['type']}';
     final key = '${row['entity_key']}';
+    if (type == 'web') return _acceptedWeb(row, id);
     await _sql.transaction((tx) async {
       await tx.delete('outbox', where: 'seq = ?', whereArgs: [row['seq']]);
       final more = Sqflite.firstIntValue(await tx.rawQuery('SELECT COUNT(*) FROM outbox WHERE entity_key = ?', [key])) ?? 0;
@@ -204,6 +213,39 @@ class SyncService extends ChangeNotifier {
         }
       }
       if (more == 0) await tx.update(table, {'pending': 0}, where: 'key = ?', whereArgs: [newKey]);
+    });
+  }
+
+  /// A panel action was done: the row made on the phone takes its server id (the pull then refreshes it).
+  Future<void> _acceptedWeb(Map<String, Object?> row, int? id) async {
+    final entity = '${row['entity_key']}';
+    final data = jsonDecode('${row['data']}') as Map<String, dynamic>;
+    await _sql.transaction((tx) async {
+      await tx.delete('outbox', where: 'seq = ?', whereArgs: [row['seq']]);
+      if (!entity.contains('|')) return;
+      final table = entity.split('|').first;
+      final key = entity.substring(table.length + 1);
+      if (table.startsWith('_')) {
+        // a preview: the real row comes with the pull that follows
+        final more = Sqflite.firstIntValue(await tx.rawQuery('SELECT COUNT(*) FROM outbox WHERE entity_key = ?', [entity])) ?? 0;
+        if (more == 0) await tx.delete('rows', where: 'tbl = ? AND key = ?', whereArgs: [table, key]);
+        return;
+      }
+      final row0 = await tx.query('rows', where: 'tbl = ? AND key = ?', whereArgs: [table, key]);
+      if (row0.isEmpty) return;
+      if (row0.first['deleted'] == 1) {
+        await tx.delete('rows', where: 'tbl = ? AND key = ?', whereArgs: [table, key]);
+        return;
+      }
+      var newKey = key;
+      if (data['creates'] != null && id != null && key.startsWith('uuid:')) {
+        newKey = 'id:$id';
+        await tx.delete('rows', where: 'tbl = ? AND key = ?', whereArgs: [table, newKey]);
+        await tx.update('rows', {'key': newKey, 'id': id}, where: 'tbl = ? AND key = ?', whereArgs: [table, key]);
+        await tx.update('outbox', {'entity_key': '$table|$newKey'}, where: 'entity_key = ?', whereArgs: [entity]);
+      }
+      final more = Sqflite.firstIntValue(await tx.rawQuery('SELECT COUNT(*) FROM outbox WHERE entity_key = ?', ['$table|$newKey'])) ?? 0;
+      if (more == 0) await tx.update('rows', {'pending': 0}, where: 'tbl = ? AND key = ?', whereArgs: [table, newKey]);
     });
   }
 
@@ -251,7 +293,29 @@ class SyncService extends ChangeNotifier {
           'expense_type': r['expense_type'], 'category_id': r['expense_category_id'], 'currency_id': r['currency_id'],
           'amount': double.tryParse('${r['amount']}') ?? 0, 'expense_date': '${r['expense_date'] ?? ''}'.split(RegExp('[T ]')).first,
           'description': r['description'], 'status': r['status'], 'created_at': _utc(r['created_at']),
+          'project_id': r['project_id'], 'employee_id': r['employee_id'], 'paid_from_account_id': r['paid_from_account_id'],
+          'vendor_account_id': r['vendor_account_id'], 'transaction_id': r['transaction_id'],
         });
+      }
+
+      // the other tables of the panel
+      final tables = (body['tables'] as Map?)?.cast<String, dynamic>() ?? {};
+      for (final entry in tables.entries) {
+        for (final r in (entry.value as List).cast<Map>()) {
+          final id = r['id'] as int;
+          final mine = await tx.query('rows', columns: ['pending'], where: 'tbl = ? AND key = ?', whereArgs: [entry.key, 'id:$id']);
+          if (mine.isNotEmpty && mine.first['pending'] == 1) continue;
+          await tx.insert('rows', {'tbl': entry.key, 'key': 'id:$id', 'id': id, 'data': jsonEncode(r), 'pending': 0, 'deleted': 0},
+              conflictAlgorithm: ConflictAlgorithm.replace);
+        }
+      }
+      for (final table in tables.keys) {
+        final keep = (ids[table] as List?)?.map((e) => '$e').toSet();
+        if (keep == null) continue;
+        final local = await tx.query('rows', columns: ['key', 'id'], where: 'tbl = ? AND id IS NOT NULL AND pending = 0', whereArgs: [table]);
+        for (final row in local) {
+          if (!keep.contains('${row['id']}')) await tx.delete('rows', where: 'tbl = ? AND key = ?', whereArgs: [table, row['key']]);
+        }
       }
 
       // rows deleted on the website (rows with a change waiting on the phone stay)
@@ -265,10 +329,29 @@ class SyncService extends ChangeNotifier {
       }
     });
 
+    final company = body['company'];
+    if (company is Map) await _saveCompany(company.cast<String, dynamic>());
     await _db.setMeta('since', '${body['server_time']}');
     lastSync = DateTime.now();
     await _db.setMeta('last_sync', lastSync!.toUtc().toIso8601String());
     revision++;
+  }
+
+  /// The company's name and details, and its logo kept on the phone for offline.
+  Future<void> _saveCompany(Map<String, dynamic> company) async {
+    await _db.setMeta('company', jsonEncode(company));
+    final url = company['logo'] as String?;
+    if (url == null) {
+      await _db.setMeta('logo_url', null);
+      await _db.setMeta('logo_data', null);
+      return;
+    }
+    if (url == await _db.meta('logo_url') && await _db.meta('logo_data') != null) return;
+    final bytes = await _api.bytes(url);
+    if (bytes != null) {
+      await _db.setMeta('logo_data', base64Encode(bytes));
+      await _db.setMeta('logo_url', url);
+    }
   }
 
   /// Insert or update a row from the server, unless the phone has a change of it waiting.

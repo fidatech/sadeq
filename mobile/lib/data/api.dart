@@ -42,6 +42,16 @@ class Api {
   Future<Map<String, dynamic>> post(String path, Object body, {Duration timeout = const Duration(seconds: 30)}) =>
       _send(() => _client.post(_uri(path), headers: _headers, body: jsonEncode(body)).timeout(timeout));
 
+  /// A file such as the company logo; null when it cannot be had now.
+  Future<List<int>?> bytes(String url) async {
+    try {
+      final r = await _client.get(Uri.parse(url)).timeout(const Duration(seconds: 30));
+      return r.statusCode == 200 && r.bodyBytes.isNotEmpty ? r.bodyBytes : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<Map<String, dynamic>> _send(Future<http.Response> Function() request) async {
     http.Response r;
     try {

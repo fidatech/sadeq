@@ -23,7 +23,10 @@ enum _Period { today, week, month, all }
 
 /// All transactions, like the website's Transactions page (today by default).
 class TransactionsScreen extends StatefulWidget {
-  const TransactionsScreen({super.key});
+  const TransactionsScreen({super.key, this.journal = false});
+
+  /// Opened from Reports as the Journal (its own page, without the New button).
+  final bool journal;
 
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
@@ -59,7 +62,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 decoration: InputDecoration(hintText: t(context, 'search'), border: InputBorder.none, filled: false),
                 onChanged: (v) => setState(() => _query = v),
               )
-            : Text(t(context, 'transactions')),
+            : Text(t(context, widget.journal ? 'journal' : 'transactions')),
         actions: [
           IconButton(
             icon: Icon(_searching ? Icons.close : Icons.search),
@@ -71,7 +74,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
           const SyncChip(),
         ],
       ),
-      floatingActionButton: canAdd
+      floatingActionButton: canAdd && !widget.journal
           ? FloatingActionButton.extended(
               heroTag: 'tx-fab',
               icon: const Icon(Icons.add),

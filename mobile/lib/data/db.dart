@@ -11,11 +11,13 @@ class AppDb {
 
   final Database db;
 
-  static const _version = 1;
+  static const _version = 2;
 
   static Future<AppDb> open({String name = 'sadeq.db'}) async {
     final path = p.join(await getDatabasesPath(), name);
-    final db = await openDatabase(path, version: _version, onCreate: (db, v) async {
+    final db = await openDatabase(path, version: _version, onUpgrade: (db, from, to) async {
+      if (from < 2) await _v2(db);
+    }, onCreate: (db, v) async {
       final b = db.batch();
       b.execute('CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)');
       b.execute('CREATE TABLE currencies (id INTEGER PRIMARY KEY, name TEXT, code TEXT, symbol TEXT, is_default INTEGER, is_active INTEGER)');
@@ -40,8 +42,26 @@ class AppDb {
         seq INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT UNIQUE, type TEXT, data TEXT, entity_key TEXT,
         state TEXT NOT NULL DEFAULT 'pending', message TEXT, created_at TEXT)''');
       await b.commit(noResult: true);
+      await _v2(db);
     });
     return AppDb._(db);
+  }
+
+  /// Version 2: the rest of the admin panel (projects, materials, employees...), kept table by table
+  /// as the server sends them, and the answers of pages the server works out (payroll).
+  static Future<void> _v2(Database db) async {
+    final b = db.batch();
+    b.execute('''CREATE TABLE rows (
+      tbl TEXT NOT NULL, key TEXT NOT NULL, id INTEGER, data TEXT NOT NULL,
+      pending INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (tbl, key))''');
+    b.execute('CREATE INDEX rows_tbl ON rows (tbl, deleted)');
+    b.execute('CREATE TABLE cache (k TEXT PRIMARY KEY, v TEXT, at TEXT)');
+    for (final col in ['project_id INTEGER', 'employee_id INTEGER', 'paid_from_account_id INTEGER', 'vendor_account_id INTEGER', 'transaction_id INTEGER']) {
+      b.execute('ALTER TABLE expenses ADD COLUMN $col');
+    }
+    // a full pull fills the new tables and columns
+    b.delete('meta', where: 'k = ?', whereArgs: ['since']);
+    await b.commit(noResult: true);
   }
 
   Future<String?> meta(String k) async {
@@ -61,7 +81,7 @@ class AppDb {
   Future<void> wipe() async {
     final lang = await meta('language');
     await db.transaction((tx) async {
-      for (final table in ['meta', 'currencies', 'account_categories', 'account_sub_categories', 'expense_categories', 'accounts', 'transactions', 'expenses', 'outbox']) {
+      for (final table in ['meta', 'currencies', 'account_categories', 'account_sub_categories', 'expense_categories', 'accounts', 'transactions', 'expenses', 'outbox', 'rows', 'cache']) {
         await tx.delete(table);
       }
     });

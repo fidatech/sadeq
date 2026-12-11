@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/models.dart';
+import '../data/panel.dart';
 import '../data/repo.dart';
 import '../data/session.dart';
 import '../data/sync.dart';
@@ -13,17 +16,24 @@ import 'account_detail_screen.dart';
 import 'account_form_screen.dart';
 import 'expense_form_screen.dart';
 import 'home_shell.dart';
+import 'projects/project_common.dart';
+import 'projects/project_form.dart';
+import 'projects/project_screen.dart';
+import 'staff/attendance_screen.dart';
 import 'sync_screen.dart';
 import 'transaction_form_screen.dart';
 import 'transaction_sheet.dart';
 
 class _Data {
-  _Data(this.totals, this.safes, this.balances, this.recent, this.accountCount);
+  _Data(this.totals, this.safes, this.balances, this.recent, this.accountCount, this.company, this.logo, this.projects);
   final List<Totals> totals;
   final List<Account> safes;
   final Map<String, Map<String, Totals>> balances;
   final List<Txn> recent;
   final int accountCount;
+  final Map<String, dynamic> company;
+  final List<int>? logo;
+  final List<ProjectFacts> projects;
 }
 
 class DashboardScreen extends StatelessWidget {
@@ -36,19 +46,32 @@ class DashboardScreen extends StatelessWidget {
     final sync = context.watch<SyncService>();
     return Scaffold(
       appBar: AppBar(
-        title: Text('${session.company['name'] ?? t(context, 'app_name')}', overflow: TextOverflow.ellipsis),
+        title: Text(t(context, 'dashboard')),
         actions: [SyncChip(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SyncScreen())))],
       ),
       body: RefreshIndicator(
         onRefresh: () => sync.syncNow(),
         child: Loader<_Data>(
-          load: () async => _Data(
-            await repo.totals(),
-            await repo.accounts(safesOnly: true),
-            await repo.balancesByAccount(),
-            await repo.transactions(limit: 8),
-            await repo.accountCount(),
-          ),
+          load: () async {
+            final (company, logo) = await repo.company();
+            final panel = context.read<Panel>();
+            final payments = await panel.all('project_payments');
+            final currencies = await repo.currenciesById();
+            final projects = [
+              for (final p in await panel.all('projects', where: (p) => p.s('status') == 'in_progress' || p.s('status') == 'pending'))
+                ProjectFacts(p, payments.where((x) => x.d['project_id'] == (p.id ?? p.ref)).toList(), const [], null, currencies[p.i('currency_id')]),
+            ];
+            return _Data(
+              await repo.totals(),
+              await repo.accounts(safesOnly: true),
+              await repo.balancesByAccount(),
+              await repo.transactions(limit: 8),
+              await repo.accountCount(),
+              company,
+              logo,
+              projects,
+            );
+          },
           builder: (context, d) {
             if (d.accountCount == 0 && sync.lastSync == null) {
               return ListView(children: [
@@ -61,6 +84,8 @@ class DashboardScreen extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: [
+                _CompanyHeader(company: d.company.isEmpty ? session.company : d.company, logo: d.logo),
+                const SizedBox(height: 12),
                 if (sync.pending > 0 || sync.rejected > 0) _OutboxBanner(pending: sync.pending, rejected: sync.rejected),
                 _Hero(name: session.name, totals: d.totals, accounts: d.accountCount),
                 SectionTitle(t(context, 'quick_actions')),
@@ -85,6 +110,44 @@ class DashboardScreen extends StatelessWidget {
                           label: t(context, 'add_expense'),
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExpenseFormScreen())))),
                 ]),
+                const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(
+                      child: _Action(
+                          icon: Icons.apartment,
+                          color: AppColors.primaryDeep,
+                          label: t(context, 'new_project'),
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProjectForm())))),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: _Action(
+                          icon: Icons.fact_check_outlined,
+                          color: AppColors.credit,
+                          label: t(context, 'attendance'),
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AttendanceScreen())))),
+                ]),
+                if (d.projects.isNotEmpty) ...[
+                  SectionTitle('${t(context, 'active_projects')} (${d.projects.length})', action: t(context, 'see_all'), onAction: () => HomeShell.goTo(context, 1)),
+                  for (final f in d.projects.take(3))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Panel(
+                        child: ListTile(
+                          leading: const Icon(Icons.apartment, color: AppColors.primary),
+                          title: Text(f.project.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(5),
+                              child: LinearProgressIndicator(value: f.progress, minHeight: 5, backgroundColor: AppColors.border, color: AppColors.credit),
+                            ),
+                          ),
+                          trailing: Num(money(f.remaining, f.code), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.warning, fontSize: 13)),
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectScreen(projectKey: f.project.key))),
+                        ),
+                      ),
+                    ),
+                ],
                 if (d.totals.isNotEmpty) ...[
                   SectionTitle(t(context, 'by_currency')),
                   for (final total in d.totals) Padding(padding: const EdgeInsets.only(bottom: 10), child: TotalsCard(totals: total)),
@@ -113,7 +176,7 @@ class DashboardScreen extends StatelessWidget {
                     ]),
                   ),
                 ],
-                SectionTitle(t(context, 'recent_transactions'), action: t(context, 'see_all'), onAction: () => HomeShell.goTo(context, 2)),
+                SectionTitle(t(context, 'recent_transactions'), action: t(context, 'see_all'), onAction: () => HomeShell.goTo(context, 3)),
                 Panel(
                   child: d.recent.isEmpty
                       ? EmptyState(icon: Icons.swap_horiz, text: t(context, 'no_data'))
@@ -134,6 +197,42 @@ class DashboardScreen extends StatelessWidget {
 
   void _newTxn(BuildContext context, String type) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => TransactionFormScreen(initialType: type)));
+}
+
+/// The company's logo and name, as on the website.
+class _CompanyHeader extends StatelessWidget {
+  const _CompanyHeader({required this.company, this.logo});
+  final Map<String, dynamic> company;
+  final List<int>? logo;
+
+  @override
+  Widget build(BuildContext context) {
+    final details = [company['address'], company['contact']].where((v) => v != null && '$v'.isNotEmpty).join('  ·  ');
+    return Panel(
+      padding: const EdgeInsets.all(14),
+      child: Row(children: [
+        Container(
+          width: 64,
+          height: 64,
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.border)),
+          child: logo == null
+              ? const Icon(Icons.bolt, color: AppColors.primary, size: 36)
+              : Image.memory(Uint8List.fromList(logo!), fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Icon(Icons.bolt, color: AppColors.primary, size: 36)),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${company['name'] ?? ''}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.heading)),
+            if (details.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(details, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            ],
+          ]),
+        ),
+      ]),
+    );
+  }
 }
 
 class _Hero extends StatelessWidget {
