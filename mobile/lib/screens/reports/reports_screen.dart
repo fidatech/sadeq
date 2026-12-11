@@ -222,7 +222,7 @@ class _ProjectReportState extends State<ProjectReport> {
                 if (!want(m.d['project_id']) || !_inRange(m.s('created_at'))) continue;
                 final mat = mats[m.i('material_id')];
                 lines.add(_Line(m.s('created_at'), name(m.d['project_id']), mat?.s('name') ?? t(context, 'material'),
-                    '${money(m.n('quantity'))} ${mat?.s('unit') ?? ''} × ${money(m.n('unit_price'))}', m.n('total_cost'), currencies[m.i('currency_id')]?.code ?? ''));
+                    ltr('${money(m.n('quantity'))} ${mat?.s('unit') ?? ''} × ${money(m.n('unit_price'))}'), m.n('total_cost'), currencies[m.i('currency_id')]?.code ?? ''));
               }
             case 'payments':
               for (final p in await panel.all('project_payments')) {

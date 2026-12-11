@@ -203,7 +203,7 @@ class ProjectMaterialsTab extends StatelessWidget {
         for (final m in b.facts.materials)
           _Line(
             title: b.materials[m.i('material_id')]?.s('name') ?? t(context, 'material'),
-            subtitle: '${money(m.n('quantity'))} ${b.materials[m.i('material_id')]?.s('unit') ?? ''} × ${money(m.n('unit_price'))}',
+            subtitle: ltr('${money(m.n('quantity'))} ${b.materials[m.i('material_id')]?.s('unit') ?? ''} × ${money(m.n('unit_price'))}'),
             amount: money(m.n('total_cost'), c),
             pending: m.pending,
             onTap: () => _rowActions(

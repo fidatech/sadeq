@@ -12,6 +12,9 @@ final _money = NumberFormat('#,##0.##', 'en');
 /// 12,500.5 AFN (numbers in Latin digits, as on the website).
 String money(double value, [String? code]) => code == null || code.isEmpty ? _money.format(value) : '${_money.format(value)} $code';
 
+/// Keeps a phrase of numbers and Latin letters ("400 m × 95") in its order inside Pashto and Dari text.
+String ltr(String s) => '\u2066$s\u2069';
+
 String shortDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 String dateTime(DateTime d) => DateFormat('yyyy-MM-dd  HH:mm').format(d);
 
