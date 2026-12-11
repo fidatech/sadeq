@@ -509,4 +509,19 @@ return [
     'total_employees' => 'Total Employees',
     'total_projects' => 'Total Projects',
     'total_office_accounts' => 'Total Office Accounts',
+
+    // fida-sarafi template frame
+    'menu' => 'Menu',
+    'back' => 'Back',
+    'search_menu' => 'Search the menu…',
+    'no_notifications' => 'No notifications yet',
+    'no_results' => 'No results',
+    'by' => 'by',
+    'success' => 'Success',
+    'error' => 'Error',
+    'remember_me' => 'Remember me',
+    'welcome_back' => 'Welcome back',
+    'sign_in_text' => 'Sign in to continue to your account',
+    'show_password' => 'Show password',
+    'sign_in' => 'Sign in',
 ];

@@ -511,4 +511,19 @@ return [
     'total_employees' => 'مجموع کارمندان',
     'total_projects' => 'مجموع پروژه‌ها',
     'total_office_accounts' => 'مجموع حساب‌های اداری',
+
+    // fida-sarafi template frame
+    'menu' => 'مینو',
+    'back' => 'بازگشت',
+    'search_menu' => 'جستجو در مینو…',
+    'no_notifications' => 'هنوز اطلاعیه‌ای نیست',
+    'no_results' => 'نتیجه‌ای پیدا نشد',
+    'by' => 'ساخت',
+    'success' => 'موفق',
+    'error' => 'خطا',
+    'remember_me' => 'مرا به خاطر بسپار',
+    'welcome_back' => 'خوش آمدید',
+    'sign_in_text' => 'برای ادامه وارد حساب خود شوید',
+    'show_password' => 'نمایش رمز عبور',
+    'sign_in' => 'ورود',
 ];

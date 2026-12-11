@@ -1,0 +1,47 @@
+/* ==========================================================================
+   sadeq on the fida-sarafi template: what the pages of sadeq need on top of
+   the template (classes they kept from their earlier theme, plugin fixes).
+   ========================================================================== */
+
+/* classes of the earlier theme still written by a few pages */
+.avatar-initial { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; font-weight: 600; }
+.bg-label-primary { background: var(--primary-soft) !important; color: var(--primary) !important; }
+.bg-label-success { background: rgba(var(--success-rgb), .12) !important; color: var(--success) !important; }
+.bg-label-danger { background: rgba(var(--danger-rgb), .12) !important; color: var(--danger) !important; }
+.bg-label-warning { background: rgba(var(--warning-rgb), .14) !important; color: var(--warning) !important; }
+.bg-label-info { background: rgba(var(--info-rgb), .12) !important; color: var(--info) !important; }
+.bg-label-secondary { background: var(--hover) !important; color: var(--muted) !important; }
+.btn-label-primary { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
+.btn-label-primary:hover { background: var(--primary); color: #fff; }
+.btn-text-secondary { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-text-secondary:hover { background: var(--hover); color: var(--heading); }
+
+/* Select2 in the size and colours of the template's inputs */
+.select2-container--open { z-index: 999999 !important; }
+.select2-container .select2-selection--single { height: auto !important; min-height: 42px; padding: 6px 12px !important; border: 1px solid var(--border) !important; border-radius: 10px !important; display: flex !important; align-items: center !important; background: var(--input-bg, var(--card)); }
+.select2-container--default .select2-selection--single .select2-selection__rendered { color: var(--text); line-height: 1.5; padding-inline: 0; }
+.select2-container--default .select2-selection--single .select2-selection__arrow { height: 100%; top: 0; }
+.select2-dropdown { border-color: var(--border); border-radius: 10px; overflow: hidden; background: var(--card); color: var(--text); }
+.select2-container--default .select2-results__option--highlighted[aria-selected], .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable { background: var(--primary); }
+.select2-container--default .select2-search--dropdown .select2-search__field { border-color: var(--border); border-radius: 8px; background: var(--card); color: var(--text); }
+
+/* DataTables inside the template's cards */
+div.dataTables_wrapper div.dataTables_length select { min-width: 4.5rem; }
+div.dataTables_wrapper div.dataTables_filter input { margin-inline-start: .5em; }
+div.dataTables_wrapper div.dataTables_paginate ul.pagination { margin: 0; }
+div.dataTables_wrapper .dataTables_info { color: var(--muted); font-size: 13px; }
+table.dataTable thead > tr > th.sorting, table.dataTable thead > tr > th.sorting_asc, table.dataTable thead > tr > th.sorting_desc { padding-inline-end: 26px; }
+
+/* SweetAlert2 follows the font of the page */
+.swal2-popup { font-family: inherit; border-radius: 16px; }
+
+/* phones and tablets: the top bar keeps language, notifications and the user menu; shortcuts and
+   the theme button are in the drawer, and the pages carry their own titles */
+@media (max-width: 991.98px) {
+    .topbar-desktop, .appbar-title { display: none !important; }
+    .topbar-lang span { display: none; }
+}
+
+/* the languages under the sign-in form are links here */
+.auth-languages a { padding: 5px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
+.auth-languages a:hover, .auth-languages a.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }

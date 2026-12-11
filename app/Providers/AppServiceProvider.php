@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // asset_v() of the fida-sarafi template (works without composer dump-autoload)
+        require_once app_path('Support/helpers.php');
+
         $this->app->singleton(LoginResponseContract::class, LoginResponse::class);
     }
 

@@ -509,4 +509,19 @@ return [
     'total_employees' => 'ټول کارکوونکي',
     'total_projects' => 'ټولې پروژې',
     'total_office_accounts' => 'ټول اداري حسابونه',
+
+    // fida-sarafi template frame
+    'menu' => 'مینو',
+    'back' => 'شاته',
+    'search_menu' => 'په مینو کې لټون…',
+    'no_notifications' => 'تر اوسه خبرتیا نشته',
+    'no_results' => 'هېڅ ونه موندل شو',
+    'by' => 'جوړونکی',
+    'success' => 'بریالی',
+    'error' => 'تېروتنه',
+    'remember_me' => 'ما په یاد ولره',
+    'welcome_back' => 'ښه راغلاست',
+    'sign_in_text' => 'د دوام لپاره خپل حساب ته ننوځئ',
+    'show_password' => 'پټنوم ښکاره کړه',
+    'sign_in' => 'ننوتل',
 ];

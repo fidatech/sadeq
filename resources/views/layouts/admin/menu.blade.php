@@ -1,313 +1,93 @@
-<aside id="layout-menu" class="layout-menu menu-vertical menu bg-white py-0">
-    <div class="app-brand demo d-flex align-items-center justify-content-center position-relative">
-    <!-- Logo (centered) -->
-    <a href="{{ url('/') }}" class="app-brand-link d-flex justify-content-center">
-        <span class="app-brand-logo demo">
-            <img
-                src="{{ asset('images/' . $setting->logo) }}"
-                alt="{{ $setting->company_name }}"
-                height="50"
-            >
-        </span>
-    </a>
-
-    <!-- Menu toggle (kept on the right) -->
-    <a href="javascript:void(0);"
-       class="layout-menu-toggle menu-link text-large position-absolute end-0 me-2">
-        <i class="menu-toggle-icon d-xl-inline-block align-middle"></i>
-    </a>
-</div>
-
-
-    <div class="menu-inner-shadow"></div>
-
-    <ul class="menu-inner py-3" style="margin-top: 15px;">
-
-        {{-- ============================
-         Dashboard
-    ============================= --}}
-        <li class="menu-item {{ request()->is('admin/dashboard') ? 'active' : '' }}">
-            <a href="{{ url('admin/dashboard') }}" class="menu-link">
-                <i class="menu-icon icon-base bi bi-house-door"></i>
-                <div>{{ __('ui.dashboard') }}</div>
-            </a>
-        </li>
-
-        {{-- ============================
-         Finance
-    ============================= --}}
-        <li class="menu-item {{ request()->is('admin/transactions*') || request()->is('admin/accounts*') || request()->is('admin/journal*') ? 'active open' : '' }}">
-            <a href="javascript:void(0)" class="menu-link menu-toggle">
-                <i class="menu-icon icon-base bi bi-cash-stack"></i>
-                <div>{{ __('ui.finance') }}</div>
-            </a>
-
-            <ul class="menu-sub">
-
-                <li class="menu-item {{ request()->is('admin/journal*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/journal') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-journal-text"></i>
-                        <div>{{ __('ui.journal') }}</div>
-                    </a>
-                </li>
-                <li class="menu-item {{ request()->is('admin/transactions*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/transactions') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-arrow-left-right"></i>
-                        <div>{{ __('ui.transactions') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/accounts*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/accounts') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-people-fill"></i>
-                        <div>{{ __('ui.accounts') }}</div>
-                    </a>
-                </li>
-
-            </ul>
-        </li>
-
-        {{-- ============================
-         Employees
-    ============================= --}}
-        <li class="menu-item {{ request()->is('admin/employees*') || request()->is('admin/attendance*') || request()->is('admin/payroll*') ? 'active open' : '' }}">
-            <a href="javascript:void(0)" class="menu-link menu-toggle">
-                <i class="menu-icon icon-base bi bi-person-badge"></i>
-                <div>{{ __('ui.employees') }}</div>
-            </a>
-
-            <ul class="menu-sub">
-
-                <li class="menu-item {{ request()->is('admin/employees') ? 'active' : '' }}">
-                    <a href="{{ url('admin/employees') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-person-lines-fill"></i>
-                        <div>{{ __('ui.employee_list') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/attendance*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/attendance') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-calendar-check"></i>
-                        <div>{{ __('ui.attendance') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/payroll*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/payroll') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-cash-stack"></i>
-                        <div>{{ __('ui.payroll') }}</div>
-                    </a>
-                </li>
-
-            </ul>
-        </li>
-
-        {{-- ============================
-         Projects
-    ============================= --}}
-        <li
-            class="menu-item {{ request()->is('admin/projects**') || request()->is('admin/project-reports/expenses/report') || request()->is('admin/project-reports/materials/report') || request()->is('admin/project-reports/payments/report') ? 'active open' : '' }}">
-            <a href="javascript:void(0)" class="menu-link menu-toggle">
-                <i class="menu-icon icon-base bi bi-folder"></i>
-                <div>{{ __('ui.projects') }}</div>
-            </a>
-
-            <ul class="menu-sub">
-
-                <li class="menu-item {{ request()->is('admin/projects*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/projects') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-folder2-open"></i>
-                        <div>{{ __('ui.projects') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/project-reports/expenses/report') ? 'active' : '' }}">
-                    <a href="{{ url('admin/project-reports/expenses/report') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-wallet2"></i>
-                        <div>{{ __('ui.project_expenses') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/project-reports/materials/report') ? 'active' : '' }}">
-                    <a href="{{ url('admin/project-reports/materials/report') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-stack"></i>
-                        <div>{{ __('ui.project_materials') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/project-reports/payments/report') ? 'active' : '' }}">
-                    <a href="{{ url('admin/project-reports/payments/report') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-cash"></i>
-                        <div>{{ __('ui.project_payments') }}</div>
-                    </a>
-                </li>
-
-            </ul>
-        </li>
-        {{-- ============================
-         Materials
-    ============================= --}}
-        <li
-            class="menu-item {{ request()->is('admin/materials*') || request()->is('admin/material-purchases') ? 'active open' : '' }}">
-            <a href="javascript:void(0)" class="menu-link menu-toggle">
-                <i class="menu-icon icon-base bi bi-tools"></i>
-                <div>{{ __('ui.materials_tools') }}</div>
-            </a>
-
-            <ul class="menu-sub">
-
-                <li class="menu-item {{ request()->is('admin/materials*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/materials') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-tools"></i>
-                        <div>{{ __('ui.materials') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/material-purchases') ? 'active' : '' }}">
-                    <a href="{{ url('admin/material-purchases') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-wallet2"></i>
-                        <div>{{ __('ui.material_purchases') }}</div>
-                    </a>
-                </li>
-            </ul>
-        </li>
-
-        {{-- ============================
-         Expenses
-    ============================= --}}
-        <li class="menu-item {{ request()->is('admin/expenses*') ? 'active' : '' }}">
-            <a href="{{ url('admin/expenses') }}" class="menu-link">
-                <i class="menu-icon icon-base bi bi-wallet2"></i>
-                <div>{{ __('ui.expenses') }}</div>
-            </a>
-        </li>
-
-        {{-- ============================
-         Reports
-    ============================= --}}
-        <li class="menu-item {{ request()->is('admin/reports*') ? 'active open' : '' }}">
-            <a href="javascript:void(0)" class="menu-link menu-toggle">
-                <i class="menu-icon icon-base bi bi-file-bar-graph"></i>
-                <div>{{ __('ui.reports') }}</div>
-            </a>
-
-            <ul class="menu-sub">
-
-                <li class="menu-item {{ request()->is('admin/reports/customers') ? 'active' : '' }}">
-                    <a href="{{ url('admin/reports/customers') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-person-vcard"></i>
-                        <div>{{ __('ui.customer_reports') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/reports/creditors') ? 'active' : '' }}">
-                    <a href="{{ url('admin/reports/creditors') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-arrow-up-right-circle"></i>
-                        <div>{{ __('ui.creditors') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/reports/debtors') ? 'active' : '' }}">
-                    <a href="{{ url('admin/reports/debtors') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-arrow-down-right-circle"></i>
-                        <div>{{ __('ui.debtors') }}</div>
-                    </a>
-                </li>
-
-            </ul>
-        </li>
-
-        {{-- ============================
-         User Management
-    ============================= --}}
-        <li class="menu-item {{ request()->is('admin/users*') || request()->is('admin/roles*') || request()->is('admin/permissions*') ? 'active open' : '' }}">
-            <a href="javascript:void(0)" class="menu-link menu-toggle">
-                <i class="menu-icon icon-base bi bi-people"></i>
-                <div>{{ __('ui.user_management') }}</div>
-            </a>
-
-            <ul class="menu-sub">
-
-                <li class="menu-item {{ request()->is('admin/users*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/users') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-person-badge"></i>
-                        <div>{{ __('ui.users') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/roles*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/roles') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-shield-lock"></i>
-                        <div>{{ __('ui.roles') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/permissions*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/permissions') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-ui-checks-grid"></i>
-                        <div>{{ __('ui.permissions') }}</div>
-                    </a>
-                </li>
-
-            </ul>
-        </li>
-
-        {{-- ============================
-         Settings / Configuration
-    ============================= --}}
-        <li
-            class="menu-item {{ request()->is('admin/settings*') || request()->is('admin/expense-categories*') || request()->is('admin/currencies*') || request()->is('admin/account-categories*') || request()->is('admin/account-sub-categories*') ? 'active open' : '' }}">
-            <a href="javascript:void(0)" class="menu-link menu-toggle">
-                <i class="menu-icon icon-base bi bi-sliders"></i>
-                <div>{{ __('ui.configuration') }}</div>
-            </a>
-
-            <ul class="menu-sub">
-
-                <li class="menu-item {{ request()->is('admin/currencies*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/currencies') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-currency-dollar"></i>
-                        <div>{{ __('ui.currencies') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/expense-categories*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/expense-categories') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-grid-3x3"></i>
-                        <div>{{ __('ui.expense_categories') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/account-categories*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/account-categories') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-menu-button-wide"></i>
-                        <div>{{ __('ui.account_categories') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/account-sub-categories*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/account-sub-categories') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-menu-button-wide"></i>
-                        <div>{{ __('ui.account_sub_categories') }}</div>
-                    </a>
-                </li>
-
-                <li class="menu-item {{ request()->is('admin/settings*') ? 'active' : '' }}">
-                    <a href="{{ url('admin/settings') }}" class="menu-link">
-                        <i class="menu-icon icon-base bi bi-gear"></i>
-                        <div>{{ __('ui.system_settings') }}</div>
-                    </a>
-                </li>
-
-            </ul>
-        </li>
-    </ul>
-
+{{--
+    The sidebar of the fida-sarafi template, holding sadeq's own menu and nothing more.
+    Each entry: label (translation key), icon (Font Awesome name in public/fida/icons.svg),
+    url and the addresses it is "current" for; a group has children instead of a url.
+--}}
+@php
+    $user = auth()->user();
+    $menu = [
+        ['label' => 'ui.dashboard', 'icon' => 'house', 'url' => 'admin/dashboard', 'is' => ['admin/dashboard']],
+        ['label' => 'ui.finance', 'icon' => 'money-bill-wave', 'children' => [
+            ['label' => 'ui.journal', 'url' => 'admin/journal', 'is' => ['admin/journal*']],
+            ['label' => 'ui.transactions', 'url' => 'admin/transactions', 'is' => ['admin/transactions*']],
+            ['label' => 'ui.accounts', 'url' => 'admin/accounts', 'is' => ['admin/accounts*']],
+        ]],
+        ['label' => 'ui.employees', 'icon' => 'id-badge', 'children' => [
+            ['label' => 'ui.employee_list', 'url' => 'admin/employees', 'is' => ['admin/employees']],
+            ['label' => 'ui.attendance', 'url' => 'admin/attendance', 'is' => ['admin/attendance*']],
+            ['label' => 'ui.payroll', 'url' => 'admin/payroll', 'is' => ['admin/payroll*']],
+        ]],
+        ['label' => 'ui.projects', 'icon' => 'folder-open', 'children' => [
+            ['label' => 'ui.projects', 'url' => 'admin/projects', 'is' => ['admin/projects*']],
+            ['label' => 'ui.project_expenses', 'url' => 'admin/project-reports/expenses/report', 'is' => ['admin/project-reports/expenses/report']],
+            ['label' => 'ui.project_materials', 'url' => 'admin/project-reports/materials/report', 'is' => ['admin/project-reports/materials/report']],
+            ['label' => 'ui.project_payments', 'url' => 'admin/project-reports/payments/report', 'is' => ['admin/project-reports/payments/report']],
+        ]],
+        ['label' => 'ui.materials_tools', 'icon' => 'screwdriver-wrench', 'children' => [
+            ['label' => 'ui.materials', 'url' => 'admin/materials', 'is' => ['admin/materials*']],
+            ['label' => 'ui.material_purchases', 'url' => 'admin/material-purchases', 'is' => ['admin/material-purchases']],
+        ]],
+        ['label' => 'ui.expenses', 'icon' => 'wallet', 'url' => 'admin/expenses', 'is' => ['admin/expenses*']],
+        ['label' => 'ui.reports', 'icon' => 'chart-column', 'children' => [
+            ['label' => 'ui.customer_reports', 'url' => 'admin/reports/customers', 'is' => ['admin/reports/customers']],
+            ['label' => 'ui.creditors', 'url' => 'admin/reports/creditors', 'is' => ['admin/reports/creditors']],
+            ['label' => 'ui.debtors', 'url' => 'admin/reports/debtors', 'is' => ['admin/reports/debtors']],
+        ]],
+        ['label' => 'ui.user_management', 'icon' => 'users-gear', 'children' => [
+            ['label' => 'ui.users', 'url' => 'admin/users', 'is' => ['admin/users*']],
+            ['label' => 'ui.roles', 'url' => 'admin/roles', 'is' => ['admin/roles*']],
+            ['label' => 'ui.permissions', 'url' => 'admin/permissions', 'is' => ['admin/permissions*']],
+        ]],
+        ['label' => 'ui.configuration', 'icon' => 'sliders', 'children' => [
+            ['label' => 'ui.currencies', 'url' => 'admin/currencies', 'is' => ['admin/currencies*']],
+            ['label' => 'ui.expense_categories', 'url' => 'admin/expense-categories', 'is' => ['admin/expense-categories*']],
+            ['label' => 'ui.account_categories', 'url' => 'admin/account-categories', 'is' => ['admin/account-categories*']],
+            ['label' => 'ui.account_sub_categories', 'url' => 'admin/account-sub-categories', 'is' => ['admin/account-sub-categories*']],
+            ['label' => 'ui.system_settings', 'url' => 'admin/settings', 'is' => ['admin/settings*']],
+        ]],
+    ];
+    $here = fn ($entry) => request()->is(...$entry['is']);
+    $brandName = $setting->company_name ?? config('app.name');
+@endphp
+<aside class="app-sidebar" id="appSidebar" aria-label="{{ __('ui.menu') }}">
+    <div class="sidebar-brand is-stacked">
+        <a href="{{ url('admin/dashboard') }}" class="brand-link" title="{{ $brandName }}">
+            @if (! empty($setting?->logo))
+                <img class="erp-brand-logo" src="{{ asset('images/' . $setting->logo) }}" alt="{{ $brandName }}">
+            @else
+                <span class="brand-mark"><x-brand-logo :size="44" /></span>
+                <span class="brand-text">{{ $brandName }}</span>
+            @endif
+        </a>
+    </div>
+    <div class="sidebar-scroll" id="sidebarScroll">
+        <div class="drawer-profile">
+            <span class="avatar avatar-md avatar-soft-primary">{{ mb_strtoupper(mb_substr($user->name ?? '?', 0, 1)) }}</span>
+            <div class="min-w-0"><strong>{{ $user->name }}</strong><small>{{ $user->username ?? $user->account_type }}</small></div>
+        </div>
+        <div class="drawer-quick">
+            <button type="button" data-bs-toggle="modal" data-bs-target="#searchModal"><x-icon name="magnifying-glass" /><span>{{ __('ui.search') }}</span></button>
+            <button type="submit" form="logout-form"><x-icon name="right-from-bracket" /><span>{{ __('ui.logout') }}</span></button>
+        </div>
+        <ul class="sidebar-menu" id="sidebarMenu">
+            @foreach ($menu as $item)
+                @if (isset($item['children']))
+                    @php $open = collect($item['children'])->contains(fn ($child) => $here($child)); @endphp
+                    <li class="menu-item has-sub {{ $open ? 'open' : '' }}">
+                        <a class="menu-link" href="#menu-{{ $loop->index }}" data-erp-collapse role="button" aria-expanded="{{ $open ? 'true' : 'false' }}"><span class="menu-icon"><x-icon :name="$item['icon']" /></span><span class="menu-text">{{ __($item['label']) }}</span><x-icon name="chevron-right" class="menu-arrow" /></a>
+                        <ul class="menu-sub collapse {{ $open ? 'show' : '' }}" id="menu-{{ $loop->index }}">
+                            @foreach ($item['children'] as $child)
+                                <li><a class="menu-sublink {{ $here($child) ? 'active' : '' }}" href="{{ url($child['url']) }}">{{ __($child['label']) }}</a></li>
+                            @endforeach
+                        </ul>
+                    </li>
+                @else
+                    <li class="menu-item {{ $here($item) ? 'active' : '' }}">
+                        <a class="menu-link" href="{{ url($item['url']) }}"><span class="menu-icon"><x-icon :name="$item['icon']" /></span><span class="menu-text">{{ __($item['label']) }}</span></a>
+                    </li>
+                @endif
+            @endforeach
+        </ul>
+    </div>
 </aside>
-
-<div class="menu-mobile-toggler d-xl-none rounded-1">
-    <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large text-bg-secondary rounded-1 p-2">
-        <i class="ri ri-menu-line icon-base"></i>
-        <i class="ri ri-arrow-right-s-line icon-base"></i>
-    </a>
-</div>
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>

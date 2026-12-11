@@ -1,0 +1,27 @@
+# Class names and icons that the build cannot see in the views or scripts.
+# One or more per line. Icons are written as #s-name (solid) or #r-name (regular).
+
+# icons used from JavaScript
+#s-sun #s-moon #s-file #s-arrow-right
+#r-eye #r-eye-slash
+
+# classes that Bootstrap JS adds while it runs
+show showing hiding fade collapsing modal-backdrop modal-open modal-static offcanvas-backdrop
+tooltip tooltip-inner tooltip-arrow bs-tooltip-auto bs-tooltip-top bs-tooltip-bottom bs-tooltip-start bs-tooltip-end
+popover popover-arrow popover-header popover-body bs-popover-auto dropdown-menu-start dropdown-menu-end
+was-validated is-valid is-invalid valid-feedback invalid-feedback
+
+# classes that DataTables (Bootstrap 5 styling) writes into the page
+row col-sm-12 col-sm-6 col-md-5 col-md-7 col-md-6 col-md-4 col-md-8 justify-content-md-end justify-content-md-start
+form-select form-select-sm form-control form-control-sm form-label form-check form-check-input
+pagination pagination-sm page-item page-link active disabled previous next first last
+table table-striped table-hover table-bordered table-sm dt-buttons btn-group btn-group-sm btn btn-secondary btn-sm
+dataTable dataTables_wrapper dataTables_length dataTables_filter dataTables_info dataTables_paginate dataTables_processing
+card text-center text-start text-end mb-0 mt-2 ms-2 me-2 d-flex align-items-center
+
+# colours and badges written by PHP or scripts as strings
+bg-success bg-danger bg-warning bg-info bg-primary bg-secondary bg-dark bg-light
+text-success text-danger text-warning text-info text-primary text-secondary text-muted
+badge rounded-pill btn-success btn-danger btn-warning btn-info btn-primary btn-light btn-dark
+btn-outline-success btn-outline-danger btn-outline-warning btn-outline-info btn-outline-primary btn-outline-secondary btn-outline-dark
+alert alert-success alert-danger alert-warning alert-info
