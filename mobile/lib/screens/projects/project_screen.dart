@@ -66,7 +66,7 @@ Future<ProjectBundle?> loadProject(BuildContext context, String key) async {
   }
   if (project == null) return null;
   final match = project.id ?? project.ref;
-  bool mine(R r) => r.d['project_id'] == match || (project!.id != null && '${r.d['project_id']}' == '${project.id}');
+  bool mine(R r) => r.d['project_id'] == match || (project.id != null && '${r.d['project_id']}' == '${project.id}');
 
   final accounts = await repo.accountsById();
   final currencies = await repo.currenciesById();

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/models.dart';
 import '../../data/panel.dart';
 import '../../data/repo.dart';
 import '../../data/sync.dart';
