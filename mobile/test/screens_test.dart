@@ -387,10 +387,8 @@ void main() {
 
     await tab(tester, 3);
     await shot(tester, '12_transactions_offline_en');
-    await tester.tap(find.byType(NavigationDestination).at(4));
-    await settle(tester);
-    await tester.scrollUntilVisible(find.text('Waiting to send'), 200, scrollable: find.byType(Scrollable).last);
-    await tester.tap(find.text('Waiting to send'));
+    await tab(tester, 0);
+    await tester.tap(find.textContaining('waiting for internet'));
     await settle(tester);
     await shot(tester, '13_sync_waiting_en');
 
