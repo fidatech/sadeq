@@ -53,7 +53,11 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     if (!mounted) return;
     toast(context, t(context, sent ? 'saved_online' : 'saved_offline'), warn: !sent);
     // open the new account, under its server id if it has one now
-    final opened = sent ? (await repo.db.query('accounts', columns: ['key'], where: 'uuid = ?', whereArgs: [key.substring(5)])).firstOrNull?['key'] as String? ?? key : key;
+    var opened = key;
+    if (sent) {
+      final rows = await repo.db.query('accounts', columns: ['key'], where: 'uuid = ?', whereArgs: [key.substring(5)]);
+      if (rows.isNotEmpty) opened = '${rows.first['key']}';
+    }
     if (!mounted) return;
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AccountDetailScreen(accountKey: opened)));
   }
