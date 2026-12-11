@@ -4,7 +4,7 @@ library;
 
 const _breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
 
-int _div(int a, int b) => (a / b).floor();
+int _div(int a, int b) => a ~/ b;
 int _mod(int a, int b) => a - _div(a, b) * b;
 
 (int leap, int gy, int march) _cal(int jy) {
