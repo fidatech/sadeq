@@ -57,7 +57,7 @@ class _SyncScreenState extends State<SyncScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(t(context, sync.syncing ? 'syncing' : sync.net == NetState.offline ? 'offline' : (sync.pending == 0 ? 'synced' : 'online')),
                         style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                    Row(children: [
+                    Wrap(children: [
                       Text('${t(context, 'last_sync')}: ', style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
                       sync.lastSync == null
                           ? Text(t(context, 'never'), style: const TextStyle(color: AppColors.muted, fontSize: 12.5))

@@ -49,7 +49,7 @@ class MoreScreen extends StatelessWidget {
                   leading: Icon(sync.net == NetState.offline ? Icons.cloud_off_outlined : Icons.cloud_done_outlined,
                       color: sync.net == NetState.offline ? AppColors.muted : AppColors.credit),
                   title: Text(t(context, sync.net == NetState.offline ? 'offline' : 'online')),
-                  subtitle: Row(children: [
+                  subtitle: Wrap(children: [
                     Text('${t(context, 'last_sync')}: '),
                     sync.lastSync == null ? Text(t(context, 'never')) : Num(dateTime(sync.lastSync!)),
                   ]),
