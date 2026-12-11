@@ -526,4 +526,9 @@ return [
     'sign_in_text' => 'برای ادامه وارد حساب خود شوید',
     'show_password' => 'نمایش رمز عبور',
     'sign_in' => 'ورود',
+    'download_android_app' => 'دانلود اپلیکیشن اندروید',
+    'android_app_note' => 'مستقیماً روی موبایل خود نصب کنید · :size MB',
+    'app_no_access' => 'این حساب اجازه استفاده از اپلیکیشن را ندارد.',
+    'app_no_permission' => 'شما این اجازه را ندارید: :permission',
+    'app_linked_transaction' => 'این تراکنش به ریکارد دیگری تعلق دارد؛ آن را در وبسایت تغییر دهید.',
 ];

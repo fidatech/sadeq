@@ -28,6 +28,15 @@
         </div>
         <button type="submit" class="btn btn-gradient btn-lg w-100">{{ __('ui.sign_in') }} <x-icon name="arrow-right" class="ms-1" /></button>
     </form>
+    @php $apk = public_path('downloads/sadeq.apk'); @endphp
+    @if (is_file($apk))
+        {{-- the Android app of this company, installed straight from here (it is not on Google Play) --}}
+        <a href="{{ asset_v('downloads/sadeq.apk') }}" class="app-download" download="sadeq.apk">
+            <x-icon name="android" set="brands" />
+            <span><strong>{{ __('ui.download_android_app') }}</strong><small>{{ __('ui.android_app_note', ['size' => number_format(filesize($apk) / 1048576, 1)]) }}</small></span>
+            <x-icon name="download" class="ms-auto" />
+        </a>
+    @endif
     <div class="auth-languages">
         <a href="{{ route('lang.switch', 'en') }}" lang="en" class="{{ app()->getLocale() === 'en' ? 'active' : '' }}">English</a>
         <a href="{{ route('lang.switch', 'fa') }}" lang="fa" class="{{ app()->getLocale() === 'fa' ? 'active' : '' }}">دری</a>

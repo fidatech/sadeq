@@ -45,3 +45,10 @@ table.dataTable thead > tr > th.sorting, table.dataTable thead > tr > th.sorting
 /* the languages under the sign-in form are links here */
 .auth-languages a { padding: 5px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
 .auth-languages a:hover, .auth-languages a.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+/* the Android app button under the sign-in form */
+.app-download { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--heading); text-decoration: none; transition: all .15s; }
+.app-download:hover { border-color: #3ddc84; background: rgba(61, 220, 132, .08); color: var(--heading); }
+.app-download > .fi:first-child { font-size: 26px; color: #3ddc84; }
+.app-download strong { display: block; font-size: 14px; }
+.app-download small { display: block; color: var(--muted); font-size: 12px; }

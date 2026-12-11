@@ -524,4 +524,9 @@ return [
     'sign_in_text' => 'Sign in to continue to your account',
     'show_password' => 'Show password',
     'sign_in' => 'Sign in',
+    'download_android_app' => 'Download the Android app',
+    'android_app_note' => 'Install it directly on your phone · :size MB',
+    'app_no_access' => 'This account cannot use the app.',
+    'app_no_permission' => 'You do not have the permission: :permission',
+    'app_linked_transaction' => 'This transaction belongs to another record; change it on the website.',
 ];

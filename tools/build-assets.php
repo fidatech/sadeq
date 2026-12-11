@@ -226,11 +226,12 @@ $outputs = [
 
 $library = json_decode(file_get_contents("$assets/icons/fontawesome.json"), true);
 $wanted = [];
-// <x-icon name="box" /> and <x-icon name="eye" set="regular" />
+// <x-icon name="box" />, <x-icon name="eye" set="regular" /> and <x-icon name="android" set="brands" />
 preg_match_all('/<x-icon\b[^>]*>/', $sources, $tags);
 foreach ($tags[0] as $tag) {
     if (preg_match('/\bname="([a-z0-9-]+)"/', $tag, $n)) {
-        $wanted[(str_contains($tag, 'set="regular"') ? 'r' : 's').'-'.$n[1]] = true;
+        $set = str_contains($tag, 'set="regular"') ? 'r' : (str_contains($tag, 'set="brands"') ? 'b' : 's');
+        $wanted[$set.'-'.$n[1]] = true;
     }
 }
 // 'icon' => 'box' (menu configuration) and icon="box" (page header and other components)
@@ -244,13 +245,13 @@ foreach ($m[1] as $name) {
     $wanted['s-'.$name] = true;
 }
 // #s-sun / #r-eye referenced from JavaScript, or listed in the safelist
-preg_match_all('/#([sr]-[a-z0-9-]+)\b/', $sources, $m);
+preg_match_all('/#([srb]-[a-z0-9-]+)\b/', $sources, $m);
 foreach ($m[1] as $id) {
     $wanted[$id] = true;
 }
 ksort($wanted);
 
-$sprite = '<!-- Icons: Font Awesome Free 6.5.2 by @fontawesome, https://fontawesome.com, licence CC BY 4.0 -->'
+$sprite = '<!-- Icons: Font Awesome Free 6.5.2 by @fontawesome, https://fontawesome.com, icons CC BY 4.0 -->'
     .'<svg xmlns="http://www.w3.org/2000/svg">';
 $missing = [];
 foreach (array_keys($wanted) as $id) {
