@@ -56,7 +56,7 @@ class ExpenseItem {
 }
 
 Future<ProjectBundle?> loadProject(BuildContext context, String key) async {
-  final panel = context.read<Panel>();
+  final panel = context.read<PanelStore>();
   final repo = context.read<Repo>();
   var project = await panel.one('projects', key);
   if (project == null && key.startsWith('uuid:')) {
@@ -187,7 +187,7 @@ class ProjectScreen extends StatelessWidget {
 
   Future<void> _menu(BuildContext context, String action, ProjectBundle b) async {
     final p = b.project;
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     switch (action) {
       case 'edit':
         Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectForm(project: p)));

@@ -92,7 +92,7 @@ class ProjectExpensesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = b.facts.code;
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     return _TabList(
       addLabel: t(context, 'add_expense'),
       empty: Icons.receipt_long_outlined,
@@ -163,8 +163,8 @@ class _ProjectExpenseFormState extends State<ProjectExpenseForm> {
     await saveAndSend(
       context,
       () => e == null
-          ? context.read<Panel>().change(method: 'POST', path: 'admin/projects/${p.ref}/expenses', body: body, table: '_expenses', creates: 'expenses', local: local, label: label)
-          : context.read<Panel>().change(method: 'POST', path: 'admin/projects/expenses/${e.id}', body: body, table: '_expenses', updates: e.key, local: local, label: label),
+          ? context.read<PanelStore>().change(method: 'POST', path: 'admin/projects/${p.ref}/expenses', body: body, table: '_expenses', creates: 'expenses', local: local, label: label)
+          : context.read<PanelStore>().change(method: 'POST', path: 'admin/projects/expenses/${e.id}', body: body, table: '_expenses', updates: e.key, local: local, label: label),
     );
     if (mounted) setState(() => _busy = false);
   }
@@ -193,7 +193,7 @@ class ProjectMaterialsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     final c = b.facts.code;
     return _TabList(
       addLabel: t(context, 'add_material'),
@@ -244,8 +244,8 @@ class _ProjectMaterialFormState extends State<ProjectMaterialForm> {
     await saveAndSend(
       context,
       () => r == null
-          ? context.read<Panel>().change(method: 'POST', path: 'admin/projects/${p.ref}/materials', body: body, table: 'project_materials', creates: 'project_materials', local: local, label: m.s('name'))
-          : context.read<Panel>().change(method: 'POST', path: 'admin/projects/materials/${r.ref}', body: body, table: 'project_materials', updates: r.key, local: local, label: m.s('name')),
+          ? context.read<PanelStore>().change(method: 'POST', path: 'admin/projects/${p.ref}/materials', body: body, table: 'project_materials', creates: 'project_materials', local: local, label: m.s('name'))
+          : context.read<PanelStore>().change(method: 'POST', path: 'admin/projects/materials/${r.ref}', body: body, table: 'project_materials', updates: r.key, local: local, label: m.s('name')),
     );
     if (mounted) setState(() => _busy = false);
   }
@@ -283,7 +283,7 @@ class ProjectPaymentsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     final c = b.facts.code;
     return _TabList(
       addLabel: t(context, 'add_payment'),
@@ -344,8 +344,8 @@ class _ProjectPaymentFormState extends State<ProjectPaymentForm> {
     await saveAndSend(
       context,
       () => r == null
-          ? context.read<Panel>().change(method: 'POST', path: 'admin/projects/${p.ref}/payments', body: body, table: 'project_payments', creates: 'project_payments', local: local, label: label)
-          : context.read<Panel>().change(method: 'PUT', path: 'admin/projects/project-payments/${r.ref}', body: body, table: 'project_payments', updates: r.key, local: local, label: label),
+          ? context.read<PanelStore>().change(method: 'POST', path: 'admin/projects/${p.ref}/payments', body: body, table: 'project_payments', creates: 'project_payments', local: local, label: label)
+          : context.read<PanelStore>().change(method: 'PUT', path: 'admin/projects/project-payments/${r.ref}', body: body, table: 'project_payments', updates: r.key, local: local, label: label),
     );
     if (mounted) setState(() => _busy = false);
   }
@@ -381,7 +381,7 @@ class ProjectEmployeesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     return _TabList(
       addLabel: t(context, 'assign_employee'),
       empty: Icons.groups_outlined,
@@ -432,7 +432,7 @@ class _AssignEmployeeFormState extends State<AssignEmployeeForm> {
     final body = {'employee_id': e.ref, 'role': _role.text.trim().isEmpty ? null : _role.text.trim(), 'share_weight': NumIn.parse(_weight.text), 'is_lead': _lead ? 1 : 0};
     await saveAndSend(
       context,
-      () => context.read<Panel>().change(method: 'POST', path: 'admin/projects/${p.ref}/employees', body: body, table: 'project_employee', creates: 'project_employee',
+      () => context.read<PanelStore>().change(method: 'POST', path: 'admin/projects/${p.ref}/employees', body: body, table: 'project_employee', creates: 'project_employee',
           local: {...body, 'project_id': p.id ?? p.ref, 'employee_id': _employee}, label: '${t(context, 'assign_employee')}: ${e.s('name')}'),
     );
     if (mounted) setState(() => _busy = false);
@@ -493,7 +493,7 @@ class _ProjectAttendanceTabState extends State<ProjectAttendanceTab> {
     if (_edits.isEmpty) return;
     setState(() => _busy = true);
     final p = widget.b.project;
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     String? last;
     for (final e in _edits.entries) {
       final emp = widget.b.employees[int.parse(e.key)]!;

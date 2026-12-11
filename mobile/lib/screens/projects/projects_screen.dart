@@ -32,7 +32,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     final repo = context.read<Repo>();
     return Scaffold(
       appBar: AppBar(title: Text(t(context, 'projects')), actions: const [SyncChip()]),

@@ -193,7 +193,7 @@ void main() {
   late SyncService sync;
   late Session session;
   late Repo repo;
-  late Panel panel;
+  late PanelStore panel;
   late Api api;
 
   /// Lets the database answer (real time), then draws (fake time); a few rounds.
@@ -230,7 +230,7 @@ void main() {
       settings = await AppSettings.load(db);
       api = Api(client: server.client);
       repo = Repo(db);
-      panel = Panel(db);
+      panel = PanelStore(db);
       sync = SyncService(db, api, repo);
       session = Session(db, api, sync);
       await session.restore();

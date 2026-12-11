@@ -32,7 +32,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     final repo = context.read<Repo>();
     final now = DateTime.now();
     final from = shortDate(DateTime(now.year, now.month));
@@ -128,7 +128,7 @@ class PurchaseTile extends StatelessWidget {
   }
 
   Future<void> _actions(BuildContext context) async {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     final choice = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -179,7 +179,7 @@ class _PurchaseFormState extends State<PurchaseForm> {
   @override
   void initState() {
     super.initState();
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     final repo = context.read<Repo>();
     Future(() async {
       final materials = await panel.byId('materials');
@@ -231,7 +231,7 @@ class _PurchaseFormState extends State<PurchaseForm> {
       'currency_id': m.i('currency_id'),
     };
     final p = widget.purchase;
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     await saveAndSend(
       context,
       () => p == null

@@ -54,7 +54,7 @@ class DashboardScreen extends StatelessWidget {
         child: Loader<_Data>(
           load: () async {
             final (company, logo) = await repo.company();
-            final panel = context.read<Panel>();
+            final panel = context.read<PanelStore>();
             final payments = await panel.all('project_payments');
             final currencies = await repo.currenciesById();
             final projects = [

@@ -196,7 +196,7 @@ class _ProjectReportState extends State<ProjectReport> {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     final repo = context.read<Repo>();
     return Scaffold(
       appBar: AppBar(title: Text(t(context, 'project_${widget.kind}'))),

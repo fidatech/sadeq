@@ -52,7 +52,7 @@ class _ProjectFormState extends State<ProjectForm> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     final body = {
       'name': _name.text.trim(),
       'code': _code.text.trim(),

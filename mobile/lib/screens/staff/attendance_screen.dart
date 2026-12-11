@@ -31,7 +31,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   Future<void> _save(List<R> employees) async {
     setState(() => _busy = true);
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     String? last;
     for (final entry in _edits.entries) {
       final e = employees.firstWhere((x) => x.id == entry.key);
@@ -58,7 +58,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     return Scaffold(
       appBar: AppBar(title: Text(t(context, 'attendance')), actions: const [SyncChip()]),
       body: Loader<_Data>(

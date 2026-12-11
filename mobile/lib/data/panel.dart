@@ -31,8 +31,8 @@ class R {
 Object refOf(String key) => key.startsWith('id:') ? int.parse(key.substring(3)) : '{ref:${key.substring(5)}}';
 
 /// The panel's tables on the phone, and changes to them made through the panel's own actions.
-class Panel {
-  Panel(this._db);
+class PanelStore {
+  PanelStore(this._db);
 
   final AppDb _db;
   Database get db => _db.db;

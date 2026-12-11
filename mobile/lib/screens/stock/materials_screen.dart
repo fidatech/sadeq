@@ -31,7 +31,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     return Scaffold(
       appBar: AppBar(title: Text(t(context, 'products')), actions: const [SyncChip()]),
       floatingActionButton: FloatingActionButton.extended(
@@ -128,7 +128,7 @@ class MaterialScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     final repo = context.read<Repo>();
     return Loader<_Detail>(
       load: () async {
@@ -241,7 +241,7 @@ class _MaterialFormState extends State<MaterialForm> {
       'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
     };
     final m = widget.material;
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     await saveAndSend(
       context,
       () => m == null

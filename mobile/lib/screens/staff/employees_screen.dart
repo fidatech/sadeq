@@ -26,7 +26,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     return Scaffold(
       appBar: AppBar(title: Text(t(context, 'employees')), actions: const [SyncChip()]),
       floatingActionButton: FloatingActionButton.extended(
@@ -96,7 +96,7 @@ class EmployeeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     final lang = Localizations.localeOf(context).languageCode;
     return Loader<_Detail>(
       load: () async {
@@ -225,7 +225,7 @@ class _EmployeeFormState extends State<EmployeeForm> {
       'is_active': _active ? 1 : 0,
     };
     final e = widget.employee;
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     await saveAndSend(
       context,
       () => e == null

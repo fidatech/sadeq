@@ -45,7 +45,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
       _loading = true;
       _error = null;
     });
-    final panel = context.read<Panel>();
+    final panel = context.read<PanelStore>();
     try {
       final body = await context.read<Api>().get('web', query: {'path': 'admin/payroll/generate', 'month': '$_month', 'year': '$_year'});
       await panel.cache(_cacheKey, body);
@@ -78,13 +78,13 @@ class _PayrollScreenState extends State<PayrollScreen> {
       'absent_days': row['absent_days'],
       'salary_amount': row['salary_amount'],
     };
-    final ok = await saveAndSend(context, () => context.read<Panel>().change(method: 'POST', path: 'admin/payroll/pay', body: body, label: '${t(context, 'salary')}: ${row['employee_name']}'), pop: false);
+    final ok = await saveAndSend(context, () => context.read<PanelStore>().change(method: 'POST', path: 'admin/payroll/pay', body: body, label: '${t(context, 'salary')}: ${row['employee_name']}'), pop: false);
     if (ok) await _load();
   }
 
   Future<void> _payAll() async {
     if (!await confirm(context, t(context, 'pay_all_confirm'), action: t(context, 'pay_all'), danger: false) || !mounted) return;
-    final ok = await saveAndSend(context, () => context.read<Panel>().change(method: 'POST', path: 'admin/payroll/pay-all', body: {'month': _month, 'year': _year}, label: t(context, 'pay_all')), pop: false);
+    final ok = await saveAndSend(context, () => context.read<PanelStore>().change(method: 'POST', path: 'admin/payroll/pay-all', body: {'month': _month, 'year': _year}, label: t(context, 'pay_all')), pop: false);
     if (ok) await _load();
   }
 

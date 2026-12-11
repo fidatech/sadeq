@@ -23,7 +23,7 @@ Future<void> main() async {
   final settings = await AppSettings.load(db);
   final api = Api();
   final repo = Repo(db);
-  final panel = Panel(db);
+  final panel = PanelStore(db);
   final sync = SyncService(db, api, repo);
   final session = Session(db, api, sync);
   await session.restore();
@@ -32,7 +32,7 @@ Future<void> main() async {
 }
 
 /// The app with its services (also used by the screen tests).
-Widget appWith({required AppSettings settings, required SyncService sync, required Session session, required Repo repo, required Panel panel, required Api api}) => MultiProvider(
+Widget appWith({required AppSettings settings, required SyncService sync, required Session session, required Repo repo, required PanelStore panel, required Api api}) => MultiProvider(
       providers: [
         Provider.value(value: panel),
         Provider.value(value: api),
