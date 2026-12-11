@@ -142,6 +142,16 @@ void main() {
   late Session session;
   late Repo repo;
 
+  /// Lets the database answer (real time), then draws (fake time); a few rounds.
+  Future<void> settle(WidgetTester tester) async {
+    // no pumpAndSettle: a spinner would keep it waiting for ever
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
   setUpAll(() async {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
@@ -169,16 +179,6 @@ void main() {
     tester.view.devicePixelRatio = 3;
     await tester.pumpWidget(appWith(settings: settings, sync: sync, session: session, repo: repo));
     await settle(tester);
-  }
-
-  /// Lets the database answer (real time), then draws (fake time); a few rounds.
-  Future<void> settle(WidgetTester tester) async {
-    // no pumpAndSettle: a spinner would keep it waiting for ever
-    for (var i = 0; i < 6; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await tester.pump(const Duration(milliseconds: 400));
   }
 
   Future<void> signIn(WidgetTester tester) async {
