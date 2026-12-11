@@ -1,0 +1,48 @@
+name: sadeq
+description: Sadeq Zadran Electric Company, the mobile app of sadeq.fida.af (offline first).
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.19.0
+  http: 1.2.2
+  sqflite: 2.4.1
+  path: ^1.9.0
+  connectivity_plus: 6.1.1
+  flutter_secure_storage: 9.2.2
+  provider: 6.1.2
+  uuid: 4.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 5.0.0
+  flutter_launcher_icons: 0.14.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+  fonts:
+    - family: NotoKufi
+      fonts:
+        - asset: assets/fonts/NotoKufiArabic_400Regular.ttf
+        - asset: assets/fonts/NotoKufiArabic_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoKufiArabic_700Bold.ttf
+          weight: 700
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/images/icon.png
+  adaptive_icon_background: "#2F58D8"
+  adaptive_icon_foreground: assets/images/icon_fg.png
+  min_sdk_android: 21

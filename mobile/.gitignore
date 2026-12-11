@@ -1,0 +1,17 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+pubspec.lock
+# made by flutter create on the build machine
+android/
+ios/
+web/
+linux/
+macos/
+windows/
+test/widget_test.dart
+*.jks
+key.properties

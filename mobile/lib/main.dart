@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:provider/provider.dart';
+
+import 'data/api.dart';
+import 'data/db.dart';
+import 'data/repo.dart';
+import 'data/session.dart';
+import 'data/settings.dart';
+import 'data/sync.dart';
+import 'screens/home_shell.dart';
+import 'screens/login_screen.dart';
+import 'theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark));
+
+  final db = await AppDb.open();
+  final settings = await AppSettings.load(db);
+  final api = Api();
+  final repo = Repo(db);
+  final sync = SyncService(db, api, repo);
+  final session = Session(db, api, sync);
+  await session.restore();
+
+  runApp(MultiProvider(
+    providers: [
+      ChangeNotifierProvider.value(value: settings),
+      ChangeNotifierProvider.value(value: sync),
+      ChangeNotifierProvider.value(value: session),
+      Provider.value(value: repo),
+    ],
+    child: const SadeqApp(),
+  ));
+}
+
+class SadeqApp extends StatelessWidget {
+  const SadeqApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<AppSettings>();
+    final session = context.watch<Session>();
+    return MaterialApp(
+      title: 'Sadeq',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      locale: settings.locale,
+      supportedLocales: const [Locale('ps'), Locale('fa'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      // Pashto and Dari read right to left, also where a delegate lacks the language
+      builder: (context, child) => Directionality(textDirection: settings.rtl ? TextDirection.rtl : TextDirection.ltr, child: child!),
+      home: session.signedIn ? const HomeShell() : const LoginScreen(),
+    );
+  }
+}
