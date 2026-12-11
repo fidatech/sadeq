@@ -25,16 +25,19 @@ Future<void> main() async {
   final session = Session(db, api, sync);
   await session.restore();
 
-  runApp(MultiProvider(
-    providers: [
-      ChangeNotifierProvider.value(value: settings),
-      ChangeNotifierProvider.value(value: sync),
-      ChangeNotifierProvider.value(value: session),
-      Provider.value(value: repo),
-    ],
-    child: const SadeqApp(),
-  ));
+  runApp(appWith(settings: settings, sync: sync, session: session, repo: repo));
 }
+
+/// The app with its services (also used by the screen tests).
+Widget appWith({required AppSettings settings, required SyncService sync, required Session session, required Repo repo}) => MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: settings),
+        ChangeNotifierProvider.value(value: sync),
+        ChangeNotifierProvider.value(value: session),
+        Provider.value(value: repo),
+      ],
+      child: const SadeqApp(),
+    );
 
 class SadeqApp extends StatelessWidget {
   const SadeqApp({super.key});

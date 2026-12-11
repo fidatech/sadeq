@@ -37,6 +37,8 @@ ThemeData buildTheme() {
     colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary, primary: AppColors.primary, surface: AppColors.card),
     scaffoldBackgroundColor: AppColors.background,
     fontFamily: 'NotoKufi',
+    // Latin letters and digits come from the system font
+    fontFamilyFallback: const ['Roboto'],
   );
   const radius = BorderRadius.all(Radius.circular(12));
   return base.copyWith(

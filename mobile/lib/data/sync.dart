@@ -57,7 +57,7 @@ class SyncService extends ChangeNotifier {
         // a network is back: try at once (online is decided by whether the server answers)
         unawaited(syncNow());
       }
-    });
+    }, onError: (_) {});
     _timer = Timer.periodic(const Duration(seconds: 60), (_) => unawaited(syncNow()));
     unawaited(syncNow());
   }

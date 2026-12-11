@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write  # only to publish the screen pictures on the branch ci/screens
 
 concurrency:
   group: mobile-${{ github.ref }}
@@ -41,7 +41,20 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Tests
-        run: flutter test
+        run: flutter test test/format_test.dart
+      - name: Screens (pictures in test/goldens, published on the branch ci/screens)
+        run: flutter test --update-goldens test/screens_test.dart
+      - name: Publish the pictures
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d test/goldens ] || exit 0
+          cd test/goldens
+          git init -q -b screens
+          git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screens:refs/heads/ci/screens
       - name: Build APK
         run: flutter build apk --release --build-number=${{ github.run_number }} --build-name=1.0.${{ github.run_number }} --dart-define=APP_VERSION=1.0.${{ github.run_number }}
       - run: ls -la build/app/outputs/flutter-apk/
