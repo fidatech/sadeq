@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -56,10 +57,25 @@ class SadeqApp extends StatelessWidget {
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
+        _CupertinoFallback(),
       ],
       // Pashto and Dari read right to left, also where a delegate lacks the language
       builder: (context, child) => Directionality(textDirection: settings.rtl ? TextDirection.rtl : TextDirection.ltr, child: child!),
       home: session.signedIn ? const HomeShell() : const LoginScreen(),
     );
   }
+}
+
+/// Flutter has no Cupertino words for Pashto: a few iOS-style widgets use English there.
+class _CupertinoFallback extends LocalizationsDelegate<CupertinoLocalizations> {
+  const _CupertinoFallback();
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'ps';
+
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) => DefaultCupertinoLocalizations.load(locale);
+
+  @override
+  bool shouldReload(_CupertinoFallback old) => false;
 }

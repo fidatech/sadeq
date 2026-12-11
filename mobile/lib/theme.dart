@@ -94,7 +94,10 @@ ThemeData buildTheme() {
     chipTheme: base.chipTheme.copyWith(
       side: const BorderSide(color: AppColors.border),
       shape: const StadiumBorder(),
-      labelStyle: const TextStyle(fontFamily: 'NotoKufi', fontSize: 13),
+      labelStyle: const TextStyle(fontFamily: 'NotoKufi', fontSize: 13, color: AppColors.text),
+      backgroundColor: Colors.white,
+      selectedColor: AppColors.primarySoft,
+      checkmarkColor: AppColors.primary,
     ),
     dividerTheme: const DividerThemeData(color: AppColors.border, space: 1),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(backgroundColor: AppColors.primary, foregroundColor: Colors.white),

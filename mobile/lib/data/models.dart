@@ -1,6 +1,8 @@
 /// Rows of the phone's database, as the screens use them.
 library;
 
+import 'package:characters/characters.dart';
+
 int _i(Object? v) => v is int ? v : int.tryParse('$v') ?? 0;
 double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 bool _b(Object? v) => v == 1 || v == true || v == '1';
@@ -55,10 +57,14 @@ class Account {
   final String? profileBg;
   final bool pending;
 
+  /// Two letters for the avatar: from the code when it starts with letters (EMP-001 → EM), else from the name.
   String get initials {
-    final c = code.replaceAll('#', '').trim();
-    final src = c.isNotEmpty ? c : name.trim();
-    return (src.length >= 2 ? src.substring(0, 2) : src).toUpperCase();
+    final c = code.replaceAll(RegExp(r'[^A-Za-z]'), '');
+    if (code.isNotEmpty && RegExp(r'^#?[A-Za-z]').hasMatch(code) && c.length >= 2) return c.substring(0, 2).toUpperCase();
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return '?';
+    if (words.length == 1) return words.first.characters.take(2).toString().toUpperCase();
+    return (words[0].characters.first + words[1].characters.first).toUpperCase();
   }
 
   factory Account.fromRow(Map<String, Object?> r) => Account(

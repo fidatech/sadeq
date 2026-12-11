@@ -13,8 +13,8 @@ class AppDb {
 
   static const _version = 1;
 
-  static Future<AppDb> open() async {
-    final path = p.join(await getDatabasesPath(), 'sadeq.db');
+  static Future<AppDb> open({String name = 'sadeq.db'}) async {
+    final path = p.join(await getDatabasesPath(), name);
     final db = await openDatabase(path, version: _version, onCreate: (db, v) async {
       final b = db.batch();
       b.execute('CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)');

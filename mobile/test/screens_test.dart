@@ -160,13 +160,18 @@ void main() {
 
   Future<void> boot(WidgetTester tester, String lang) async {
     FlutterSecureStorage.setMockInitialValues({});
+    // the phone says it has Wi-Fi
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockStreamHandler(const EventChannel('dev.fluttercommunity.plus/connectivity_status'),
+        MockStreamHandler.inline(onListen: (args, sink) => sink.success(['wifi'])));
+    messenger.setMockMethodCallHandler(const MethodChannel('dev.fluttercommunity.plus/connectivity'), (call) async => ['wifi']);
     server = FakeServer();
     // the database works with real time, outside the test's fake clock
     await tester.runAsync(() async {
       final dbPath = await getDatabasesPath();
-      final dbFile = File('$dbPath/sadeq.db');
+      final dbFile = File('$dbPath/sadeq_$lang.db');
       if (dbFile.existsSync()) dbFile.deleteSync();
-      final db = await AppDb.open();
+      final db = await AppDb.open(name: 'sadeq_$lang.db');
       await db.setMeta('language', lang);
       settings = await AppSettings.load(db);
       final api = Api(client: server.client);
@@ -180,6 +185,8 @@ void main() {
     await tester.pumpWidget(appWith(settings: settings, sync: sync, session: session, repo: repo));
     await settle(tester);
   }
+
+  void back(WidgetTester tester) => tester.state<NavigatorState>(find.byType(Navigator).first).pop();
 
   Future<void> signIn(WidgetTester tester) async {
     await tester.runAsync(() => session.signIn('sadeqzadran', 'secret'));
@@ -214,9 +221,9 @@ void main() {
     await tester.tap(find.ancestor(of: find.text('کریډیټ'), matching: find.byWidgetPredicate((w) => w is FilledButton)).first);
     await settle(tester);
     await shot(tester, '05_transaction_form_ps');
-    await tester.pageBack();
+    back(tester);
     await settle(tester);
-    await tester.pageBack();
+    back(tester);
     await settle(tester);
 
     await tab(tester, 2);
@@ -236,7 +243,7 @@ void main() {
     await tester.tap(find.byType(FloatingActionButton));
     await settle(tester);
     await shot(tester, '09_expense_form_ps');
-    await tester.pageBack();
+    back(tester);
     await settle(tester);
 
     await tab(tester, 4);
@@ -273,7 +280,7 @@ void main() {
     expect(server.pushed.single['data']['account_id'], 2);
     final sent = await tester.runAsync(() => repo.transactions(accountKey: 'id:2'));
     expect(sent!.where((t) => t.pending), isEmpty);
-    await tester.pageBack();
+    back(tester);
     await settle(tester);
     await tab(tester, 0);
     await shot(tester, '14_dashboard_en');
