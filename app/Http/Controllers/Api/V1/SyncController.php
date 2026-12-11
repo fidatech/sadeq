@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Currency;
 use App\Models\Expense;
+use App\Models\Setting;
 use App\Models\Transaction;
+use App\Services\Api\WebAction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -47,13 +49,60 @@ class SyncController extends Controller
             'transactions' => $changed(Transaction::query()->where('is_visible', true))->orderBy('id')
                 ->get(['id', 'uuid', 'account_id', 'currency_id', 'amount', 'transaction_type', 'is_cash', 'note', 'table_name', 'table_row_id', 'created_by', 'created_at', 'updated_at']),
             'expenses' => $changed(Expense::query())->orderBy('id')
-                ->get(['id', 'uuid', 'expense_type', 'expense_category_id', 'currency_id', 'amount', 'expense_date', 'description', 'status', 'created_at', 'updated_at']),
+                ->get(['id', 'uuid', 'expense_type', 'expense_category_id', 'project_id', 'employee_id', 'paid_from_account_id', 'vendor_account_id',
+                    'currency_id', 'amount', 'expense_date', 'description', 'status', 'transaction_id', 'created_at', 'updated_at']),
+            // the other parts of the panel, table by table (small tables whole every time)
+            'tables' => collect(self::TABLES)->map(function ($full, $table) use ($changed) {
+                $query = DB::table($table)->orderBy('id');
+
+                return ($full ? $query : $changed($query))->get();
+            }),
+            'company' => $this->company(),
             'ids' => [
                 'accounts' => Account::orderBy('id')->pluck('id'),
                 'transactions' => Transaction::where('is_visible', true)->orderBy('id')->pluck('id'),
                 'expenses' => Expense::orderBy('id')->pluck('id'),
-            ],
+            ] + collect(self::TABLES)->map(fn ($full, $table) => DB::table($table)->orderBy('id')->pluck('id'))->all(),
         ]);
+    }
+
+    /** Tables of the panel the app keeps, and whether each is sent whole on every pull (small ones). */
+    private const TABLES = [
+        'projects' => true,
+        'project_employee' => true,
+        'project_profit_share_details' => true,
+        'materials' => true,
+        'employees' => true,
+        'salary_payments' => true,
+        'project_materials' => false,
+        'project_payments' => false,
+        'material_purchases' => false,
+        'employee_attendances' => false,
+    ];
+
+    private function company(): array
+    {
+        $setting = Setting::first();
+
+        return [
+            'name' => $setting->company_name ?? config('app.name'),
+            'logo' => ! empty($setting?->logo) ? asset('images/'.$setting->logo) : null,
+            'contact' => $setting->contact ?? null,
+            'email' => $setting->email ?? null,
+            'address' => $setting->address ?? null,
+        ];
+    }
+
+    /**
+     * GET of an admin page's data (JSON), for what the app shows only from the server's own
+     * calculation, such as payroll: /api/v1/web?path=admin/payroll/generate&month=9&year=1405
+     */
+    public function web(Request $request)
+    {
+        $request->validate(['path' => 'required|string']);
+        [$status, $body, $message, $code] = WebAction::run('GET', $request->input('path'), $request->except('path'));
+
+        return response()->json($status === 'ok' ? ($body ?? []) : ['message' => $message], $status === 'ok' ? 200 : max(400, $code));
     }
 
     public function push(Request $request)
@@ -92,6 +141,7 @@ class SyncController extends Controller
             'transaction.update' => $this->updateTransaction($data, $accounts),
             'transaction.delete' => $this->deleteTransaction($data),
             'expense.create' => $this->createExpense($uuid, $data),
+            'web' => $this->web_action($uuid, $data),
             default => throw ValidationException::withMessages(['type' => "Unknown change: $type"]),
         };
     }
@@ -261,6 +311,69 @@ class SyncController extends Controller
         }
 
         return $transaction;
+    }
+
+    // ------------------------------------------------------------- admin panel
+
+    /**
+     * One action of the admin panel (WebAction): {method, path, body, creates}. "{ref:uuid}" in the path
+     * or as a value stands for the id of a row made by an earlier change from the phone.
+     */
+    private function web_action(string $uuid, array $data): ?int
+    {
+        $done = DB::table('api_ops')->where('uuid', $uuid)->first();
+        if ($done) {
+            return $done->result_id;
+        }
+
+        $method = strtoupper($data['method'] ?? 'POST');
+        $path = $this->resolveRefs((string) ($data['path'] ?? ''));
+        $body = $this->resolveRefs($data['body'] ?? []);
+        $creates = $data['creates'] ?? null;
+
+        $before = WebAction::lastId($creates);
+        [$status, $response, $message, $code] = WebAction::run($method, $path, is_array($body) ? $body : []);
+        if ($status !== 'ok') {
+            // rolled back by DB::transaction around apply()
+            throw ValidationException::withMessages(['action' => $message ?: 'Refused.']);
+        }
+        $after = WebAction::lastId($creates);
+        $resultId = $response['id'] ?? $response['data']['id'] ?? (($after && $after !== $before) ? $after : null);
+        if (! $resultId && preg_match('#/(\d+)(/[a-z-]+)?$#', $path, $m)) {
+            // an update or delete: the row it changed
+            $resultId = (int) $m[1];
+        }
+
+        DB::table('api_ops')->insert([
+            'uuid' => $uuid, 'user_id' => Auth::id(), 'method' => $method, 'path' => mb_substr($path, 0, 250),
+            'creates' => $creates, 'result_id' => $resultId, 'status' => $code,
+            'response' => json_encode($response), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return $resultId;
+    }
+
+    /** {ref:uuid} → the id of the row that change made (an op of this API, or an account, transaction or expense made from the app). */
+    private function resolveRefs(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            return array_map(fn ($v) => $this->resolveRefs($v), $value);
+        }
+        if (! is_string($value) || ! str_contains($value, '{ref:')) {
+            return $value;
+        }
+
+        return preg_replace_callback('/\{ref:([0-9a-fA-F-]{36})\}/', function ($m) {
+            $id = DB::table('api_ops')->where('uuid', $m[1])->value('result_id')
+                ?? Account::where('uuid', $m[1])->value('id')
+                ?? Transaction::where('uuid', $m[1])->value('id')
+                ?? Expense::where('uuid', $m[1])->value('id');
+            if (! $id) {
+                throw ValidationException::withMessages(['ref' => 'A record this change needs was not saved.']);
+            }
+
+            return (string) $id;
+        }, $value);
     }
 
     // ------------------------------------------------------------------ expenses

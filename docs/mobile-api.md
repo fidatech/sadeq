@@ -30,3 +30,27 @@ An op whose `uuid` was already saved is answered with the saved id: retries are 
 Only transactions entered by hand change from the app; those of an expense, project or payroll
 are changed on their own page. The rules copy the website's controllers: keep them in step
 (`app/Http/Controllers/Api/V1/SyncController.php`).
+
+## The rest of the admin panel (`type: web`)
+
+Projects (and their employees, attendance, expenses, materials, payments, completion), materials,
+material purchases, employees, attendance and payroll are changed through the panel's own actions,
+so the website's rules apply unchanged (`app/Services/Api/WebAction.php`):
+
+```json
+{"uuid": "...", "type": "web", "data": {"method": "POST", "path": "admin/projects/{ref:<uuid>}/materials",
+ "body": {"material_id": "{ref:<uuid>}", "quantity": 20}, "creates": "project_materials"}}
+```
+
+- The route's own middleware runs (role, permissions); only the browser CSRF check is skipped.
+- Users, roles, permissions, system settings and the audit log are not open to the app.
+- `{ref:<uuid>}` is the id of a row an earlier change made (also offline, in the same push).
+- `creates` names the table of a new row, so its id comes back and can be referred to.
+- Each op is kept in `api_ops`: a retry is answered from there.
+
+`GET /api/v1/web?path=admin/payroll/generate&month=&year=` returns the JSON of a panel page
+(used for payroll, which the server works out from attendance in the Shamsi calendar).
+
+`sync/pull` also returns `tables` (projects, project_employee, project_profit_share_details, materials,
+employees, salary_payments whole; project_materials, project_payments, material_purchases,
+employee_attendances changed since) and `company` (name, logo, contact, address).
