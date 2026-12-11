@@ -178,7 +178,7 @@ class EmployeeScreen extends StatelessWidget {
                       for (final s in d.salaries)
                         ListTile(
                           title: Text('${shamsiMonths[lang]![(s.i('month') ?? 1) - 1]} ${s.s('year')}'),
-                          subtitle: Num('${s.s('payment_date').split('T').first}  ·  ${t(context, 'present')}: ${s.s('present_days')}'),
+                          subtitle: Text('${ltr(s.s('payment_date').split('T').first)}  ·  ${t(context, 'present')}: ${s.s('present_days')}'),
                           trailing: Num(money(s.n('salary_amount')), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.credit)),
                         ),
                     ]),

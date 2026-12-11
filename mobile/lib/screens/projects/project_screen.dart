@@ -280,7 +280,7 @@ class _Overview extends StatelessWidget {
                 for (final s in b.shares)
                   ListTile(
                     title: Text(b.employees[s.i('employee_id')]?.s('name') ?? '#${s.s('employee_id')}'),
-                    subtitle: Num('${s.n('share_percent').toStringAsFixed(1)}%  ·  ${t(context, 'share_weight')}: ${s.s('share_weight')}'),
+                    subtitle: Text('${ltr('${s.n('share_percent').toStringAsFixed(1)}%')}  ·  ${t(context, 'share_weight')}: ${s.s('share_weight')}'),
                     trailing: Num(money(s.n('amount'), c), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.credit)),
                   ),
                 const Divider(),

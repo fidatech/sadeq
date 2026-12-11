@@ -96,7 +96,7 @@ class _MaterialTile extends StatelessWidget {
                 Flexible(child: Text(m.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.heading))),
                 if (m.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
               ]),
-              Num('${t(context, 'purchase_price')}: ${money(m.n('purchase_price'), code)}  ·  ${t(context, 'sale_price')}: ${money(m.n('sale_price'), code)}',
+              Text('${t(context, 'purchase_price')}: ${ltr(money(m.n('purchase_price'), code))}  ·  ${t(context, 'sale_price')}: ${ltr(money(m.n('sale_price'), code))}',
                   style: const TextStyle(fontSize: 12, color: AppColors.muted)),
             ]),
           ),
@@ -188,7 +188,7 @@ class MaterialScreen extends StatelessWidget {
                       for (final u in d.used)
                         ListTile(
                           title: Text(d.projects[u.i('project_id')]?.s('name') ?? t(context, 'project')),
-                          subtitle: Num('${money(u.n('quantity'))} ${m.s('unit')} × ${money(u.n('unit_price'))}'),
+                          subtitle: Text(ltr('${money(u.n('quantity'))} ${m.s('unit')} × ${money(u.n('unit_price'))}')),
                           trailing: Num(money(u.n('total_cost'), code), style: const TextStyle(fontWeight: FontWeight.w700)),
                         ),
                     ]),

@@ -142,7 +142,7 @@ class _BalanceReportState extends State<BalanceReport> {
                         ListTile(
                           leading: AccountAvatar(initials: a.initials, color: a.profileBg, size: 38),
                           title: Text(a.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Num('${a.code}  ·  ${t(context, 'credit')} ${money(b.credit)}  ·  ${t(context, 'debit')} ${money(b.debit)}', style: const TextStyle(fontSize: 11.5)),
+                          subtitle: Text('${ltr(a.code)}  ·  ${t(context, 'credit')} ${ltr(money(b.credit))}  ·  ${t(context, 'debit')} ${ltr(money(b.debit))}', style: const TextStyle(fontSize: 11.5)),
                           trailing: Num(money(b.balance, b.currencyCode), style: TextStyle(fontWeight: FontWeight.w800, color: b.balance < 0 ? AppColors.debit : AppColors.credit)),
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AccountDetailScreen(accountKey: a.key))),
                         ),
