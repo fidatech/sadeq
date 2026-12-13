@@ -105,6 +105,10 @@ class _MaterialTile extends StatelessWidget {
             Num(money(stock), style: TextStyle(fontWeight: FontWeight.w800, color: stock > 0 ? AppColors.heading : AppColors.debit)),
             Text(m.sn('unit') ?? t(context, 'stock'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
           ]),
+          RowMenu(
+            onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MaterialForm(material: m))),
+            onDelete: () => context.read<PanelStore>().change(method: 'DELETE', path: 'admin/materials/${m.ref}', table: 'materials', deletes: m.key, label: m.s('name')),
+          ),
         ]),
       ),
     );

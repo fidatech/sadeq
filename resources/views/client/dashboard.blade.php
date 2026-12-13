@@ -80,5 +80,6 @@
 
   {{-- Shared JS --}}
   @include('client.includes.js')
+<script src="{{ asset_v('fida/js/shamsi.js') }}"></script>
 </body>
 </html>

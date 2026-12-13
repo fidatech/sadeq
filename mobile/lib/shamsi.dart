@@ -54,3 +54,35 @@ const shamsiMonths = {
   'ps': ['وری', 'غویی', 'غبرګولی', 'چنګاښ', 'زمری', 'وږی', 'تله', 'لړم', 'لیندۍ', 'مرغومی', 'سلواغه', 'کب'],
   'en': ['Hamal', 'Sawr', 'Jawza', 'Saratan', 'Asad', 'Sunbula', 'Mizan', 'Aqrab', 'Qaws', 'Jadi', 'Dalw', 'Hut'],
 };
+
+/// Gregorian date of a Shamsi (year, month, day).
+DateTime fromShamsi(int jy, int jm, int jd) {
+  final r = _cal(jy);
+  final jdn = _g2d(r.$2, 3, r.$3) + (jm - 1) * 31 - _div(jm, 7) * (jm - 7) + jd - 1;
+  // Julian day number to Gregorian
+  var j = 4 * jdn + 139361631;
+  j = j + _div(_div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  final i = _div(_mod(j, 1461), 4) * 5 + 308;
+  final gd = _div(_mod(i, 153), 5) + 1;
+  final gm = _mod(_div(i, 153), 12) + 1;
+  final gy = _div(j, 1461) - 100100 + _div(8 - gm, 6);
+  return DateTime(gy, gm, gd);
+}
+
+bool isShamsiLeap(int jy) => _cal(jy).$1 == 0;
+
+int shamsiMonthLength(int jy, int jm) => jm <= 6 ? 31 : (jm <= 11 ? 30 : (isShamsiLeap(jy) ? 30 : 29));
+
+String _two(int n) => n.toString().padLeft(2, '0');
+
+/// 1405/09/22
+String shamsiText(DateTime d) {
+  final (y, m, day) = toShamsi(d);
+  return '$y/${_two(m)}/${_two(day)}';
+}
+
+/// The first day of the Shamsi month a date is in.
+DateTime shamsiMonthStart(DateTime d) {
+  final (y, m, _) = toShamsi(d);
+  return fromShamsi(y, m, 1);
+}

@@ -371,7 +371,7 @@
                 @foreach ($transactions as $index => $tx)
                 <tr>
                     <td>{{ $index + 1 }}</td>
-                    <td>{{ $tx->created_at->format('d M Y') }}</td>
+                    <td>{{ shamsi($tx->created_at) }}</td>
                     <td>{{ $tx->note ?? 'N/A' }}</td>
                     <td>{{ $tx->currency->code ?? '-' }}</td>
                     <td class="{{ $tx->type == 'credit' ? 'credit-amount' : 'debit-amount' }}">
@@ -385,7 +385,7 @@
 
         <!-- Footer -->
         <div class="footer">
-            Generated on {{ now()->format('d F Y \a\t H:i') }} | &copy; {{ date('Y') }} {{ $setting->company_name }}
+            Generated on {{ shamsi(now(), true) }} | &copy; {{ date('Y') }} {{ $setting->company_name }}
         </div>
     </div>
 </body>

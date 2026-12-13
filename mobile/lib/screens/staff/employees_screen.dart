@@ -67,7 +67,14 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                             if (e.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
                           ]),
                           subtitle: Text([e.sn('position'), t(context, e.s('salary_type') == 'monthly' ? 'monthly' : 'daily')].whereType<String>().join('  ·  ')),
-                          trailing: Num(money(e.s('salary_type') == 'monthly' ? e.n('monthly_salary') : e.n('daily_wage')), style: const TextStyle(fontWeight: FontWeight.w700)),
+                          contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+                          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Num(money(e.s('salary_type') == 'monthly' ? e.n('monthly_salary') : e.n('daily_wage')), style: const TextStyle(fontWeight: FontWeight.w700)),
+                            RowMenu(
+                              onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EmployeeForm(employee: e))),
+                              onDelete: () => context.read<PanelStore>().change(method: 'DELETE', path: 'admin/employees/${e.ref}', table: 'employees', deletes: e.key, label: e.s('name')),
+                            ),
+                          ]),
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EmployeeScreen(employeeKey: e.key))),
                         ),
                         if (e != list.last) const Divider(indent: 72),
@@ -102,7 +109,7 @@ class EmployeeScreen extends StatelessWidget {
       load: () async {
         final e = await panel.one('employees', employeeKey);
         bool mine(R r) => e != null && (r.d['employee_id'] == e.id || r.d['employee_id'] == e.ref);
-        final from = shortDate(DateTime.now().subtract(const Duration(days: 30)));
+        final from = isoDay(DateTime.now().subtract(const Duration(days: 30)));
         final attendance = (await panel.all('employee_attendances', where: (r) => mine(r) && r.s('date').compareTo(from) >= 0))..sort((a, b) => b.s('date').compareTo(a.s('date')));
         final salaries = (await panel.all('salary_payments', where: mine))..sort((a, b) => b.s('payment_date').compareTo(a.s('payment_date')));
         final projects = await panel.byId('projects');
@@ -142,7 +149,7 @@ class EmployeeScreen extends StatelessWidget {
                 InfoRow(t(context, e.s('salary_type') == 'monthly' ? 'monthly_salary' : 'daily_wage'),
                     money(e.s('salary_type') == 'monthly' ? e.n('monthly_salary') : e.n('daily_wage')), bold: true),
                 const Divider(indent: 14, endIndent: 14),
-                InfoRow(t(context, 'joining_date'), e.sn('joining_date')?.split('T').first ?? '—'),
+                InfoRow(t(context, 'joining_date'), sdate(e.sn('joining_date'))),
                 const Divider(indent: 14, endIndent: 14),
                 InfoRow(t(context, 'status'), t(context, e.b('is_active') ? 'active' : 'inactive_short')),
               ]),
@@ -179,7 +186,7 @@ class EmployeeScreen extends StatelessWidget {
                       for (final s in d.salaries)
                         ListTile(
                           title: Text('${shamsiMonths[lang]![(s.i('month') ?? 1) - 1]} ${s.s('year')}'),
-                          subtitle: Text('${ltr(s.s('payment_date').split('T').first)}  ·  ${t(context, 'present')}: ${s.s('present_days')}'),
+                          subtitle: Text('${ltr(sdate(s.s('payment_date')))}  ·  ${t(context, 'present')}: ${s.s('present_days')}'),
                           trailing: Num(money(s.n('salary_amount')), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.credit)),
                         ),
                     ]),
@@ -222,7 +229,7 @@ class _EmployeeFormState extends State<EmployeeForm> {
       'salary_type': _type,
       'daily_wage': _type == 'daily' ? wage : null,
       'monthly_salary': _type == 'monthly' ? wage : null,
-      'joining_date': _joined == null ? null : shortDate(_joined!),
+      'joining_date': _joined == null ? null : isoDay(_joined!),
       'is_active': _active ? 1 : 0,
     };
     final e = widget.employee;

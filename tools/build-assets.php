@@ -273,15 +273,17 @@ $outputs['public/fida/icons.svg'] = $sprite;
 
 /* ------------------------------------------------------------------ JavaScript */
 
-$js = '';
-foreach (preg_split('/\R/', file_get_contents("$assets/js/app.js")) as $line) {
-    $line = trim($line);
-    if ($line === '' || str_starts_with($line, '//')) {
-        continue;
+foreach (['app.js', 'shamsi.js'] as $file) {
+    $js = '';
+    foreach (preg_split('/\R/u', file_get_contents("$assets/js/$file")) as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '//')) {
+            continue;
+        }
+        $js .= $line."\n";
     }
-    $js .= $line."\n";
+    $outputs["public/fida/js/$file"] = $js;
 }
-$outputs['public/fida/js/app.js'] = $js;
 
 /* ----------------------------------------------------------------------- write */
 

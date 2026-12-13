@@ -80,7 +80,7 @@
 
                     <li class="mb-1">
                         <strong>📅 {{ __('ui.created_at') }}:</strong>
-                        {{ $user->created_at->format('d-m-Y') }}
+                        {{ shamsi($user->created_at) }}
                     </li>
 
                     <li class="mb-1">

@@ -191,7 +191,7 @@ class _ProjectReportState extends State<ProjectReport> {
 
   bool _inRange(String date) {
     final d = date.split('T').first;
-    return (_from == null || d.compareTo(shortDate(_from!)) >= 0) && (_to == null || d.compareTo(shortDate(_to!)) <= 0);
+    return (_from == null || d.compareTo(isoDay(_from!)) >= 0) && (_to == null || d.compareTo(isoDay(_to!)) <= 0);
   }
 
   @override
@@ -275,7 +275,7 @@ class _ProjectReportState extends State<ProjectReport> {
                       for (final l in d.lines) ...[
                         ListTile(
                           title: Text(l.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text('${l.date.split('T').first}  ·  ${l.project}${l.detail.isEmpty ? '' : '  ·  ${l.detail}'}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
+                          subtitle: Text('${ltr(sdate(l.date))}  ·  ${l.project}${l.detail.isEmpty ? '' : '  ·  ${l.detail}'}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
                           trailing: Num(money(l.amount, l.currency), style: const TextStyle(fontWeight: FontWeight.w700)),
                         ),
                         const Divider(indent: 16, endIndent: 16),

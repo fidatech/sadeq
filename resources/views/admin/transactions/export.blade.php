@@ -108,7 +108,7 @@
 </head>
 <body>
 <div class="page-container">
-    <div class="date-stamp">Generated on: {{ now()->format('Y-m-d H:i') }}</div>
+    <div class="date-stamp">Generated on: {{ shamsi(now(), true) }}</div>
 
     <div class="header">
         <img src="{{ public_path('images/' . $setting->logo) }}" class="logo" alt="Logo">
@@ -136,7 +136,7 @@
         @foreach($transactions as $i => $txn)
             <tr>
                 <td class="text-center">{{ $i + 1 }}</td>
-                <td>{{ $txn->created_at->format('Y-m-d H:i') }}</td>
+                <td>{{ shamsi($txn->created_at, true) }}</td>
                 <td>[{{ $txn->account->code ?? '-' }}] - {{ $txn->account->name ?? '-' }}</td>
                 <td>{{ $txn->note }}</td>
                 <td class="{{ $txn->transaction_type === 'credit' ? 'credit' : 'debit' }}">

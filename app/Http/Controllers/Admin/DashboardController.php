@@ -132,7 +132,7 @@ class DashboardController extends Controller
             )
         )->map(fn($d) => $d->format('Y-m-d'));
 
-        $labels = $dates->map(fn($d) => date('d M', strtotime($d)))->values()->all();
+        $labels = $dates->map(fn($d) => shamsi_day($d))->values()->all();
         $credit = [];
         $debit  = [];
 

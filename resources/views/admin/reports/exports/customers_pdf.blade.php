@@ -107,7 +107,7 @@
 @endforeach
 
 <div class="footer">
-    Generated on: {{ now()->format('Y-m-d H:i') }}
+    Generated on: {{ shamsi(now(), true) }}
 </div>
 </body>
 </html>

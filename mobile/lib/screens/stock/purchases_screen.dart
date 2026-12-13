@@ -6,6 +6,7 @@ import '../../data/panel.dart';
 import '../../data/repo.dart';
 import '../../data/sync.dart';
 import '../../l10n.dart';
+import '../../shamsi.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/forms.dart';
@@ -35,7 +36,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
     final panel = context.read<PanelStore>();
     final repo = context.read<Repo>();
     final now = DateTime.now();
-    final from = shortDate(DateTime(now.year, now.month));
+    final from = isoDay(shamsiMonthStart(now));
     return Scaffold(
       appBar: AppBar(title: Text(t(context, 'material_purchases')), actions: const [SyncChip()]),
       floatingActionButton: FloatingActionButton.extended(
@@ -117,35 +118,23 @@ class PurchaseTile extends StatelessWidget {
         Flexible(child: Text(materialName, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
         if (p.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
       ]),
-      subtitle: Text([ltr(p.s('purchase_date').split('T').first), ltr('${money(p.n('quantity'))} × ${money(p.n('purchase_price'))}'), if (vendor != null) vendor].join('  ·  '),
+      subtitle: Text([ltr(sdate(p.s('purchase_date'))), ltr('${money(p.n('quantity'))} × ${money(p.n('purchase_price'))}'), if (vendor != null) vendor].join('  ·  '),
           style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
-      trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Num(money(p.n('total_cost'), code), style: const TextStyle(fontWeight: FontWeight.w700)),
-        Tag(t(context, credit ? 'on_credit' : 'paid'), credit ? AppColors.warning : AppColors.credit),
+      contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Num(money(p.n('total_cost'), code), style: const TextStyle(fontWeight: FontWeight.w700)),
+          Tag(t(context, credit ? 'on_credit' : 'paid'), credit ? AppColors.warning : AppColors.credit),
+        ]),
+        RowMenu(
+          onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PurchaseForm(purchase: p))),
+          onDelete: () => context.read<PanelStore>().change(method: 'DELETE', path: 'admin/material-purchases/${p.ref}', table: 'material_purchases', deletes: p.key, label: materialName),
+        ),
       ]),
-      onTap: () => _actions(context),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PurchaseForm(purchase: p))),
     );
   }
 
-  Future<void> _actions(BuildContext context) async {
-    final panel = context.read<PanelStore>();
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (c) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(leading: const Icon(Icons.edit_outlined), title: Text(t(c, 'edit')), onTap: () => Navigator.pop(c, 'edit')),
-          ListTile(leading: const Icon(Icons.delete_outline, color: AppColors.debit), title: Text(t(c, 'delete'), style: const TextStyle(color: AppColors.debit)), onTap: () => Navigator.pop(c, 'delete')),
-        ]),
-      ),
-    );
-    if (!context.mounted) return;
-    if (choice == 'edit') Navigator.push(context, MaterialPageRoute(builder: (_) => PurchaseForm(purchase: p)));
-    if (choice == 'delete' && await confirm(context, t(context, 'delete_confirm_any')) && context.mounted) {
-      await saveAndSend(context, () => panel.change(method: 'DELETE', path: 'admin/material-purchases/${p.ref}', table: 'material_purchases', deletes: p.key, label: materialName), pop: false);
-    }
-  }
 }
 
 /// A material purchase (the website's form): paid from a safe, or on credit from the vendor.
@@ -218,7 +207,7 @@ class _PurchaseFormState extends State<PurchaseForm> {
       'vendor_account_id': refOf(_vendor!.key),
       'paid_from_account_id': _status == 'paid' ? refOf(_paidFrom!.key) : null,
       'project_id': _project == null ? null : _projects[_project]?.ref,
-      'purchase_date': shortDate(_date!),
+      'purchase_date': isoDay(_date!),
       'notes': _notes.text.trim().isEmpty ? null : _notes.text.trim(),
     };
     final local = {

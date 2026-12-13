@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../data/models.dart';
 import '../data/sync.dart';
 import '../l10n.dart';
+import '../shamsi.dart';
 import '../theme.dart';
 
 final _money = NumberFormat('#,##0.##', 'en');
@@ -15,8 +16,19 @@ String money(double value, [String? code]) => code == null || code.isEmpty ? _mo
 /// Keeps a phrase of numbers and Latin letters ("400 m × 95") in its order inside Pashto and Dari text.
 String ltr(String s) => '\u2066$s\u2069';
 
-String shortDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
-String dateTime(DateTime d) => DateFormat('yyyy-MM-dd  HH:mm').format(d);
+/// The day as the website and the database keep it (Gregorian, yyyy-MM-dd).
+String isoDay(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
+
+/// Dates on screen are Shamsi (solar Hijri), as in Afghanistan: 1405/09/22.
+String shortDate(DateTime d) => shamsiText(d);
+String dateTime(DateTime d) => '${shamsiText(d)}  ${DateFormat('HH:mm').format(d)}';
+
+/// A date from the website (2026-12-13 or 2026-12-13T10:00:00Z) shown in Shamsi; '—' when empty.
+String sdate(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return '—';
+  final d = DateTime.tryParse(raw.trim().length >= 10 ? raw.trim().substring(0, 10) : raw.trim());
+  return d == null ? raw : shamsiText(d);
+}
 
 /// A number that keeps left-to-right order inside Pashto and Dari text.
 class Num extends StatelessWidget {
@@ -144,10 +156,13 @@ class SyncChip extends StatelessWidget {
 
 /// One transaction in a list.
 class TxnTile extends StatelessWidget {
-  const TxnTile({super.key, required this.txn, this.onTap, this.showAccount = true});
+  const TxnTile({super.key, required this.txn, this.onTap, this.showAccount = true, this.menu});
   final Txn txn;
   final VoidCallback? onTap;
   final bool showAccount;
+
+  /// The ⋮ edit/delete button (see txnMenu).
+  final Widget? menu;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +200,7 @@ class TxnTile extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Num('${txn.isCredit ? '+' : '−'}${money(txn.amount, txn.currencyCode)}', style: TextStyle(fontWeight: FontWeight.w700, color: color)),
+          if (menu != null) menu!,
         ]),
       ),
     );

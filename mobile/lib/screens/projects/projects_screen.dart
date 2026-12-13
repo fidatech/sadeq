@@ -7,6 +7,7 @@ import '../../data/sync.dart';
 import '../../l10n.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/forms.dart';
 import '../../widgets/loader.dart';
 import 'project_common.dart';
 import 'project_form.dart';
@@ -130,6 +131,11 @@ class ProjectCard extends StatelessWidget {
                 ]),
               ),
               StatusTag(p.s('status')),
+              RowMenu(
+                onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectForm(project: p))),
+                onDelete: () => context.read<PanelStore>().change(method: 'DELETE', path: 'admin/projects/${p.ref}', table: 'projects', deletes: p.key, label: p.s('name')),
+                deleteQuestion: t(context, 'delete_project'),
+              ),
             ]),
             const SizedBox(height: 12),
             Row(children: [

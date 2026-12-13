@@ -5,8 +5,10 @@ import '../data/models.dart';
 import '../data/repo.dart';
 import '../data/sync.dart';
 import '../l10n.dart';
+import '../shamsi.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/forms.dart';
 import '../widgets/loader.dart';
 import 'expense_form_screen.dart';
 
@@ -40,7 +42,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         onRefresh: () => context.read<SyncService>().syncNow(),
         child: Loader<List<Expense>>(
           deps: [_thisMonth, _type],
-          load: () => repo.expenses(from: _thisMonth ? DateTime(now.year, now.month) : null, type: _type),
+          load: () => repo.expenses(from: _thisMonth ? shamsiMonthStart(now) : null, type: _type),
           builder: (context, list) {
             // totals by currency of what is shown
             final totals = <String, double>{};
@@ -136,6 +138,11 @@ class _ExpenseTile extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Num(money(e.amount, e.currencyCode), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.heading)),
+        if (e.type != 'project')
+          RowMenu(
+            onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ExpenseFormScreen(expense: e))),
+            onDelete: () => context.read<Repo>().deleteExpense(e),
+          ),
       ]),
       ),
     );

@@ -113,7 +113,7 @@
         <img src="{{ asset('images/'. $setting->logo) }}" alt="{{ $setting->company_name }}">
         <div>
             <h4>Account Summary Report</h4>
-            <div style="font-size: 0.9rem; color: #888;">Generated: {{ now()->format('Y-m-d H:i:s') }}</div>
+            <div style="font-size: 0.9rem; color: #888;">Generated: {{ shamsi(now(), true) }}</div>
         </div>
     </div>
 

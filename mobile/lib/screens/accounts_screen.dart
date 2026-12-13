@@ -8,6 +8,7 @@ import '../data/sync.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/forms.dart';
 import '../widgets/loader.dart';
 import 'account_detail_screen.dart';
 import 'account_form_screen.dart';
@@ -123,6 +124,7 @@ class _AccountTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final list = balances?.values.where((b) => b.balance.abs() >= 0.005).toList() ?? [];
+    final session = context.watch<Session>();
     return InkWell(
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AccountDetailScreen(accountKey: account.key))),
       child: Padding(
@@ -150,6 +152,11 @@ class _AccountTile extends StatelessWidget {
             for (final b in list.take(2))
               Num(money(b.balance, b.currencyCode), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: b.balance < 0 ? AppColors.debit : AppColors.credit)),
           ]),
+          RowMenu(
+            onEdit: session.can('update customers') ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => AccountFormScreen(account: account))) : null,
+            onDelete: session.can('delete customers') ? () => context.read<Repo>().deleteAccount(account) : null,
+            deleteQuestion: t(context, 'delete_account_confirm'),
+          ),
         ]),
       ),
     );

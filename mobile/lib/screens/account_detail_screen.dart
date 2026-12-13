@@ -125,7 +125,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                       ? EmptyState(icon: Icons.receipt_long_outlined, text: t(context, 'no_data'))
                       : Column(children: [
                           for (final x in d.txns) ...[
-                            TxnTile(txn: x, showAccount: false, onTap: () => showTransaction(context, x.key)),
+                            TxnTile(txn: x, showAccount: false, onTap: () => showTransaction(context, x.key), menu: txnMenu(context, x)),
                             if (x != d.txns.last) const Divider(indent: 66),
                           ],
                         ]),

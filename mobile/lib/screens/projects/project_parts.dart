@@ -32,7 +32,10 @@ class _TabList extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.title, required this.subtitle, required this.amount, this.color = AppColors.heading, this.pending = false, this.onTap});
+  const _Line({required this.title, required this.subtitle, required this.amount, this.color = AppColors.heading, this.pending = false, this.onTap, this.menu, this.onEdit, this.onDelete});
+  final Widget? menu;
+  final VoidCallback? onEdit;
+  final Future<String> Function()? onDelete;
   final String title;
   final String subtitle;
   final String amount;
@@ -42,7 +45,7 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
+        onTap: onTap ?? onEdit,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(children: [
@@ -58,29 +61,10 @@ class _Line extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Num(amount, style: TextStyle(fontWeight: FontWeight.w700, color: color)),
+            if (menu != null) menu! else if (onEdit != null || onDelete != null) RowMenu(onEdit: onEdit, onDelete: onDelete),
           ]),
         ),
       );
-}
-
-/// Edit / Delete for a row of a tab.
-Future<void> _rowActions(BuildContext context, {required VoidCallback onEdit, required Future<String> Function() onDelete}) async {
-  final choice = await showModalBottomSheet<String>(
-    context: context,
-    showDragHandle: true,
-    backgroundColor: Colors.white,
-    builder: (c) => SafeArea(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(leading: const Icon(Icons.edit_outlined), title: Text(t(c, 'edit')), onTap: () => Navigator.pop(c, 'edit')),
-        ListTile(leading: const Icon(Icons.delete_outline, color: AppColors.debit), title: Text(t(c, 'delete'), style: const TextStyle(color: AppColors.debit)), onTap: () => Navigator.pop(c, 'delete')),
-      ]),
-    ),
-  );
-  if (!context.mounted) return;
-  if (choice == 'edit') onEdit();
-  if (choice == 'delete' && await confirm(context, t(context, 'delete_confirm_any')) && context.mounted) {
-    await saveAndSend(context, onDelete, pop: false);
-  }
 }
 
 // ------------------------------------------------------------------- expenses
@@ -101,18 +85,15 @@ class ProjectExpensesTab extends StatelessWidget {
         for (final e in b.expenses)
           _Line(
             title: e.description ?? t(context, 'expenses'),
-            subtitle: [e.date.split('T').first, e.paidFrom, e.vendor].whereType<String>().join('  ·  '),
+            subtitle: [ltr(sdate(e.date)), e.paidFrom, e.vendor].whereType<String>().join('  ·  '),
             amount: money(e.amount, c),
             color: AppColors.debit,
             pending: e.pending,
-            onTap: e.id == null
+            onEdit: e.id == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectExpenseForm(b: b, expense: e))),
+            onDelete: e.id == null
                 ? null
-                : () => _rowActions(
-                      context,
-                      onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectExpenseForm(b: b, expense: e))),
-                      onDelete: () => panel.change(method: 'DELETE', path: 'admin/projects/expenses/${e.id}', table: '_expenses', deletes: e.key,
-                          local: {'project_id': b.project.id}, label: '${t(context, 'delete')}: ${money(e.amount, c)}'),
-                    ),
+                : () => panel.change(method: 'DELETE', path: 'admin/projects/expenses/${e.id}', table: '_expenses', deletes: e.key,
+                    local: {'project_id': b.project.id}, label: '${t(context, 'delete')}: ${money(e.amount, c)}'),
           ),
       ],
     );
@@ -154,7 +135,7 @@ class _ProjectExpenseFormState extends State<ProjectExpenseForm> {
       'vendor_account_id': _vendor == null ? null : refOf(_vendor!.key),
       'currency_id': p.i('currency_id'),
       'amount': NumIn.parse(_amount.text),
-      'expense_date': shortDate(_date!),
+      'expense_date': isoDay(_date!),
       'description': _description.text.trim().isEmpty ? null : _description.text.trim(),
     };
     final local = {...body, 'project_id': p.id ?? p.ref, 'paid_from_account_id': _paidFrom!.id, 'vendor_account_id': _vendor?.id};
@@ -206,11 +187,8 @@ class ProjectMaterialsTab extends StatelessWidget {
             subtitle: ltr('${money(m.n('quantity'))} ${b.materials[m.i('material_id')]?.s('unit') ?? ''} × ${money(m.n('unit_price'))}'),
             amount: money(m.n('total_cost'), c),
             pending: m.pending,
-            onTap: () => _rowActions(
-              context,
-              onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectMaterialForm(b: b, row: m))),
-              onDelete: () => panel.change(method: 'DELETE', path: 'admin/projects/materials/${m.ref}', table: 'project_materials', deletes: m.key, label: t(context, 'delete')),
-            ),
+            onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectMaterialForm(b: b, row: m))),
+            onDelete: () => panel.change(method: 'DELETE', path: 'admin/projects/materials/${m.ref}', table: 'project_materials', deletes: m.key, label: t(context, 'delete')),
           ),
       ],
     );
@@ -293,15 +271,12 @@ class ProjectPaymentsTab extends StatelessWidget {
         for (final p in b.facts.payments)
           _Line(
             title: b.accounts[p.i('client_account_id')]?.name ?? t(context, 'client'),
-            subtitle: [p.s('payment_date').split('T').first, if (p.i('employee_id') != null) b.employees[p.i('employee_id')]?.s('name'), p.sn('note')].whereType<String>().join('  ·  '),
+            subtitle: [ltr(sdate(p.s('payment_date'))), if (p.i('employee_id') != null) b.employees[p.i('employee_id')]?.s('name'), p.sn('note')].whereType<String>().join('  ·  '),
             amount: money(p.n('amount'), c),
             color: AppColors.credit,
             pending: p.pending,
-            onTap: () => _rowActions(
-              context,
-              onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectPaymentForm(b: b, row: p))),
-              onDelete: () => panel.change(method: 'DELETE', path: 'admin/projects/project-payments/${p.ref}', table: 'project_payments', deletes: p.key, label: t(context, 'delete')),
-            ),
+            onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectPaymentForm(b: b, row: p))),
+            onDelete: () => panel.change(method: 'DELETE', path: 'admin/projects/project-payments/${p.ref}', table: 'project_payments', deletes: p.key, label: t(context, 'delete')),
           ),
       ],
     );
@@ -335,7 +310,7 @@ class _ProjectPaymentFormState extends State<ProjectPaymentForm> {
       'employee_id': _employee == null ? null : widget.b.employees[_employee]?.ref,
       'currency_id': p.i('currency_id'),
       'amount': NumIn.parse(_amount.text),
-      'payment_date': shortDate(_date!),
+      'payment_date': isoDay(_date!),
       'note': _note.text.trim().isEmpty ? null : _note.text.trim(),
     };
     final local = {...body, 'project_id': p.id ?? p.ref, 'client_account_id': _client!.id, 'employee_id': _employee};
@@ -393,15 +368,12 @@ class ProjectEmployeesTab extends StatelessWidget {
             subtitle: [a.sn('role'), '${t(context, 'share_weight')}: ${a.s('share_weight')}', if (a.b('is_lead')) t(context, 'is_lead')].whereType<String>().join('  ·  '),
             amount: '',
             pending: a.pending,
-            onTap: () async {
-              if (await confirm(context, '${t(context, 'remove')}: ${b.employees[a.i('employee_id')]?.s('name') ?? ''}?', action: t(context, 'remove')) && context.mounted) {
-                await saveAndSend(
-                    context,
-                    () => panel.change(method: 'DELETE', path: 'admin/projects/${b.project.ref}/employees/${b.employees[a.i('employee_id')]?.ref ?? a.s('employee_id')}',
-                        table: 'project_employee', deletes: a.key, label: t(context, 'remove')),
-                    pop: false);
-              }
-            },
+            menu: RowMenu(
+              deleteLabel: t(context, 'remove'),
+              deleteQuestion: '${t(context, 'remove')}: ${b.employees[a.i('employee_id')]?.s('name') ?? ''}?',
+              onDelete: () => panel.change(method: 'DELETE', path: 'admin/projects/${b.project.ref}/employees/${b.employees[a.i('employee_id')]?.ref ?? a.s('employee_id')}',
+                  table: 'project_employee', deletes: a.key, label: t(context, 'remove')),
+            ),
           ),
       ],
     );
@@ -487,7 +459,7 @@ class _ProjectAttendanceTabState extends State<ProjectAttendanceTab> {
   final Map<String, String?> _edits = {};
   bool _busy = false;
 
-  String get _date => shortDate(_day);
+  String get _date => isoDay(_day);
 
   Future<void> _save() async {
     if (_edits.isEmpty) return;

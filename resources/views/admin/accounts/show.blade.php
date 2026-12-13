@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
     <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
     <link href="https://fonts.googleapis.com/earlyaccess/droidarabickufi.css" rel="stylesheet">
 
     <style>
@@ -228,7 +227,7 @@
                                     <span class="input-group-text">
                                         <i class="bi bi-calendar"></i>
                                     </span>
-                                    <input type="text" id="filter-date-range" class="form-control" autocomplete="off"
+                                    <input type="text" id="filter-date-range" class="form-control" autocomplete="off" data-shamsi-range
                                            placeholder="{{ __('ui.select_range') }}">
                                 </div>
                             </div>
@@ -388,7 +387,6 @@
     <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
     <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 
     <script>
         function deleteAccountPermanently(id) {
@@ -437,24 +435,8 @@
         $(document).ready(function() {
 
             // Date range picker
-            $('#filter-date-range').daterangepicker({
-                autoUpdateInput: false,
-                locale: {
-                    cancelLabel: 'Clear'
-                }
-            });
-
-            $('#filter-date-range').on('apply.daterangepicker', function(ev, picker) {
-                $(this).val(
-                    picker.startDate.format('YYYY-MM-DD') + ' - ' + picker.endDate.format('YYYY-MM-DD')
-                );
-                reloadAll();
-            });
-
-            $('#filter-date-range').on('cancel.daterangepicker', function(ev, picker) {
-                $(this).val('');
-                picker.setStartDate(moment().startOf('day'));
-                picker.setEndDate(moment().endOf('day'));
+            // Shamsi range picker (fida/js/shamsi.js): the value stays "yyyy-mm-dd - yyyy-mm-dd"
+            $('#filter-date-range').on('change', function() {
                 reloadAll();
             });
 
@@ -474,7 +456,7 @@
 
                 const currencyId = $('#filter-currency').val();
                 const type       = $('#filter-type').val();
-                const drp        = $('#filter-date-range').data('daterangepicker');
+                const range      = ($('#filter-date-range').val() || '').split(' - ');
 
                 if (currencyId) {
                     params.currency_id = currencyId;
@@ -482,9 +464,9 @@
                 if (type) {
                     params.transaction_type = type;
                 }
-                if ($('#filter-date-range').val() && drp) {
-                    params.date_from = drp.startDate.format('YYYY-MM-DD');
-                    params.date_to   = drp.endDate.format('YYYY-MM-DD');
+                if (range[0]) {
+                    params.date_from = range[0];
+                    params.date_to   = range[1] || range[0];
                 }
 
                 return params;

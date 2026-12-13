@@ -27,7 +27,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   final Map<int, String> _edits = {};
   bool _busy = false;
 
-  String get _date => shortDate(_day);
+  String get _date => isoDay(_day);
 
   Future<void> _save(List<R> employees) async {
     setState(() => _busy = true);

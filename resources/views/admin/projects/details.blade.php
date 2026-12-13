@@ -321,8 +321,8 @@
 
                     <div class="col-md-6 mb-2"><strong>{{ __('ui.duration') }}:</strong></div>
                     <div class="col-md-6">
-                        {{ $project->start_date->format('d M Y') }} →
-                        {{ $project->end_date->format('d M Y') ?? __('ui.ongoing') }}
+                        {{ shamsi($project->start_date) }} →
+                        {{ $project->end_date ? shamsi($project->end_date) : __('ui.ongoing') }}
                     </div>
 
                     @if ($project->description)
@@ -509,7 +509,7 @@
 
                                     @foreach ($dates as $date)
                                         <th class="text-center">
-                                            {{ \Carbon\Carbon::parse($date)->format('d M') }}
+                                            {{ shamsi_day($date) }}
                                             <br>
                                             <button type="button" class="btn btn-sm btn-outline-primary mark-column mt-1" data-date="{{ $date }}">
                                                 {{ __('ui.all_on_site') }}

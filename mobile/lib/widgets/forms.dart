@@ -8,6 +8,7 @@ import '../l10n.dart';
 import '../theme.dart';
 import 'account_picker.dart';
 import 'common.dart';
+import 'shamsi_picker.dart';
 
 /// A form page with a Save button at the bottom.
 class FormPage extends StatelessWidget {
@@ -146,7 +147,7 @@ class DateIn extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () async {
-          final d = await showDatePicker(context: context, initialDate: value ?? DateTime.now(), firstDate: DateTime(2015), lastDate: DateTime(DateTime.now().year + 6));
+          final d = await showShamsiDatePicker(context, initial: value ?? DateTime.now());
           if (d != null) onChanged(d);
         },
         child: InputDecorator(
@@ -253,4 +254,42 @@ class InfoRow extends StatelessWidget {
           Flexible(child: Num(value, textAlign: TextAlign.end, style: TextStyle(color: color ?? AppColors.heading, fontWeight: bold ? FontWeight.w800 : FontWeight.w600))),
         ]),
       );
+}
+
+/// The ⋮ button of a row: Edit and Delete, always visible next to the row.
+/// [onDelete] makes the change and gives its outbox key; it is asked for first and sent at once.
+class RowMenu extends StatelessWidget {
+  const RowMenu({super.key, this.onEdit, this.onDelete, this.deleteQuestion, this.deleteLabel});
+  final VoidCallback? onEdit;
+  final Future<String> Function()? onDelete;
+  final String? deleteQuestion;
+  final String? deleteLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    if (onEdit == null && onDelete == null) return const SizedBox.shrink();
+    return PopupMenuButton<String>(
+      tooltip: t(context, 'actions'),
+      icon: const Icon(Icons.more_vert, color: AppColors.muted),
+      onSelected: (v) async {
+        if (v == 'edit') onEdit!();
+        if (v == 'delete' && await confirm(context, deleteQuestion ?? t(context, 'delete_confirm_any'), action: deleteLabel) && context.mounted) {
+          await saveAndSend(context, onDelete!, pop: false);
+        }
+      },
+      itemBuilder: (c) => [
+        if (onEdit != null)
+          PopupMenuItem(value: 'edit', child: Row(children: [const Icon(Icons.edit_outlined, size: 20), const SizedBox(width: 12), Text(t(c, 'edit'))])),
+        if (onDelete != null)
+          PopupMenuItem(
+            value: 'delete',
+            child: Row(children: [
+              const Icon(Icons.delete_outline, size: 20, color: AppColors.debit),
+              const SizedBox(width: 12),
+              Text(deleteLabel ?? t(c, 'delete'), style: const TextStyle(color: AppColors.debit)),
+            ]),
+          ),
+      ],
+    );
+  }
 }

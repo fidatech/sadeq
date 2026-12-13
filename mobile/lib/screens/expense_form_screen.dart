@@ -9,6 +9,7 @@ import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/forms.dart';
+import '../widgets/shamsi_picker.dart';
 import 'expenses_screen.dart';
 
 /// A new expense, with the fields of the website's "Add Expense" form (attachments stay on the website).
@@ -53,7 +54,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   }
 
   Future<void> _pickDate() async {
-    final d = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2020), lastDate: DateTime.now().add(const Duration(days: 365)));
+    final d = await showShamsiDatePicker(context, initial: _date);
     if (d != null) setState(() => _date = d);
   }
 

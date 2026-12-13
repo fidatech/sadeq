@@ -80,6 +80,7 @@
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script>window.ERP_TEXT = {{ Illuminate\Support\Js::from(['noResults' => __('ui.no_results')]) }};</script>
         <script src="{{ asset_v('fida/js/app.js') }}"></script>
+        <script src="{{ asset_v('fida/js/shamsi.js') }}"></script>
         @yield('js')
 
         {{-- SweetAlert Toasts --}}

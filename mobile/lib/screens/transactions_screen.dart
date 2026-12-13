@@ -131,7 +131,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                     ? EmptyState(icon: Icons.swap_horiz, text: t(context, 'no_data'))
                     : Column(children: [
                         for (final x in d.txns) ...[
-                          TxnTile(txn: x, onTap: () => showTransaction(context, x.key)),
+                          TxnTile(txn: x, onTap: () => showTransaction(context, x.key), menu: txnMenu(context, x)),
                           if (x != d.txns.last) const Divider(indent: 66),
                         ],
                       ]),

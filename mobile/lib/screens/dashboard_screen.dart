@@ -182,7 +182,7 @@ class DashboardScreen extends StatelessWidget {
                       ? EmptyState(icon: Icons.swap_horiz, text: t(context, 'no_data'))
                       : Column(children: [
                           for (final x in d.recent) ...[
-                            TxnTile(txn: x, onTap: () => showTransaction(context, x.key)),
+                            TxnTile(txn: x, onTap: () => showTransaction(context, x.key), menu: txnMenu(context, x)),
                             if (x != d.recent.last) const Divider(indent: 66),
                           ],
                         ]),

@@ -6,7 +6,6 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
@@ -73,7 +72,7 @@
 
             <div class="col-md-3">
                 <label class="form-label">📅 {{ __('ui.date_range') }}</label>
-                <input type="text" id="date_range" class="form-control" placeholder="{{ __('ui.select_date_range') }}">
+                <input type="text" id="date_range" class="form-control" data-shamsi-range placeholder="{{ __('ui.select_date_range') }}">
             </div>
 
             <div class="col-md-3">
@@ -137,7 +136,6 @@
     <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
     <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 
     <script>
         $(function() {
@@ -145,19 +143,8 @@
                 width: '100%'
             });
 
-            $('#date_range').daterangepicker({
-                autoUpdateInput: false,
-                locale: {
-                    cancelLabel: 'Clear'
-                }
-            });
-
-            $('#date_range').on('apply.daterangepicker', function(ev, picker) {
-                $(this).val(picker.startDate.format('YYYY-MM-DD') + ' - ' + picker.endDate.format('YYYY-MM-DD'));
-                table.draw();
-                loadSummary();
-            }).on('cancel.daterangepicker', function() {
-                $(this).val('');
+            // Shamsi range picker (fida/js/shamsi.js): the value stays "yyyy-mm-dd - yyyy-mm-dd"
+            $('#date_range').on('change', function() {
                 table.draw();
                 loadSummary();
             });

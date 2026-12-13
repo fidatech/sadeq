@@ -8,6 +8,7 @@ import '../data/sync.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/forms.dart';
 import 'transaction_form_screen.dart';
 
 /// The details of one transaction, with Edit and Delete for the ones entered by hand.
@@ -140,4 +141,21 @@ class _TransactionSheet extends StatelessWidget {
     final sent = await sync.sendSoon(txn.key);
     messenger.showSnackBar(SnackBar(content: Text(tr(lang, sent ? 'saved_online' : 'saved_offline'))));
   }
+}
+
+/// The ⋮ Edit / Delete button of a transaction row, when the user may change it.
+Widget txnMenu(BuildContext context, Txn txn) {
+  final session = context.watch<Session>();
+  final canEdit = txn.editable && session.can('update transactions');
+  final canDelete = txn.editable && session.can('delete transactions');
+  return RowMenu(
+    onEdit: canEdit ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => TransactionFormScreen(editing: txn))) : null,
+    onDelete: canDelete
+        ? () async {
+            await context.read<Repo>().deleteTransaction(txn);
+            return txn.key;
+          }
+        : null,
+    deleteQuestion: t(context, 'delete_confirm'),
+  );
 }
