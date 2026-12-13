@@ -98,6 +98,31 @@ class Repo {
     return key;
   }
 
+  /// Edit an account: kept on the phone at once, sent as the website's own edit (PUT admin/accounts/{id}).
+  Future<String> updateAccount(Account a, {required String name, required int typeId, String? contact, String? address, String? company}) async {
+    await db.transaction((tx) async {
+      await tx.update('accounts', {
+        'name': name, 'sub_category_id': typeId, 'contact': _blank(contact), 'address': _blank(address), 'company': _blank(company),
+        'is_safe': typeId == 2 ? 1 : 0, 'pending': 1,
+      }, where: 'key = ?', whereArgs: [a.key]);
+      await _web(tx, 'accounts|${a.key}', 'PUT', 'admin/accounts/${_ref(a.key)}', {
+        'name': name, 'code': a.code, 'create_account_sub_category_id': typeId,
+        'contact': _blank(contact), 'address': _blank(address), 'company': _blank(company),
+      }, name);
+    });
+    return 'accounts|${a.key}';
+  }
+
+  /// Delete an account; the website deletes its transactions with it.
+  Future<String> deleteAccount(Account a) async {
+    await db.transaction((tx) async {
+      await tx.delete('accounts', where: 'key = ?', whereArgs: [a.key]);
+      await tx.delete('transactions', where: 'account_key = ?', whereArgs: [a.key]);
+      await _web(tx, 'accounts|${a.key}', 'DELETE', 'admin/accounts/${_ref(a.key)}', const {}, a.name);
+    });
+    return 'accounts|${a.key}';
+  }
+
   // ------------------------------------------------------------ transactions
 
   static const _txSelect = '''
@@ -271,6 +296,34 @@ class Repo {
     return key;
   }
 
+  Future<String> updateExpense(Expense e, {required String type, int? categoryId, required DateTime date, required double amount, String? description}) async {
+    await db.transaction((tx) async {
+      await tx.update('expenses', {
+        'expense_type': type, 'category_id': categoryId, 'expense_date': _day(date), 'amount': amount, 'description': _blank(description), 'pending': 1,
+      }, where: 'key = ?', whereArgs: [e.key]);
+      await _web(tx, 'expenses|${e.key}', 'PUT', 'admin/expenses/${_ref(e.key)}', {
+        'expense_type': type, 'expense_category_id': categoryId, 'expense_date': _day(date), 'amount': amount, 'description': _blank(description),
+      }, description ?? e.category ?? '');
+    });
+    return 'expenses|${e.key}';
+  }
+
+  Future<String> deleteExpense(Expense e) async {
+    await db.transaction((tx) async {
+      await tx.delete('expenses', where: 'key = ?', whereArgs: [e.key]);
+      await _web(tx, 'expenses|${e.key}', 'DELETE', 'admin/expenses/${_ref(e.key)}', const {}, e.description ?? e.category ?? '');
+    });
+    return 'expenses|${e.key}';
+  }
+
+  static Object _ref(String key) => key.startsWith('id:') ? int.parse(key.substring(3)) : '{ref:${key.substring(5)}}';
+
+  Future<void> _web(Transaction tx, String entity, String method, String path, Map<String, Object?> body, String label) => tx.insert('outbox', {
+        'uuid': _uuid.v4(), 'type': 'web', 'entity_key': entity,
+        'data': jsonEncode({'method': method, 'path': path, 'body': body, 'creates': null, 'label': label}),
+        'created_at': DateTime.now().toUtc().toIso8601String(),
+      });
+
   // ------------------------------------------------------------------ outbox
 
   /// The company's name, address, contact and its logo (kept on the phone).
@@ -307,7 +360,10 @@ class Repo {
         if (key.contains('|')) {
           final table = key.split('|').first;
           final rowKey = key.substring(table.length + 1);
-          if (rowKey.startsWith('uuid:') || table.startsWith('_')) {
+          if (table == 'accounts' || table == 'expenses') {
+            await tx.update(table, {'pending': 0}, where: 'key = ?', whereArgs: [rowKey]);
+            await tx.delete('meta', where: 'k = ?', whereArgs: ['since']);
+          } else if (rowKey.startsWith('uuid:') || table.startsWith('_')) {
             await tx.delete('rows', where: 'tbl = ? AND key = ?', whereArgs: [table, rowKey]);
           } else {
             await tx.update('rows', {'pending': 0, 'deleted': 0}, where: 'tbl = ? AND key = ?', whereArgs: [table, rowKey]);
@@ -330,6 +386,9 @@ class Repo {
       }
     });
   }
+
+  /// Sends every refused change again.
+  Future<int> retryAll() => db.update('outbox', {'state': 'pending', 'message': null}, where: "state = 'rejected'");
 
   Future<void> retry(OutboxItem item) => db.update('outbox', {'state': 'pending', 'message': null}, where: 'seq = ?', whereArgs: [item.seq]);
 

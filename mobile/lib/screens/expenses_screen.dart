@@ -50,9 +50,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
               children: [
-                SizedBox(
-                  height: 46,
-                  child: ListView(scrollDirection: Axis.horizontal, children: [
+                SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
                     _chip(t(context, 'this_month'), _thisMonth, () => setState(() => _thisMonth = true)),
                     _chip(t(context, 'all'), !_thisMonth, () => setState(() => _thisMonth = false)),
                     const SizedBox(width: 8),
@@ -108,7 +106,10 @@ class _ExpenseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final e = expense;
     final title = e.category ?? t(context, '${e.type}_expense');
-    return Padding(
+    // project expenses are changed on their project's page
+    return InkWell(
+      onTap: e.type == 'project' ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => ExpenseFormScreen(expense: e))),
+      child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(children: [
         Container(
@@ -126,12 +127,12 @@ class _ExpenseTile extends StatelessWidget {
             ]),
             const SizedBox(height: 2),
             Row(children: [
-              Num(shortDate(e.date), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-              const Text('  ·  ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-              Text(t(context, '${e.type}_expense'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Num(shortDate(e.date), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+              const Text('  ·  ', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+              Text(t(context, '${e.type}_expense'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
               if ((e.description ?? '').isNotEmpty) ...[
-                const Text('  ·  ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                Expanded(child: Text(e.description!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+                const Text('  ·  ', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                Expanded(child: Text(e.description!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
               ],
             ]),
           ]),
@@ -139,6 +140,7 @@ class _ExpenseTile extends StatelessWidget {
         const SizedBox(width: 8),
         Num(money(e.amount, e.currencyCode), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.heading)),
       ]),
+      ),
     );
   }
 }

@@ -41,7 +41,7 @@ class AccountAvatar extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: AppColors.fromHex(color), shape: BoxShape.circle),
-        child: Text(initials, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: size * 0.32, fontFamily: 'NotoKufi')),
+        child: Text(initials, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: size * 0.32, fontFamily: appFont)),
       );
 }
 
@@ -134,7 +134,7 @@ class SyncChip extends StatelessWidget {
                 ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: color))
                 : Icon(icon, size: 16, color: color),
             const SizedBox(width: 6),
-            Text(label, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w600)),
+            Text(label, style: TextStyle(fontSize: 12.5, color: color, fontWeight: FontWeight.w600)),
           ]),
         ),
       ),
@@ -180,7 +180,7 @@ class TxnTile extends StatelessWidget {
                   child: Text(note, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.text)),
                 ),
               const SizedBox(height: 2),
-              Num(dateTime(txn.createdAt), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Num(dateTime(txn.createdAt), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
             ]),
           ),
           const SizedBox(width: 8),
@@ -216,10 +216,10 @@ class TotalsCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(8)),
-            child: Text(totals.currencyCode, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
+            child: Text(totals.currencyCode, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12.5)),
           ),
           const Spacer(),
-          Text(t(context, 'balance'), style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+          Text(t(context, 'balance'), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
         ]),
         const SizedBox(height: 8),
         Num(money(b), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: b < 0 ? AppColors.debit : AppColors.heading)),
@@ -233,7 +233,7 @@ class TotalsCard extends StatelessWidget {
   }
 
   Widget _mini(BuildContext context, String key, double v, Color c) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t(context, key), style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+        Text(t(context, key), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
         Num(money(v), style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: c)),
       ]);
 }

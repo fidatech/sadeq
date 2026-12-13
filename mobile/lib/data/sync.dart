@@ -48,6 +48,12 @@ class SyncService extends ChangeNotifier {
     stop();
     final last = await _db.meta('last_sync');
     lastSync = last == null ? null : DateTime.tryParse(last)?.toLocal();
+    // a new build of the app (often with server fixes next to it): what was refused before is tried again
+    const build = String.fromEnvironment('APP_VERSION', defaultValue: 'dev');
+    if (await _db.meta('app_build') != build) {
+      await _sql.update('outbox', {'state': 'pending', 'message': null}, where: "state = 'rejected'");
+      await _db.setMeta('app_build', build);
+    }
     await _counts();
     _connectivity = Connectivity().onConnectivityChanged.listen((results) {
       final none = results.isEmpty || results.every((r) => r == ConnectivityResult.none);
@@ -208,11 +214,13 @@ class SyncService extends ChangeNotifier {
         await tx.delete(table, where: 'key = ?', whereArgs: [newKey]);
         await tx.update(table, {'key': newKey, 'id': id}, where: 'key = ?', whereArgs: [key]);
         await tx.update('outbox', {'entity_key': newKey}, where: 'entity_key = ?', whereArgs: [key]);
+        await tx.update('outbox', {'entity_key': '$table|$newKey'}, where: 'entity_key = ?', whereArgs: ['$table|$key']);
         if (table == 'accounts') {
           await tx.update('transactions', {'account_key': newKey}, where: 'account_key = ?', whereArgs: [key]);
         }
       }
-      if (more == 0) await tx.update(table, {'pending': 0}, where: 'key = ?', whereArgs: [newKey]);
+      final edits = Sqflite.firstIntValue(await tx.rawQuery('SELECT COUNT(*) FROM outbox WHERE entity_key = ?', ['$table|$newKey'])) ?? 0;
+      if (more == 0 && edits == 0) await tx.update(table, {'pending': 0}, where: 'key = ?', whereArgs: [newKey]);
     });
   }
 
@@ -225,6 +233,12 @@ class SyncService extends ChangeNotifier {
       if (!entity.contains('|')) return;
       final table = entity.split('|').first;
       final key = entity.substring(table.length + 1);
+      if (table == 'accounts' || table == 'expenses') {
+        // an edit or delete of the phone's own tables: the pull that follows brings the server's version
+        final more = Sqflite.firstIntValue(await tx.rawQuery('SELECT COUNT(*) FROM outbox WHERE entity_key IN (?, ?)', [entity, key])) ?? 0;
+        if (more == 0) await tx.update(table, {'pending': 0}, where: 'key = ?', whereArgs: [key]);
+        return;
+      }
       if (table.startsWith('_')) {
         // a preview: the real row comes with the pull that follows
         final more = Sqflite.firstIntValue(await tx.rawQuery('SELECT COUNT(*) FROM outbox WHERE entity_key = ?', [entity])) ?? 0;

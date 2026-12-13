@@ -142,7 +142,7 @@ class _BalanceReportState extends State<BalanceReport> {
                         ListTile(
                           leading: AccountAvatar(initials: a.initials, color: a.profileBg, size: 38),
                           title: Text(a.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text('${ltr(a.code)}  ·  ${t(context, 'credit')} ${ltr(money(b.credit))}  ·  ${t(context, 'debit')} ${ltr(money(b.debit))}', style: const TextStyle(fontSize: 11.5)),
+                          subtitle: Text('${ltr(a.code)}  ·  ${t(context, 'credit')} ${ltr(money(b.credit))}  ·  ${t(context, 'debit')} ${ltr(money(b.debit))}', style: const TextStyle(fontSize: 12.5)),
                           trailing: Num(money(b.balance, b.currencyCode), style: TextStyle(fontWeight: FontWeight.w800, color: b.balance < 0 ? AppColors.debit : AppColors.credit)),
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AccountDetailScreen(accountKey: a.key))),
                         ),
@@ -275,7 +275,7 @@ class _ProjectReportState extends State<ProjectReport> {
                       for (final l in d.lines) ...[
                         ListTile(
                           title: Text(l.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text('${l.date.split('T').first}  ·  ${l.project}${l.detail.isEmpty ? '' : '  ·  ${l.detail}'}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
+                          subtitle: Text('${l.date.split('T').first}  ·  ${l.project}${l.detail.isEmpty ? '' : '  ·  ${l.detail}'}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
                           trailing: Num(money(l.amount, l.currency), style: const TextStyle(fontWeight: FontWeight.w700)),
                         ),
                         const Divider(indent: 16, endIndent: 16),

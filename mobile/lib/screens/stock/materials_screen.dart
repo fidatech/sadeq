@@ -97,13 +97,13 @@ class _MaterialTile extends StatelessWidget {
                 if (m.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
               ]),
               Text('${t(context, 'purchase_price')}: ${ltr(money(m.n('purchase_price'), code))}  ·  ${t(context, 'sale_price')}: ${ltr(money(m.n('sale_price'), code))}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
             ]),
           ),
           const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Num(money(stock), style: TextStyle(fontWeight: FontWeight.w800, color: stock > 0 ? AppColors.heading : AppColors.debit)),
-            Text(m.sn('unit') ?? t(context, 'stock'), style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text(m.sn('unit') ?? t(context, 'stock'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
           ]),
         ]),
       ),
@@ -143,8 +143,9 @@ class MaterialScreen extends StatelessWidget {
         final code = d.currencies[m.i('currency_id')]?.code ?? '';
         return Scaffold(
           appBar: AppBar(title: Text(m.s('name')), actions: [
-            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MaterialForm(material: m)))),
+            IconButton(tooltip: t(context, 'edit'), icon: const Icon(Icons.edit_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MaterialForm(material: m)))),
             IconButton(
+              tooltip: t(context, 'delete'),
               icon: const Icon(Icons.delete_outline),
               onPressed: () async {
                 if (await confirm(context, t(context, 'delete_confirm_any')) && context.mounted) {

@@ -10,6 +10,8 @@ import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/loader.dart';
+import '../widgets/forms.dart';
+import 'account_form_screen.dart';
 import 'transaction_form_screen.dart';
 import 'transaction_sheet.dart';
 
@@ -37,7 +39,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final repo = context.read<Repo>();
-    final canAdd = context.watch<Session>().can('create transactions');
+    final session = context.watch<Session>();
+    final canAdd = session.can('create transactions');
     return Loader<_Data>(
       deps: [_currency, _key],
       load: () async {
@@ -59,7 +62,27 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
           return Scaffold(appBar: AppBar(), body: EmptyState(icon: Icons.person_off_outlined, text: t(context, 'no_data')));
         }
         return Scaffold(
-          appBar: AppBar(title: Text(a.name, overflow: TextOverflow.ellipsis), actions: const [SyncChip()]),
+          appBar: AppBar(title: Text(a.name, overflow: TextOverflow.ellipsis), actions: [
+            const SyncChip(),
+            if (session.can('update customers') || session.can('delete customers'))
+              PopupMenuButton<String>(
+                tooltip: t(context, 'actions'),
+                onSelected: (v) async {
+                  if (v == 'edit') {
+                    await Navigator.push(context, MaterialPageRoute(builder: (_) => AccountFormScreen(account: a)));
+                    if (context.mounted) setState(() {});
+                  } else if (v == 'delete' && await confirm(context, t(context, 'delete_account_confirm')) && context.mounted) {
+                    await saveAndSend(context, () => context.read<Repo>().deleteAccount(a));
+                  }
+                },
+                itemBuilder: (c) => [
+                  if (session.can('update customers'))
+                    PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(t(c, 'edit')))),
+                  if (session.can('delete customers'))
+                    PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline, color: AppColors.debit), title: Text(t(c, 'delete')))),
+                ],
+              ),
+          ]),
           bottomNavigationBar: canAdd
               ? SafeArea(
                   child: Padding(
@@ -84,9 +107,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 ],
                 SectionTitle(t(context, 'statement')),
                 if (d.currencies.length > 1)
-                  SizedBox(
-                    height: 44,
-                    child: ListView(scrollDirection: Axis.horizontal, children: [
+                  SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
                       Padding(
                         padding: const EdgeInsetsDirectional.only(end: 8),
                         child: ChoiceChip(label: Text(t(context, 'all')), selected: _currency == null, onSelected: (_) => setState(() => _currency = null)),
@@ -181,6 +202,6 @@ class _Header extends StatelessWidget {
   Widget _tag(String text, Color bg, Color fg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
-        child: Text(text, style: TextStyle(fontSize: 12, color: fg, fontWeight: FontWeight.w600)),
+        child: Text(text, style: TextStyle(fontSize: 12.5, color: fg, fontWeight: FontWeight.w600)),
       );
 }

@@ -72,9 +72,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                 decoration: InputDecoration(hintText: t(context, 'search'), prefixIcon: const Icon(Icons.search)),
               ),
               const SizedBox(height: 8),
-              SizedBox(
-                height: 46,
-                child: ListView(scrollDirection: Axis.horizontal, children: [
+              SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
                   _chip(t(context, 'all'), _status == null, () => setState(() => _status = null)),
                   for (final s in projectStatuses) _chip(t(context, s), _status == s, () => setState(() => _status = _status == s ? null : s)),
                 ]),
@@ -123,10 +121,10 @@ class ProjectCard extends StatelessWidget {
                     if (p.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
                   ]),
                   Row(children: [
-                    Num(p.s('code'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Num(p.s('code'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
                     if (facts.client != null) ...[
-                      const Text('  ·  ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                      Flexible(child: Text(facts.client!.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+                      const Text('  ·  ', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                      Flexible(child: Text(facts.client!.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
                     ],
                   ]),
                 ]),
@@ -151,7 +149,7 @@ class ProjectCard extends StatelessWidget {
   }
 
   Widget _fig(BuildContext context, String key, String value, Color color) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(t(context, key), style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+        Text(t(context, key), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
         Num(value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color)),
       ]);
 }

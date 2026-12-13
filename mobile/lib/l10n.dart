@@ -6,6 +6,15 @@ import 'l10n_panel.dart';
 
 /// The words of the app in Pashto, Dari and English (the website's own words where it has them).
 const Map<String, Map<String, String>> _words = {
+  'nav_home': {'en': 'Home', 'fa': 'خانه', 'ps': 'کور'},
+  'nav_txn': {'en': 'Ledger', 'fa': 'دفتر', 'ps': 'دفتر'},
+  'clear': {'en': 'Clear', 'fa': 'پاک کردن', 'ps': 'پاکول'},
+  'previous_day': {'en': 'Previous day', 'fa': 'روز قبل', 'ps': 'تېره ورځ'},
+  'next_day': {'en': 'Next day', 'fa': 'روز بعد', 'ps': 'بله ورځ'},
+  'show_password': {'en': 'Show or hide password', 'fa': 'نمایش یا پنهان کردن رمز', 'ps': 'پټنوم ښکاره یا پټ کړئ'},
+  'retry_all': {'en': 'Retry all refused changes', 'fa': 'ارسال دوبارهٔ همه تغییرات ردشده', 'ps': 'ټول رد شوي بدلونونه بیا ولېږئ'},
+  'actions': {'en': 'Actions', 'fa': 'عملیات', 'ps': 'کړنې'},
+  'delete_account_confirm': {'en': 'Delete this account? Its transactions are deleted with it.', 'fa': 'این حساب حذف شود؟ تراکنش‌های آن هم حذف می‌شوند.', 'ps': 'دا حساب ړنګ شي؟ د هغه راکړې ورکړې هم ورسره ړنګېږي.'},
   'app_name': {'en': 'Sadeq', 'fa': 'صادق', 'ps': 'صادق'},
   'dashboard': {'en': 'Dashboard', 'fa': 'داشبورد', 'ps': 'ډشبورډ'},
   'accounts': {'en': 'Accounts', 'fa': 'حساب‌ها', 'ps': 'حسابونه'},

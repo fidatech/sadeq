@@ -171,14 +171,15 @@ class FakeServer {
 
 Future<void> _loadFonts() async {
   Future<ByteData> file(String path) async => ByteData.sublistView(await File(path).readAsBytes());
-  final kufi = FontLoader('NotoKufi')
-    ..addFont(file('assets/fonts/NotoKufiArabic_400Regular.ttf'))
-    ..addFont(file('assets/fonts/NotoKufiArabic_600SemiBold.ttf'))
-    ..addFont(file('assets/fonts/NotoKufiArabic_700Bold.ttf'));
-  await kufi.load();
+  final kufi = FontLoader('Vazirmatn')
+    ..addFont(file('assets/fonts/Vazirmatn-Regular.ttf'))
+    ..addFont(file('assets/fonts/Vazirmatn-Medium.ttf'))
+    ..addFont(file('assets/fonts/Vazirmatn-SemiBold.ttf'))
+    ..addFont(file('assets/fonts/Vazirmatn-Bold.ttf'));
   final roboto = FontLoader('Roboto')
     ..addFont(file('test/fonts/Roboto_400Regular.ttf'))
     ..addFont(file('test/fonts/Roboto_700Bold.ttf'));
+  await kufi.load();
   await roboto.load();
   final root = Platform.environment['FLUTTER_ROOT'];
   if (root != null) {

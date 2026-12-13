@@ -183,7 +183,7 @@ class _PayRow extends StatelessWidget {
             Text('${row['employee_name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Text('${t(context, 'present')}: ${row['present_days']}  ·  ${t(context, 'half_day')}: ${row['half_days']}  ·  ${t(context, 'absent')}: ${row['absent_days']}',
-                style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
           ]),
         ),
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [

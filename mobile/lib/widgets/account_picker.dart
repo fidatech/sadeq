@@ -67,9 +67,9 @@ class _AccountPickerState extends State<_AccountPicker> {
                       leading: AccountAvatar(initials: a.initials, color: a.profileBg, size: 40),
                       title: Text(a.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                       subtitle: Row(children: [
-                        if (a.code.isNotEmpty) Num(a.code, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        if (a.code.isNotEmpty) Num(a.code, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
                         if (a.code.isNotEmpty) const SizedBox(width: 8),
-                        Flexible(child: Text(a.subCategory ?? '', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12))),
+                        Flexible(child: Text(a.subCategory ?? '', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5))),
                       ]),
                       trailing: a.pending ? const PendingBadge() : null,
                       onTap: () => Navigator.pop(context, a),

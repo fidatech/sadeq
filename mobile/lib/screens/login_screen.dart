@@ -121,6 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         labelText: t(context, 'password'),
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
+                          tooltip: t(context, 'show_password'),
                           icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                           onPressed: () => setState(() => _hidden = !_hidden),
                         ),

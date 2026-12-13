@@ -90,7 +90,7 @@ class MoreScreen extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
-              child: Text(t(context, 'made_offline_note'), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              child: Text(t(context, 'made_offline_note'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
             ),
             SectionTitle(t(context, 'language')),
             Panel(
@@ -113,7 +113,7 @@ class MoreScreen extends StatelessWidget {
               onPressed: () => _signOut(context),
             ),
             const SizedBox(height: 16),
-            Center(child: Text('${t(context, 'version')} $appVersion · Fida Technologies', style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+            Center(child: Text('${t(context, 'version')} $appVersion · Fida Technologies', style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
           ],
         ),
       ),

@@ -77,9 +77,9 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         },
         builder: (context, d) => ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
           Row(children: [
-            IconButton(onPressed: () => setState(() => _day = _day.subtract(const Duration(days: 1))), icon: const Icon(Icons.chevron_left)),
+            IconButton(tooltip: t(context, 'previous_day'), onPressed: () => setState(() => _day = _day.subtract(const Duration(days: 1))), icon: const Icon(Icons.chevron_left)),
             Expanded(child: DateIn(label: t(context, 'date'), value: _day, onChanged: (v) => setState(() => _day = v ?? _day))),
-            IconButton(onPressed: () => setState(() => _day = _day.add(const Duration(days: 1))), icon: const Icon(Icons.chevron_right)),
+            IconButton(tooltip: t(context, 'next_day'), onPressed: () => setState(() => _day = _day.add(const Duration(days: 1))), icon: const Icon(Icons.chevron_right)),
           ]),
           const SizedBox(height: 8),
           Row(children: [
@@ -94,7 +94,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Expanded(child: Text(e.s('name'), style: const TextStyle(fontWeight: FontWeight.w700))),
-                  if (!_edits.containsKey(e.id) && !d.marks.containsKey(e.id)) Text(t(context, 'not_marked'), style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                  if (!_edits.containsKey(e.id) && !d.marks.containsKey(e.id)) Text(t(context, 'not_marked'), style: const TextStyle(fontSize: 12.5, color: Colors.grey)),
                 ]),
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, runSpacing: 6, children: [

@@ -53,7 +53,7 @@ class _Line extends StatelessWidget {
                   if (pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
                 ]),
                 const SizedBox(height: 2),
-                Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(width: 8),
@@ -518,9 +518,9 @@ class _ProjectAttendanceTabState extends State<ProjectAttendanceTab> {
     final b = widget.b;
     return ListView(padding: const EdgeInsets.all(16), children: [
       Row(children: [
-        IconButton(onPressed: () => setState(() => _day = _day.subtract(const Duration(days: 1))), icon: const Icon(Icons.chevron_left)),
+        IconButton(tooltip: t(context, 'previous_day'), onPressed: () => setState(() => _day = _day.subtract(const Duration(days: 1))), icon: const Icon(Icons.chevron_left)),
         Expanded(child: DateIn(label: t(context, 'date'), value: _day, onChanged: (d) => setState(() => _day = d ?? _day))),
-        IconButton(onPressed: () => setState(() => _day = _day.add(const Duration(days: 1))), icon: const Icon(Icons.chevron_right)),
+        IconButton(tooltip: t(context, 'next_day'), onPressed: () => setState(() => _day = _day.add(const Duration(days: 1))), icon: const Icon(Icons.chevron_right)),
       ]),
       const SizedBox(height: 12),
       if (b.assigned.isEmpty) EmptyState(icon: Icons.groups_outlined, text: t(context, 'no_data')),

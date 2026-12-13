@@ -224,11 +224,11 @@ class _Overview extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: .18), borderRadius: BorderRadius.circular(10)),
-              child: Text(t(context, p.s('status')), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
+              child: Text(t(context, p.s('status')), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5)),
             ),
           ]),
           const SizedBox(height: 8),
-          Text(t(context, 'contract_amount'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          Text(t(context, 'contract_amount'), style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
           Num(money(f.contract, c), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           ClipRRect(
@@ -237,7 +237,7 @@ class _Overview extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Row(children: [
-            Text('${t(context, 'received')}: ', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+            Text('${t(context, 'received')}: ', style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
             Num(money(f.received, c), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5)),
             const Spacer(),
             Num('${(f.progress * 100).round()}%', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),

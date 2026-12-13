@@ -153,7 +153,7 @@ class DateIn extends StatelessWidget {
           decoration: InputDecoration(
             labelText: label,
             prefixIcon: const Icon(Icons.event_outlined),
-            suffixIcon: optional && value != null ? IconButton(icon: const Icon(Icons.close), onPressed: () => onChanged(null)) : null,
+            suffixIcon: optional && value != null ? IconButton(tooltip: t(context, 'clear'), icon: const Icon(Icons.close), onPressed: () => onChanged(null)) : null,
           ),
           isEmpty: value == null,
           child: value == null ? null : Num(shortDate(value!)),
@@ -209,7 +209,7 @@ class AccountIn extends StatelessWidget {
               labelText: label,
               prefixIcon: const Icon(Icons.person_outline),
               suffixIcon: !required && value != null
-                  ? IconButton(icon: const Icon(Icons.close), onPressed: () {
+                  ? IconButton(tooltip: t(context, 'clear'), icon: const Icon(Icons.close), onPressed: () {
                       onChanged(null);
                       state.didChange(null);
                     })
@@ -233,7 +233,7 @@ class Tag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(8)),
-        child: Text(text, style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700)),
+        child: Text(text, style: TextStyle(color: color, fontSize: 12.5, fontWeight: FontWeight.w700)),
       );
 }
 

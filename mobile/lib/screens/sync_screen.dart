@@ -63,7 +63,7 @@ class _SyncScreenState extends State<SyncScreen> {
                           ? Text(t(context, 'never'), style: const TextStyle(color: AppColors.muted, fontSize: 12.5))
                           : Num(dateTime(sync.lastSync!), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
                     ]),
-                    if (sync.lastError != null) Text(sync.lastError!, style: const TextStyle(color: AppColors.debit, fontSize: 12)),
+                    if (sync.lastError != null) Text(sync.lastError!, style: const TextStyle(color: AppColors.debit, fontSize: 12.5)),
                   ]),
                 ),
               ]),
@@ -79,6 +79,22 @@ class _SyncScreenState extends State<SyncScreen> {
               icon: const Icon(Icons.sync),
               label: Text(t(context, 'sync_now')),
             ),
+            if (_items.any((i) => i.state == 'rejected')) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: sync.syncing
+                    ? null
+                    : () async {
+                        await context.read<Repo>().retryAll();
+                        await sync.touch();
+                        await _load();
+                        await sync.syncNow(full: true);
+                        await _load();
+                      },
+                icon: const Icon(Icons.replay),
+                label: Text(t(context, 'retry_all')),
+              ),
+            ],
             if (_items.isEmpty)
               EmptyState(icon: Icons.cloud_done_outlined, text: t(context, 'synced'))
             else ...[
@@ -140,10 +156,10 @@ class _OutboxTile extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(_label(context), style: const TextStyle(fontWeight: FontWeight.w700)),
               if (item.summary.isNotEmpty) Text(item.summary, style: const TextStyle(fontSize: 12.5, color: AppColors.text)),
-              Num(dateTime(item.createdAt), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Num(dateTime(item.createdAt), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
             ]),
           ),
-          Text(t(context, rejected ? 'rejected' : 'not_sent'), style: TextStyle(fontSize: 12, color: rejected ? AppColors.debit : AppColors.warning, fontWeight: FontWeight.w600)),
+          Text(t(context, rejected ? 'rejected' : 'not_sent'), style: TextStyle(fontSize: 12.5, color: rejected ? AppColors.debit : AppColors.warning, fontWeight: FontWeight.w600)),
         ]),
         if (rejected) ...[
           if ((item.message ?? '').isNotEmpty)

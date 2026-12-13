@@ -118,8 +118,9 @@ class EmployeeScreen extends StatelessWidget {
         }
         return Scaffold(
           appBar: AppBar(title: Text(e.s('name')), actions: [
-            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EmployeeForm(employee: e)))),
+            IconButton(tooltip: t(context, 'edit'), icon: const Icon(Icons.edit_outlined), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EmployeeForm(employee: e)))),
             IconButton(
+              tooltip: t(context, 'delete'),
               icon: const Icon(Icons.delete_outline),
               onPressed: () async {
                 if (await confirm(context, t(context, 'delete_confirm_any')) && context.mounted) {

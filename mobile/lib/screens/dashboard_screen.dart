@@ -87,7 +87,7 @@ class DashboardScreen extends StatelessWidget {
                 _CompanyHeader(company: d.company.isEmpty ? session.company : d.company, logo: d.logo),
                 const SizedBox(height: 12),
                 if (sync.pending > 0 || sync.rejected > 0) _OutboxBanner(pending: sync.pending, rejected: sync.rejected),
-                _Hero(name: session.name, totals: d.totals, accounts: d.accountCount),
+                _Hero(name: session.name, cash: _cash(d), accounts: d.accountCount, currencies: d.totals.length),
                 SectionTitle(t(context, 'quick_actions')),
                 Row(children: [
                   Expanded(child: _Action(icon: Icons.south_west, color: AppColors.credit, label: t(context, 'money_in'), onTap: () => _newTxn(context, 'credit'))),
@@ -160,7 +160,7 @@ class DashboardScreen extends StatelessWidget {
                         ListTile(
                           leading: AccountAvatar(initials: a.initials, color: a.profileBg, size: 38),
                           title: Text(a.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(a.subCategory ?? '', style: const TextStyle(fontSize: 12)),
+                          subtitle: Text(a.subCategory ?? '', style: const TextStyle(fontSize: 12.5)),
                           trailing: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.end,
@@ -226,7 +226,7 @@ class _CompanyHeader extends StatelessWidget {
             Text('${company['name'] ?? ''}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.heading)),
             if (details.isNotEmpty) ...[
               const SizedBox(height: 2),
-              Text(details, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(details, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
             ],
           ]),
         ),
@@ -235,28 +235,49 @@ class _CompanyHeader extends StatelessWidget {
   }
 }
 
+/// Cash in the safes, by currency (all money of the books nets to zero, so that is the useful figure).
+List<Totals> _cash(_Data d) {
+  final by = <String, (double, double)>{};
+  for (final safe in d.safes) {
+    for (final e in (d.balances[safe.key] ?? const <String, Totals>{}).entries) {
+      final (c, db) = by[e.key] ?? (0.0, 0.0);
+      by[e.key] = (c + e.value.credit, db + e.value.debit);
+    }
+  }
+  final order = [for (final x in d.totals) x.currencyCode];
+  final keys = by.keys.toList()..sort((a, b) => (order.indexOf(a) < 0 ? 99 : order.indexOf(a)).compareTo(order.indexOf(b) < 0 ? 99 : order.indexOf(b)));
+  return [for (final k in keys) Totals(k, by[k]!.$1, by[k]!.$2)];
+}
+
 class _Hero extends StatelessWidget {
-  const _Hero({required this.name, required this.totals, required this.accounts});
+  const _Hero({required this.name, required this.cash, required this.accounts, required this.currencies});
   final String name;
-  final List<Totals> totals;
+  final List<Totals> cash;
   final int accounts;
+  final int currencies;
 
   @override
   Widget build(BuildContext context) {
-    final main = totals.isEmpty ? null : totals.first;
+    const big = TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700, height: 1.25);
+    const small = TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600, height: 1.3);
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(gradient: AppColors.gradient, borderRadius: BorderRadius.circular(20)),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      decoration: BoxDecoration(gradient: AppColors.gradient, borderRadius: BorderRadius.circular(22)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${t(context, 'welcome_back')}, $name', style: const TextStyle(color: Colors.white70, fontSize: 13)),
-        const SizedBox(height: 10),
-        Text(t(context, 'balance'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
-        Num(main == null ? '0' : money(main.balance, main.currencyCode), style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800)),
+        Text('${t(context, 'welcome_back')}, $name', style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 14)),
         const SizedBox(height: 12),
-        Row(children: [
+        Text('${t(context, 'cash')} · ${t(context, 'safes')}', style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 13.5, fontWeight: FontWeight.w500)),
+        const SizedBox(height: 2),
+        if (cash.isEmpty) const Num('0', style: big),
+        for (final (i, c) in cash.indexed)
+          Semantics(
+            label: '${t(context, 'cash')} ${c.currencyCode}',
+            child: Num(money(c.balance, c.currencyCode), style: i == 0 ? big : small),
+          ),
+        const SizedBox(height: 14),
+        Wrap(spacing: 8, runSpacing: 8, children: [
           _chip(Icons.people_alt_outlined, '${t(context, 'total_accounts')}: $accounts'),
-          const SizedBox(width: 8),
-          if (totals.length > 1) _chip(Icons.currency_exchange, '${totals.length} ${t(context, 'currency')}'),
+          if (currencies > 1) _chip(Icons.currency_exchange, '$currencies ${t(context, 'currency')}'),
         ]),
       ]),
     );
@@ -268,7 +289,7 @@ class _Hero extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, color: Colors.white, size: 14),
           const SizedBox(width: 6),
-          Text(text, style: const TextStyle(color: Colors.white, fontSize: 12)),
+          Text(text, style: const TextStyle(color: Colors.white, fontSize: 12.5)),
         ]),
       );
 }

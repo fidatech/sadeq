@@ -148,6 +148,7 @@ class Expense {
     required this.key,
     required this.type,
     this.category,
+    this.categoryId,
     required this.amount,
     required this.currencyCode,
     required this.date,
@@ -158,6 +159,7 @@ class Expense {
   final String key;
   final String type;
   final String? category;
+  final int? categoryId;
   final double amount;
   final String currencyCode;
   final DateTime date;
@@ -168,6 +170,7 @@ class Expense {
         key: '${r['key']}',
         type: '${r['expense_type']}',
         category: r['category'] as String?,
+        categoryId: r['category_id'] == null ? null : _i(r['category_id']),
         amount: _d(r['amount']),
         currencyCode: '${r['currency_code'] ?? ''}',
         date: DateTime.tryParse('${r['expense_date']}') ?? DateTime.now(),

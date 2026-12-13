@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 /// The server of this company. The app belongs to this one company only.
-const serverUrl = 'https://sadeq.fida.af';
+const serverUrl = String.fromEnvironment('SERVER', defaultValue: 'https://sadeq.fida.af');
 
 class ApiException implements Exception {
   ApiException(this.status, this.message);

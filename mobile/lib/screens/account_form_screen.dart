@@ -6,11 +6,13 @@ import '../data/repo.dart';
 import '../data/sync.dart';
 import '../l10n.dart';
 import '../widgets/common.dart';
+import '../widgets/forms.dart';
 import 'account_detail_screen.dart';
 
-/// A new account, with the fields of the website's "Create Account" form.
+/// A new account, or an edit of one, with the fields of the website's account form.
 class AccountFormScreen extends StatefulWidget {
-  const AccountFormScreen({super.key});
+  const AccountFormScreen({super.key, this.account});
+  final Account? account;
 
   @override
   State<AccountFormScreen> createState() => _AccountFormScreenState();
@@ -18,12 +20,12 @@ class AccountFormScreen extends StatefulWidget {
 
 class _AccountFormScreenState extends State<AccountFormScreen> {
   final _form = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  final _contact = TextEditingController(text: '+93');
-  final _address = TextEditingController();
-  final _company = TextEditingController();
+  late final _name = TextEditingController(text: widget.account?.name);
+  late final _contact = TextEditingController(text: widget.account?.contact ?? '+93');
+  late final _address = TextEditingController(text: widget.account?.address);
+  late final _company = TextEditingController(text: widget.account?.company);
   List<NamedItem> _types = [];
-  int? _type;
+  late int? _type = widget.account?.subCategoryId;
   bool _busy = false;
 
   @override
@@ -46,6 +48,13 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     final repo = context.read<Repo>();
+    final old = widget.account;
+    if (old != null) {
+      final contact = _contact.text.trim() == '+93' ? null : _contact.text;
+      final ok = await saveAndSend(context, () => repo.updateAccount(old, name: _name.text.trim(), typeId: _type!, contact: contact, address: _address.text, company: _company.text));
+      if (!ok && mounted) setState(() => _busy = false);
+      return;
+    }
     final sync = context.read<SyncService>();
     final contact = _contact.text.trim() == '+93' ? null : _contact.text;
     final key = await repo.createAccount(name: _name.text.trim(), typeId: _type!, contact: contact, address: _address.text, company: _company.text);
@@ -65,7 +74,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t(context, 'create_account'))),
+      appBar: AppBar(title: Text(widget.account == null ? t(context, 'create_account') : t(context, 'edit'))),
       body: Form(
         key: _form,
         child: ListView(
@@ -81,7 +90,12 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
             DropdownButtonFormField<int>(
               value: _type,
               decoration: InputDecoration(labelText: t(context, 'account_type'), prefixIcon: const Icon(Icons.category_outlined)),
-              items: [for (final x in _types) DropdownMenuItem(value: x.id, child: Text(x.name))],
+              items: [
+                for (final x in _types) DropdownMenuItem(value: x.id, child: Text(x.name)),
+                // an account of a type the form does not offer keeps it
+                if (_type != null && _types.isNotEmpty && !_types.any((x) => x.id == _type))
+                  DropdownMenuItem(value: _type, child: Text(widget.account?.subCategory ?? '$_type')),
+              ],
               onChanged: (v) => setState(() => _type = v),
               validator: (v) => v == null ? t(context, 'required') : null,
             ),

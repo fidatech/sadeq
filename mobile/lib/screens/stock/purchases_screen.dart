@@ -118,7 +118,7 @@ class PurchaseTile extends StatelessWidget {
         if (p.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
       ]),
       subtitle: Text([ltr(p.s('purchase_date').split('T').first), ltr('${money(p.n('quantity'))} × ${money(p.n('purchase_price'))}'), if (vendor != null) vendor].join('  ·  '),
-          style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
       trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
         Num(money(p.n('total_cost'), code), style: const TextStyle(fontWeight: FontWeight.w700)),
         Tag(t(context, credit ? 'on_credit' : 'paid'), credit ? AppColors.warning : AppColors.credit),

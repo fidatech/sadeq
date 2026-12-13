@@ -6,12 +6,15 @@ import '../data/models.dart';
 import '../data/repo.dart';
 import '../data/sync.dart';
 import '../l10n.dart';
+import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/forms.dart';
 import 'expenses_screen.dart';
 
 /// A new expense, with the fields of the website's "Add Expense" form (attachments stay on the website).
 class ExpenseFormScreen extends StatefulWidget {
-  const ExpenseFormScreen({super.key});
+  const ExpenseFormScreen({super.key, this.expense});
+  final Expense? expense;
 
   @override
   State<ExpenseFormScreen> createState() => _ExpenseFormScreenState();
@@ -19,11 +22,13 @@ class ExpenseFormScreen extends StatefulWidget {
 
 class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   final _form = GlobalKey<FormState>();
-  final _amount = TextEditingController();
-  final _description = TextEditingController();
-  String _type = 'company';
-  int? _category;
-  DateTime _date = DateTime.now();
+  late final _amount = TextEditingController(text: widget.expense == null ? '' : _plain(widget.expense!.amount));
+  late final _description = TextEditingController(text: widget.expense?.description);
+  late String _type = widget.expense?.type ?? 'company';
+  late int? _category = widget.expense?.categoryId;
+  late DateTime _date = widget.expense?.date ?? DateTime.now();
+
+  static String _plain(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
   List<NamedItem> _categories = [];
   Currency? _currency;
   bool _busy = false;
@@ -56,6 +61,13 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     if (!_form.currentState!.validate()) return;
     setState(() => _busy = true);
     final repo = context.read<Repo>();
+    final old = widget.expense;
+    if (old != null) {
+      final ok = await saveAndSend(context, () => repo.updateExpense(old,
+          type: _type, categoryId: _category, date: _date, amount: double.parse(_amount.text.replaceAll(',', '').trim()), description: _description.text));
+      if (!ok && mounted) setState(() => _busy = false);
+      return;
+    }
     final sync = context.read<SyncService>();
     final key = await repo.createExpense(
       type: _type,
@@ -73,7 +85,18 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(t(context, 'add_expense'))),
+      appBar: AppBar(title: Text(t(context, widget.expense == null ? 'add_expense' : 'edit')), actions: [
+        if (widget.expense != null)
+          IconButton(
+            tooltip: t(context, 'delete'),
+            icon: const Icon(Icons.delete_outline, color: AppColors.debit),
+            onPressed: () async {
+              if (await confirm(context, t(context, 'delete_confirm_any')) && context.mounted) {
+                await saveAndSend(context, () => context.read<Repo>().deleteExpense(widget.expense!));
+              }
+            },
+          ),
+      ]),
       body: Form(
         key: _form,
         child: ListView(

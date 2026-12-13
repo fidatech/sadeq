@@ -65,6 +65,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             : Text(t(context, widget.journal ? 'journal' : 'transactions')),
         actions: [
           IconButton(
+            tooltip: t(context, _searching ? 'clear' : 'search'),
             icon: Icon(_searching ? Icons.close : Icons.search),
             onPressed: () => setState(() {
               _searching = !_searching;
@@ -142,9 +143,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     );
   }
 
-  Widget _chips(List<(String, bool, VoidCallback)> items) => SizedBox(
-        height: 46,
-        child: ListView(scrollDirection: Axis.horizontal, children: [
+  Widget _chips(List<(String, bool, VoidCallback)> items) => SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
           for (final (label, selected, onTap) in items)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),

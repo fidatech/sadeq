@@ -138,7 +138,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                         Flexible(child: Text(_account!.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
                         if (_account!.code.isNotEmpty) ...[
                           const SizedBox(width: 8),
-                          Num(_account!.code, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                          Num(_account!.code, style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
                         ],
                       ]),
               ),

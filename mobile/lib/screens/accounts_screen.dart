@@ -63,6 +63,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
               suffixIcon: _query.isEmpty
                   ? null
                   : IconButton(
+                      tooltip: t(context, 'clear'),
                       icon: const Icon(Icons.close),
                       onPressed: () {
                         _search.clear();
@@ -80,9 +81,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
               builder: (context, d) => ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                 children: [
-                  SizedBox(
-                    height: 44,
-                    child: ListView(scrollDirection: Axis.horizontal, children: [
+                  SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
                       Padding(
                         padding: const EdgeInsetsDirectional.only(end: 8),
                         child: ChoiceChip(label: Text(t(context, 'all')), selected: _category == null, onSelected: (_) => setState(() => _category = null)),
@@ -139,9 +138,9 @@ class _AccountTile extends StatelessWidget {
               ]),
               const SizedBox(height: 2),
               Row(children: [
-                if (account.code.isNotEmpty) Num(account.code, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                if (account.code.isNotEmpty && account.subCategory != null) const Text('  ·  ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-                if (account.subCategory != null) Flexible(child: Text(account.subCategory!, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.muted))),
+                if (account.code.isNotEmpty) Num(account.code, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                if (account.code.isNotEmpty && account.subCategory != null) const Text('  ·  ', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                if (account.subCategory != null) Flexible(child: Text(account.subCategory!, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
               ]),
             ]),
           ),
