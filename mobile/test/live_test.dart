@@ -265,11 +265,13 @@ void main() {
     await tap(find.byType(FloatingActionButton));
     await type('Project Name', 'Live project');
     await type('Contract Amount', '50000');
+    await type('Location (optional)', 'Khost city, Matun road');
     await tap(find.text('Client'));
     await tap(find.byType(ListTile).last);
     await save();
     await accepted('project add');
     expect(find.text('Live project'), findsWidgets);
+    expect(find.text('Khost city, Matun road'), findsWidgets, reason: 'the location is kept');
 
     await tap(find.text('Live project'));
     await tap(find.byType(Tab).at(1));
