@@ -207,7 +207,10 @@ class _CompanyHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final details = [company['address'], company['contact']].where((v) => v != null && '$v'.isNotEmpty).join('  ·  ');
+    String? field(String k) => company[k] == null || '${company[k]}'.trim().isEmpty ? null : '${company[k]}'.trim();
+    final address = field('address');
+    final contact = field('contact');
+    const small = TextStyle(fontSize: 13, color: AppColors.muted, height: 1.4);
     return Panel(
       padding: const EdgeInsets.all(14),
       child: Row(children: [
@@ -223,11 +226,13 @@ class _CompanyHeader extends StatelessWidget {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${company['name'] ?? ''}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.heading)),
-            if (details.isNotEmpty) ...[
+            Text('${company['name'] ?? ''}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.heading, height: 1.35)),
+            if (address != null) ...[
               const SizedBox(height: 2),
-              Text(details, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+              Text(address, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
             ],
+            // a phone number never breaks over two lines
+            if (contact != null) Text(ltr(contact), maxLines: 1, softWrap: false, overflow: TextOverflow.fade, style: small),
           ]),
         ),
       ]),
