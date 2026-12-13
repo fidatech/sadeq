@@ -428,15 +428,21 @@ public function filteredSummary($id, Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'code' => 'required|string|max:255|unique:accounts,code,' . $id,
-            'create_account_sub_category_id' => 'required|integer|in:1,2,3,5',
+            // blank keeps the account's code (the mobile app edits accounts it made before they had one)
+            'code' => 'nullable|string|max:255|unique:accounts,code,' . $id,
+            // the type is not changed here; any value is fine
+            'create_account_sub_category_id' => 'nullable|integer',
             'contact' => 'nullable|string|max:255',
             'address' => 'nullable|string',
             'company' => 'nullable|string|max:255',
         ]);
 
         $account = Account::findOrFail($id);
-        $account->update($request->only(['name', 'code', 'contact', 'address', 'company']));
+        $data = $request->only(['name', 'code', 'contact', 'address', 'company']);
+        if (blank($data['code'] ?? null)) {
+            unset($data['code']);
+        }
+        $account->update($data);
 
         return redirect()->back()->with('success', 'Account updated successfully.');
     }

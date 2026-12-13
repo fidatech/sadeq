@@ -102,10 +102,9 @@ class Repo {
   Future<String> updateAccount(Account a, {required String name, required int typeId, String? contact, String? address, String? company}) async {
     await db.transaction((tx) async {
       await tx.update('accounts', {
-        'name': name, 'sub_category_id': typeId, 'contact': _blank(contact), 'address': _blank(address), 'company': _blank(company),
-        'is_safe': typeId == 2 ? 1 : 0, 'pending': 1,
+        'name': name, 'contact': _blank(contact), 'address': _blank(address), 'company': _blank(company), 'pending': 1,
       }, where: 'key = ?', whereArgs: [a.key]);
-      await _web(tx, 'accounts|${a.key}', 'PUT', 'admin/accounts/${_ref(a.key)}', {
+      await _web(tx, 'accounts|${a.key}', 'PUT', 'admin/accounts/${_pathRef(a.key)}', {
         'name': name, 'code': a.code, 'create_account_sub_category_id': typeId,
         'contact': _blank(contact), 'address': _blank(address), 'company': _blank(company),
       }, name);
@@ -118,7 +117,7 @@ class Repo {
     await db.transaction((tx) async {
       await tx.delete('accounts', where: 'key = ?', whereArgs: [a.key]);
       await tx.delete('transactions', where: 'account_key = ?', whereArgs: [a.key]);
-      await _web(tx, 'accounts|${a.key}', 'DELETE', 'admin/accounts/${_ref(a.key)}', const {}, a.name);
+      await _web(tx, 'accounts|${a.key}', 'DELETE', 'admin/accounts/${_pathRef(a.key)}', const {}, a.name);
     });
     return 'accounts|${a.key}';
   }
@@ -301,7 +300,7 @@ class Repo {
       await tx.update('expenses', {
         'expense_type': type, 'category_id': categoryId, 'expense_date': _day(date), 'amount': amount, 'description': _blank(description), 'pending': 1,
       }, where: 'key = ?', whereArgs: [e.key]);
-      await _web(tx, 'expenses|${e.key}', 'PUT', 'admin/expenses/${_ref(e.key)}', {
+      await _web(tx, 'expenses|${e.key}', 'PUT', 'admin/expenses/${_pathRef(e.key)}', {
         'expense_type': type, 'expense_category_id': categoryId, 'expense_date': _day(date), 'amount': amount, 'description': _blank(description),
       }, description ?? e.category ?? '');
     });
@@ -311,12 +310,12 @@ class Repo {
   Future<String> deleteExpense(Expense e) async {
     await db.transaction((tx) async {
       await tx.delete('expenses', where: 'key = ?', whereArgs: [e.key]);
-      await _web(tx, 'expenses|${e.key}', 'DELETE', 'admin/expenses/${_ref(e.key)}', const {}, e.description ?? e.category ?? '');
+      await _web(tx, 'expenses|${e.key}', 'DELETE', 'admin/expenses/${_pathRef(e.key)}', const {}, e.description ?? e.category ?? '');
     });
     return 'expenses|${e.key}';
   }
 
-  static Object _ref(String key) => key.startsWith('id:') ? int.parse(key.substring(3)) : '{ref:${key.substring(5)}}';
+  static Object _pathRef(String key) => key.startsWith('id:') ? int.parse(key.substring(3)) : '{ref:${key.substring(5)}}';
 
   Future<void> _web(Transaction tx, String entity, String method, String path, Map<String, Object?> body, String label) => tx.insert('outbox', {
         'uuid': _uuid.v4(), 'type': 'web', 'entity_key': entity,

@@ -245,7 +245,12 @@ List<Totals> _cash(_Data d) {
     }
   }
   final order = [for (final x in d.totals) x.currencyCode];
-  final keys = by.keys.toList()..sort((a, b) => (order.indexOf(a) < 0 ? 99 : order.indexOf(a)).compareTo(order.indexOf(b) < 0 ? 99 : order.indexOf(b)));
+  int rank(String code) {
+    final i = order.indexOf(code);
+    return i < 0 ? 99 : i;
+  }
+
+  final keys = by.keys.toList()..sort((a, b) => rank(a).compareTo(rank(b)));
   return [for (final k in keys) Totals(k, by[k]!.$1, by[k]!.$2)];
 }
 

@@ -56,6 +56,14 @@ class MobileEveryActionTest extends TestCase
         $this->assertNotSame(Account::find($acc)->code, Account::find($acc2)->code);
         $this->web('PUT', "admin/accounts/$acc", ['name' => 'Test Customer 2', 'code' => Account::find($acc)->code, 'create_account_sub_category_id' => 1, 'contact' => '+93700000002', 'address' => null, 'company' => 'Co']);
         $this->assertSame('Test Customer 2', Account::find($acc)->name);
+        // an account made on the phone, edited before it had a code: the code stays
+        $u = (string) Str::uuid();
+        $acc3 = $this->ok('account.create', ['name' => 'Phone Customer', 'account_sub_category_id' => 3], $u);
+        $code3 = Account::find($acc3)->code;
+        $this->web('PUT', "admin/accounts/{ref:$u}", ['name' => 'Phone Customer 2', 'code' => '', 'create_account_sub_category_id' => 3]);
+        $this->assertSame(['Phone Customer 2', $code3], [Account::find($acc3)->name, Account::find($acc3)->code]);
+        $this->web('DELETE', "admin/accounts/{ref:$u}");
+        $this->assertNull(Account::find($acc3));
 
         // transaction: add, edit, delete
         $tx = $this->ok('transaction.create', ['account_id' => $acc, 'currency_id' => 1, 'amount' => 500, 'transaction_type' => 'credit', 'is_cash' => true, 'note' => null, 'made_at' => now()->toIso8601String()]);

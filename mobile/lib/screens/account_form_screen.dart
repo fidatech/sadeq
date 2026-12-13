@@ -51,7 +51,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
     final old = widget.account;
     if (old != null) {
       final contact = _contact.text.trim() == '+93' ? null : _contact.text;
-      final ok = await saveAndSend(context, () => repo.updateAccount(old, name: _name.text.trim(), typeId: _type!, contact: contact, address: _address.text, company: _company.text));
+      final ok = await saveAndSend(context, () => repo.updateAccount(old, name: _name.text.trim(), typeId: old.subCategoryId ?? 1, contact: contact, address: _address.text, company: _company.text));
       if (!ok && mounted) setState(() => _busy = false);
       return;
     }
@@ -87,7 +87,8 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
               validator: (v) => (v ?? '').trim().isEmpty ? t(context, 'required') : null,
             ),
             const SizedBox(height: 14),
-            DropdownButtonFormField<int>(
+            // the website does not change an account's type once it is made
+            if (widget.account == null) DropdownButtonFormField<int>(
               value: _type,
               decoration: InputDecoration(labelText: t(context, 'account_type'), prefixIcon: const Icon(Icons.category_outlined)),
               items: [
@@ -99,7 +100,7 @@ class _AccountFormScreenState extends State<AccountFormScreen> {
               onChanged: (v) => setState(() => _type = v),
               validator: (v) => v == null ? t(context, 'required') : null,
             ),
-            const SizedBox(height: 14),
+            if (widget.account == null) const SizedBox(height: 14),
             TextFormField(
               controller: _contact,
               keyboardType: TextInputType.phone,
