@@ -191,17 +191,17 @@ void main() {
     await type('Description', 'live expense');
     await save();
     await accepted('expense add');
-    await tap(find.text('live expense'));
+    await tap(find.textContaining('live expense'));
     await type('Amount', '340');
     await type('Description', 'live expense edited');
     await save();
     await accepted('expense edit');
-    expect(find.text('live expense edited'), findsWidgets);
-    await tap(find.text('live expense edited'));
+    expect(find.textContaining('live expense edited'), findsWidgets);
+    await tap(find.textContaining('live expense edited'));
     await tap(find.byTooltip('Delete'));
     await confirmDelete();
     await accepted('expense delete');
-    expect(find.text('live expense edited'), findsNothing);
+    expect(find.textContaining('live expense edited'), findsNothing);
     back();
     await settle();
 

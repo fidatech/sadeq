@@ -126,15 +126,12 @@ class _ExpenseTile extends StatelessWidget {
               if (e.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
             ]),
             const SizedBox(height: 2),
-            Row(children: [
-              Num(shortDate(e.date), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
-              const Text('  ·  ', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
-              Text(t(context, '${e.type}_expense'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
-              if ((e.description ?? '').isNotEmpty) ...[
-                const Text('  ·  ', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
-                Expanded(child: Text(e.description!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
-              ],
-            ]),
+            Text(
+              [ltr(shortDate(e.date)), t(context, '${e.type}_expense'), if ((e.description ?? '').isNotEmpty) e.description!].join('  ·  '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+            ),
           ]),
         ),
         const SizedBox(width: 8),
