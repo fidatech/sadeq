@@ -165,18 +165,22 @@ class EmployeesController extends Controller
         ];
     }
 
+    /**
+     * The next free code of the prefix: EM100, EM101... Only codes made of the prefix and digits count
+     * (an account such as EMP-001 also starts with EM), and a code already in use is skipped.
+     */
     private function generateAccountCode($prefix)
     {
-        $maxCode = Account::where('code', 'LIKE', $prefix . '%')
-            ->orderBy('code', 'desc')
-            ->pluck('code')
-            ->first();
+        $max = Account::where('code', 'LIKE', $prefix.'%')->pluck('code')
+            ->filter(fn ($code) => preg_match('/^'.preg_quote($prefix, '/').'\d+$/', $code))
+            ->map(fn ($code) => (int) substr($code, strlen($prefix)))
+            ->max();
 
-        if ($maxCode) {
-            $num = (int) str_replace($prefix, '', $maxCode);
-            return $prefix . ($num + 1);
+        $next = $max ? $max + 1 : 100;
+        while (Account::where('code', $prefix.$next)->exists()) {
+            $next++;
         }
 
-        return $prefix . '100';
+        return $prefix.$next;
     }
 }

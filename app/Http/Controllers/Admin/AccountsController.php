@@ -154,7 +154,7 @@ class AccountsController extends Controller
         $data->account_sub_category_id = $request->create_account_sub_category_id;
 
         // Auto-generate code
-        $data->code = '#' . str_pad((Account::max('id') + 1), 5, '0', STR_PAD_LEFT);
+        $data->code = Account::nextCode();
 
         $data->contact = $request->contact;
         $data->address = $request->address;

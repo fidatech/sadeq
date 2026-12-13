@@ -202,7 +202,7 @@ class SyncController extends Controller
         $account->uuid = $uuid;
         $account->name = $data['name'];
         $account->account_sub_category_id = $data['account_sub_category_id'];
-        $account->code = '#'.str_pad((Account::max('id') + 1), 5, '0', STR_PAD_LEFT);
+        $account->code = Account::nextCode();
         $account->contact = $data['contact'] ?? null;
         $account->address = $data['address'] ?? null;
         $account->company = $data['company'] ?? null;

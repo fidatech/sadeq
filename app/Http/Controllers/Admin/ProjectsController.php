@@ -374,25 +374,22 @@ class ProjectsController extends Controller
                 if (!$status) {
                     EmployeeAttendance::where('employee_id', $empId)
                         ->where('project_id', $project->id)
-                        ->where('date', $date)
+                        ->whereDate('date', $date)
                         ->delete();
                     continue;
                 }
 
-                // Insert OR update
-                EmployeeAttendance::updateOrCreate(
-                    [
-                        'employee_id' => $empId,
-                        'project_id'  => $project->id,
-                        'date'        => $date,
-                    ],
-                    [
-                        'check_in'  => '08:30:00',
-                        'check_out' => '16:30:00',
-                        'status'    => $status,
-                        'hours'     => $status === 'half_day' ? 4 : 8,
-                    ]
-                );
+                // Insert OR update. An employee has one attendance a day (unique employee_id + date), so the
+                // day's row is updated whichever project, or none, it was saved under before.
+                $values = [
+                    'project_id' => $project->id,
+                    'check_in'   => '08:30:00',
+                    'check_out'  => '16:30:00',
+                    'status'     => $status,
+                    'hours'      => $status === 'half_day' ? 4 : 8,
+                ];
+                $row = EmployeeAttendance::where('employee_id', $empId)->whereDate('date', $date)->first();
+                $row ? $row->update($values) : EmployeeAttendance::create(['employee_id' => $empId, 'date' => $date] + $values);
             }
         }
 
@@ -470,7 +467,7 @@ class ProjectsController extends Controller
                     $date = $d->format('Y-m-d');
 
                     $exists = EmployeeAttendance::where('employee_id', $empId)
-                        ->where('date', $date)
+                        ->whereDate('date', $date)
                         ->where('project_id', $project->id)
                         ->exists();
 
@@ -642,7 +639,7 @@ class ProjectsController extends Controller
         $clientNumber = Account::where('account_sub_category_id', 1)->count() + 1;
 
         // Generate client code
-        $generatedCode = '#' . str_pad($clientNumber, 5, '0', STR_PAD_LEFT);
+        $generatedCode = Account::nextCode($clientNumber);
 
         // Create account
         $client = new Account();

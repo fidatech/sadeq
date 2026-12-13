@@ -120,4 +120,15 @@ class Account extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    /** The next free '#00012' code, from a starting number; codes already in use are skipped. */
+    public static function nextCode(?int $from = null): string
+    {
+        $n = $from ?? ((int) static::max('id') + 1);
+        while (static::where('code', '#'.str_pad($n, 5, '0', STR_PAD_LEFT))->exists()) {
+            $n++;
+        }
+
+        return '#'.str_pad($n, 5, '0', STR_PAD_LEFT);
+    }
 }
