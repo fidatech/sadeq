@@ -119,8 +119,15 @@ const Map<String, Map<String, String>> _words = {
 };
 
 /// The words in the language chosen in the app: `t(context, 'save')`.
+/// Works in build methods (the page follows a change of language) and in button handlers.
 String t(BuildContext context, String key, [Map<String, Object>? args]) {
-  final lang = context.watch<AppSettings>().language;
+  var listen = true;
+  // outside a build (after a save, in a handler) watching is not allowed: just read
+  assert(() {
+    listen = context.owner?.debugBuilding ?? true;
+    return true;
+  }());
+  final lang = Provider.of<AppSettings>(context, listen: listen).language;
   return tr(lang, key, args);
 }
 

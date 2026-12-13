@@ -146,7 +146,7 @@ void main() {
     await tap(find.byType(FloatingActionButton));
     await type('Account Name', 'Live Test Customer');
     await tap(find.widgetWithText(DropdownButtonFormField<int>, 'Account Type'));
-    await tap(find.byType(DropdownMenuItem<int>).last);
+    await tap(find.text('Customer').last);
     await save();
     await accepted('account add');
     expect(find.text('Live Test Customer'), findsWidgets);
