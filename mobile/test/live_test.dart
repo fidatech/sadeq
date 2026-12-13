@@ -128,7 +128,8 @@ void main() {
     }
 
     Future<void> menu(String action) async {
-      await tap(find.byTooltip('Actions'));
+      // the page's own menu, not a row's
+      await tap(find.descendant(of: find.byType(AppBar), matching: find.byTooltip('Actions')));
       await tap(find.text(action).last);
     }
 
@@ -201,10 +202,11 @@ void main() {
     await save();
     await accepted('expense edit');
     expect(find.textContaining('live expense edited'), findsWidgets);
-    await tap(find.textContaining('live expense edited'));
-    await tap(find.byTooltip('Delete'));
+    // delete from the row's ⋮ menu
+    await tap(find.byTooltip('Actions'));
+    await tap(find.text('Delete').last);
     await confirmDelete();
-    await accepted('expense delete');
+    await accepted('expense delete (row menu)');
     expect(find.textContaining('live expense edited'), findsNothing);
     back();
     await settle();

@@ -128,9 +128,10 @@ class ProjectCard extends StatelessWidget {
                       Flexible(child: Text(facts.client!.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
                     ],
                   ]),
+                  const SizedBox(height: 6),
+                  StatusTag(p.s('status')),
                 ]),
               ),
-              StatusTag(p.s('status')),
               RowMenu(
                 onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectForm(project: p))),
                 onDelete: () => context.read<PanelStore>().change(method: 'DELETE', path: 'admin/projects/${p.ref}', table: 'projects', deletes: p.key, label: p.s('name')),

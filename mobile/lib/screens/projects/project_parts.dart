@@ -32,7 +32,7 @@ class _TabList extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.title, required this.subtitle, required this.amount, this.color = AppColors.heading, this.pending = false, this.onTap, this.menu, this.onEdit, this.onDelete});
+  const _Line({required this.title, required this.subtitle, required this.amount, this.color = AppColors.heading, this.pending = false, this.menu, this.onEdit, this.onDelete});
   final Widget? menu;
   final VoidCallback? onEdit;
   final Future<String> Function()? onDelete;
@@ -41,11 +41,10 @@ class _Line extends StatelessWidget {
   final String amount;
   final Color color;
   final bool pending;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: onTap ?? onEdit,
+        onTap: onEdit,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(children: [
