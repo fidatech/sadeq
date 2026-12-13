@@ -25,6 +25,7 @@ class Project extends Model
         'name',
         'code',
         'client_account_id',
+        'location',
         'start_date',
         'end_date',
         'status',

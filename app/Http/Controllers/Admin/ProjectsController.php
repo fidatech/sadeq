@@ -58,7 +58,8 @@ class ProjectsController extends Controller
                 $start = $project->start_date?->format('Y-m-d') ?? '-';
                 $end   = $project->end_date?->format('Y-m-d') ?? '...';
                 return '<a href="' . route('admin.projects.details', $project->id) . '" class="text-decoration-none text-dark">
-                        <span class="fw-bold">' . $project->name . '</span><br>
+                        <span class="fw-bold">' . e($project->name) . '</span><br>'
+                        . ($project->location ? '<span class="text-muted small"><i class="bi bi-geo-alt"></i> ' . e($project->location) . '</span><br>' : '') . '
                         <span class="text-muted">' . $start . ' → ' . $end . '</span>
                     </a>';
             })
@@ -167,6 +168,7 @@ class ProjectsController extends Controller
             'name'              => $project->name,
             'code'              => $project->code,
             'client_account_id' => $project->client_account_id,
+            'location'          => $project->location,
             'start_date'        => optional($project->start_date)->format('Y-m-d'),
             'end_date'          => optional($project->end_date)->format('Y-m-d'),
             'status'            => $project->status,
@@ -260,6 +262,7 @@ class ProjectsController extends Controller
                 Rule::unique('projects', 'code')->ignore($projectId),
             ],
             'client_account_id' => ['required', 'exists:accounts,id'],
+            'location'          => ['nullable', 'string', 'max:255'],
             'start_date'        => ['required', 'date'],
             'end_date'          => ['nullable', 'date', 'after_or_equal:start_date'],
             'status'            => ['required', Rule::in(['pending', 'in_progress', 'completed', 'cancelled'])],

@@ -11,6 +11,7 @@ import 'data/repo.dart';
 import 'data/session.dart';
 import 'data/settings.dart';
 import 'data/sync.dart';
+import 'data/updater.dart';
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
 import 'theme.dart';
@@ -32,10 +33,11 @@ Future<void> main() async {
 }
 
 /// The app with its services (also used by the screen tests).
-Widget appWith({required AppSettings settings, required SyncService sync, required Session session, required Repo repo, required PanelStore panel, required Api api}) => MultiProvider(
+Widget appWith({required AppSettings settings, required SyncService sync, required Session session, required Repo repo, required PanelStore panel, required Api api, Updater? updater}) => MultiProvider(
       providers: [
         Provider.value(value: panel),
         Provider.value(value: api),
+        ChangeNotifierProvider<Updater>(create: (_) => updater ?? Updater()),
         ChangeNotifierProvider.value(value: settings),
         ChangeNotifierProvider.value(value: sync),
         ChangeNotifierProvider.value(value: session),

@@ -24,6 +24,7 @@ class _ProjectFormState extends State<ProjectForm> {
   late final _code = TextEditingController(text: widget.project?.s('code') ?? 'PRJ-${DateTime.now().toString().substring(2, 16).replaceAll(RegExp('[^0-9]'), '')}');
   late final _amount = TextEditingController(text: widget.project == null ? '' : money(widget.project!.n('contract_amount')).replaceAll(',', ''));
   late final _description = TextEditingController(text: widget.project?.s('description'));
+  late final _location = TextEditingController(text: widget.project?.sn('location'));
   Account? _client;
   DateTime? _start;
   DateTime? _end;
@@ -57,6 +58,7 @@ class _ProjectFormState extends State<ProjectForm> {
       'name': _name.text.trim(),
       'code': _code.text.trim(),
       'client_account_id': refOf(_client!.key),
+      'location': _location.text.trim().isEmpty ? null : _location.text.trim(),
       'start_date': isoDay(_start!),
       'end_date': _end == null ? null : isoDay(_end!),
       'status': _status,
@@ -85,6 +87,7 @@ class _ProjectFormState extends State<ProjectForm> {
           TextIn(_name, t(context, 'project_name'), icon: Icons.apartment_outlined, required: true),
           TextIn(_code, t(context, 'project_code'), icon: Icons.tag, required: true, ltr: true),
           AccountIn(label: t(context, 'client'), value: _client, onChanged: (a) => setState(() => _client = a)),
+          TextIn(_location, '${t(context, 'location')} (${t(context, 'optional')})', icon: Icons.place_outlined),
           Row(children: [
             Expanded(child: DateIn(label: t(context, 'start_date'), value: _start, onChanged: (d) => setState(() => _start = d ?? _start))),
             const SizedBox(width: 10),

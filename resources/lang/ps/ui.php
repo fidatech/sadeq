@@ -22,7 +22,7 @@ return [
     'payroll' => 'معاشونه',
     'project_expenses' => 'د پروژې لګښتونه',
     'project_materials' => 'د پروژې مواد',
-    'project_payments' => 'د پروژې تادیات',
+    'project_payments' => 'د پروژې وصولي',
     'materials' => 'مواد',
     'material_purchases' => 'د موادو پېرود',
     'customer_reports' => 'د پیرودونکو راپورونه',
@@ -234,7 +234,7 @@ return [
     'assigned_employees' => 'ټاکل شوي کارکوونکي',
     'expenses_costing' => 'لګښتونه او کاسټنګ',
     'materials_consumption' => 'د موادو مصرف',
-    'payments_received' => 'ترلاسه شوي تادیات',
+    'payments_received' => 'وصولي',
     'project_information' => 'د پروژې معلومات',
     'mark_project_completed' => 'پروژه بشپړه وټاکئ',
     'project_completed' => 'پروژه بشپړه شوه',
@@ -269,7 +269,7 @@ return [
     'total' => 'ټول',
     'source' => 'سرچینه',
     'purchased' => 'پېرودل شوي',
-    'add_payment' => 'تادیه اضافه کړئ',
+    'add_payment' => 'وصولي ثبت کړئ',
     'paid_to' => 'دې ته ورکړل شو',
 
     // Assign Employee
@@ -301,7 +301,7 @@ return [
     'all_projects' => 'ټولې پروژې',
     'load_report' => 'راپور لوډ کړئ',
     'project_materials_report' => 'د پروژې د موادو راپور',
-    'project_payments_report' => 'د پروژې د تادیاتو راپور',
+    'project_payments_report' => 'د پروژې د وصولیو راپور',
 
     // =========================
     // MATERIALS MODULE
@@ -529,4 +529,6 @@ return [
     'app_no_access' => 'دا حساب د اپلیکیشن د کارولو اجازه نه لري.',
     'app_no_permission' => 'تاسو دا اجازه نه لرئ: :permission',
     'app_linked_transaction' => 'دا راکړه ورکړه په بل ریکارډ پورې تړلې ده؛ په وېبسایټ کې یې بدله کړئ.',
+    'location' => 'ځای',
+    'location_placeholder' => 'لکه د خوست ښار، د متون سړک',
 ];

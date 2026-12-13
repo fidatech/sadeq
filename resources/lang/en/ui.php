@@ -529,4 +529,6 @@ return [
     'app_no_access' => 'This account cannot use the app.',
     'app_no_permission' => 'You do not have the permission: :permission',
     'app_linked_transaction' => 'This transaction belongs to another record; change it on the website.',
+    'location' => 'Location',
+    'location_placeholder' => 'e.g. Khost city, Matun road',
 ];

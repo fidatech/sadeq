@@ -264,6 +264,8 @@ class _Overview extends StatelessWidget {
         child: Column(children: [
           InfoRow(t(context, 'client'), f.client?.name ?? '—'),
           const Divider(indent: 14, endIndent: 14),
+          InfoRow(t(context, 'location'), p.sn('location') ?? '—'),
+          const Divider(indent: 14, endIndent: 14),
           InfoRow(t(context, 'start_date'), sdate(p.s('start_date'))),
           const Divider(indent: 14, endIndent: 14),
           InfoRow(t(context, 'end_date'), sdate(p.sn('end_date'))),

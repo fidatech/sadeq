@@ -531,4 +531,6 @@ return [
     'app_no_access' => 'این حساب اجازه استفاده از اپلیکیشن را ندارد.',
     'app_no_permission' => 'شما این اجازه را ندارید: :permission',
     'app_linked_transaction' => 'این تراکنش به ریکارد دیگری تعلق دارد؛ آن را در وبسایت تغییر دهید.',
+    'location' => 'موقعیت',
+    'location_placeholder' => 'مثلاً شهر خوست، سرک متون',
 ];

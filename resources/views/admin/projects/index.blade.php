@@ -134,6 +134,12 @@
                         <input type="number" step="0.01" id="contract_amount" name="contract_amount" class="form-control" placeholder="0.00">
                     </div>
 
+                    {{-- LOCATION --}}
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label" for="location">{{ __('ui.location') }}</label>
+                        <input type="text" id="location" name="location" maxlength="255" class="form-control" placeholder="{{ __('ui.location_placeholder') }}">
+                    </div>
+
                     {{-- DESCRIPTION --}}
                     <div class="col-md-12 mb-3">
                         <label class="form-label">{{ __('ui.description') }}</label>
@@ -388,6 +394,7 @@
                     $('#status').val(p.status);
                     $('#currency_id').val(p.currency_id);
                     $('#contract_amount').val(p.contract_amount);
+                    $('#location').val(p.location || '');
                     $('#description').val(p.description);
 
                     $('#projectFormTitle').text('Edit Project');

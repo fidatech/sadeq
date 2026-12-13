@@ -4,9 +4,11 @@ import 'package:provider/provider.dart';
 import '../data/session.dart';
 import '../data/settings.dart';
 import '../data/sync.dart';
+import '../data/updater.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/update_dialog.dart';
 import 'expenses_screen.dart';
 import 'reports/reports_screen.dart';
 import 'staff/attendance_screen.dart';
@@ -16,8 +18,6 @@ import 'stock/materials_screen.dart';
 import 'stock/purchases_screen.dart';
 import 'sync_screen.dart';
 
-/// Set at build time: flutter build apk --dart-define=APP_VERSION=1.0.12
-const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: 'dev');
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -104,6 +104,30 @@ class MoreScreen extends StatelessWidget {
                   if (entry.key != supportedLanguages.keys.last) const Divider(indent: 16, endIndent: 16),
                 ],
               ]),
+            ),
+            const SizedBox(height: 12),
+            Panel(
+              child: Builder(builder: (context) {
+                final u = context.watch<Updater>();
+                final rel = u.available;
+                return ListTile(
+                  leading: Icon(Icons.system_update_outlined, color: rel != null ? AppColors.primary : AppColors.muted),
+                  title: Text(rel != null ? '${t(context, 'update_available')}: ${rel.version}' : t(context, 'check_updates'),
+                      style: TextStyle(color: rel != null ? AppColors.primary : null)),
+                  subtitle: Text('${t(context, 'version')} $appVersion'),
+                  onTap: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final lang = settings.language;
+                    final found = await u.check(force: true);
+                    if (!context.mounted) return;
+                    if (found != null) {
+                      await showUpdateDialog(context);
+                    } else {
+                      messenger.showSnackBar(SnackBar(content: Text(tr(lang, 'up_to_date'))));
+                    }
+                  },
+                );
+              }),
             ),
             const SizedBox(height: 20),
             OutlinedButton.icon(

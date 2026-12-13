@@ -325,6 +325,11 @@
                         {{ $project->end_date ? shamsi($project->end_date) : __('ui.ongoing') }}
                     </div>
 
+                    @if ($project->location)
+                        <div class="col-md-6 mb-2"><strong>{{ __('ui.location') }}:</strong></div>
+                        <div class="col-md-6">{{ $project->location }}</div>
+                    @endif
+
                     @if ($project->description)
                         <div class="col-md-6 mb-2"><strong>{{ __('ui.description') }}:</strong></div>
                         <div class="col-md-6">{{ $project->description }}</div>

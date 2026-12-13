@@ -128,6 +128,15 @@ class ProjectCard extends StatelessWidget {
                       Flexible(child: Text(facts.client!.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
                     ],
                   ]),
+                  if (p.sn('location') != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Row(children: [
+                        const Icon(Icons.place_outlined, size: 14, color: AppColors.muted),
+                        const SizedBox(width: 3),
+                        Flexible(child: Text(p.s('location'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
+                      ]),
+                    ),
                   const SizedBox(height: 6),
                   StatusTag(p.s('status')),
                 ]),

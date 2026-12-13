@@ -9,6 +9,9 @@ manifest=android/app/src/main/AndroidManifest.xml
 grep -q 'android.permission.INTERNET' "$manifest" || sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n    <application|' "$manifest"
 sed -i 's|android:label="[^"]*"|android:label="Sadeq"|' "$manifest"
 grep -c 'INTERNET' "$manifest"
+# the in-app update opens the downloaded APK in Android's installer
+grep -q 'REQUEST_INSTALL_PACKAGES' "$manifest" || sed -i 's|<application|<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application|' "$manifest"
+grep -c 'REQUEST_INSTALL_PACKAGES' "$manifest"
 # flutter_secure_storage uses Tink, whose compile-time annotations are not in the app: R8 may ignore them
 cat > android/app/proguard-rules.pro <<'RULES'
 -dontwarn com.google.errorprone.annotations.**

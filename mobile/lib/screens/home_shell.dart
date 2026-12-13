@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/sync.dart';
+import '../data/updater.dart';
 import '../l10n.dart';
+import '../widgets/update_dialog.dart';
 import 'accounts_screen.dart';
 import 'dashboard_screen.dart';
 import 'more_screen.dart';
@@ -26,6 +28,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // a newer version on the website: offer it once per start
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final rel = await context.read<Updater>().check();
+      if (rel != null && mounted) await showUpdateDialog(context);
+    });
   }
 
   @override
