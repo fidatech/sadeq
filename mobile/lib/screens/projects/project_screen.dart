@@ -147,6 +147,7 @@ class ProjectScreen extends StatelessWidget {
               actions: [
                 const SyncChip(),
                 PopupMenuButton<String>(
+                  tooltip: t(context, 'actions'),
                   onSelected: (v) => _menu(context, v, b),
                   itemBuilder: (c) => [
                     PopupMenuItem(value: 'edit', child: Text(t(c, 'edit_project'))),

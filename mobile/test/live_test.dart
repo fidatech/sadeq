@@ -269,6 +269,31 @@ void main() {
     await accepted('project add');
     expect(find.text('Live project'), findsWidgets);
 
+    await tap(find.text('Live project'));
+    await tap(find.byType(Tab).at(1));
+    await tap(find.text('Add Expense'));
+    await type('Amount', '2000');
+    await tap(find.text('Paid From'));
+    await tap(find.byType(ListTile).last);
+    await save();
+    await accepted('project expense add');
+
+    await tap(find.byType(Tab).at(3));
+    await tap(find.text('Add payment'));
+    await type('Amount', '5000');
+    await save();
+    await accepted('project payment add');
+
+    await menu('Edit project');
+    await type('Project Name', 'Live project 2');
+    await save();
+    await accepted('project edit');
+    expect(find.text('Live project 2'), findsWidgets);
+
+    await menu('Delete');
+    await confirmDelete();
+    await accepted('project delete');
+
     // every message, also when all went well
     // ignore: avoid_print
     print('LIVE RESULTS\n${log.join('\n')}');

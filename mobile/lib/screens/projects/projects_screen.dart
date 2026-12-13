@@ -121,7 +121,7 @@ class ProjectCard extends StatelessWidget {
                     if (p.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
                   ]),
                   Row(children: [
-                    Num(p.s('code'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                    Flexible(child: Num(p.s('code'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
                     if (facts.client != null) ...[
                       const Text('  ·  ', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
                       Flexible(child: Text(facts.client!.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
