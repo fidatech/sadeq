@@ -92,6 +92,10 @@ void main() {
     }
 
     Future<void> tap(Finder f) async {
+      // a message of the last save could cover the button
+      final messengers = find.byType(ScaffoldMessenger);
+      if (messengers.evaluate().isNotEmpty) tester.state<ScaffoldMessengerState>(messengers.first).removeCurrentSnackBar();
+      await tester.pump();
       await tester.ensureVisible(f.first);
       await tester.pump();
       await tester.tap(f.first);
