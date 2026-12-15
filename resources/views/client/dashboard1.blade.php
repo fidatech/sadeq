@@ -60,7 +60,7 @@
     .filters{display:grid; grid-template-columns:1fr 1fr; gap:8px}
     .filters .wide{grid-column:1/-1}
     .filters .btn-ghost{border:1px solid var(--line); background:#ffffff; color:#0f1830}
-    select, input[type="date"]{background:#fff; color:#0f1830; border:1px solid var(--line); border-radius:12px; padding:8px 10px}
+    select, input[data-shamsi-date]{background:#fff; color:#0f1830; border:1px solid var(--line); border-radius:12px; padding:8px 10px}
 
     /* Chips */
     .chip{display:inline-flex; align-items:center; gap:8px; background:#f1f5ff; color:#0f1830; border:1px solid #e2e8ff; padding:8px 12px; border-radius:999px; font-size:12px; box-shadow:var(--shadow)}
@@ -169,7 +169,7 @@
             <div class="ic {{ $isCr ? 'green':'red' }}"><i class="fa-solid {{ $isCr ? 'fa-arrow-down':'fa-arrow-up' }}"></i></div>
             <div>
               <div class="title">{{ $t->note ?? '—' }}</div>
-              <div class="sub">{{ $t->created_at?->format('Y-m-d') }} · {{ $t->currency?->code }}</div>
+              <div class="sub">{{ shamsi($t->created_at) }} · {{ $t->currency?->code }}</div>
             </div>
             <div class="amt {{ $isCr ? 'pos':'neg' }}">
               {{ $t->currency?->symbol }}{{ $isCr?'+':'-' }}{{ number_format($t->amount,2) }}
@@ -218,8 +218,8 @@
             <option value="debit">Debit</option>
           </select>
         </div>
-        <div><label class="form-label small mb-1">From</label><input id="jFrom" type="date" class="form-control form-control-sm"></div>
-        <div><label class="form-label small mb-1">To</label><input id="jTo" type="date" class="form-control form-control-sm"></div>
+        <div><label class="form-label small mb-1">From</label><input id="jFrom" type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control form-control-sm"></div>
+        <div><label class="form-label small mb-1">To</label><input id="jTo" type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control form-control-sm"></div>
         <div class="wide d-grid"><button id="jApply" class="btn btn-sm btn-ghost">Apply Filters</button></div>
       </div>
     </div>
@@ -253,8 +253,8 @@
             @endforeach
           </select>
         </div>
-        <div><label class="form-label small mb-1">From</label><input id="xFrom" type="date" class="form-control form-control-sm"></div>
-        <div><label class="form-label small mb-1">To</label><input id="xTo" type="date" class="form-control form-control-sm"></div>
+        <div><label class="form-label small mb-1">From</label><input id="xFrom" type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control form-control-sm"></div>
+        <div><label class="form-label small mb-1">To</label><input id="xTo" type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control form-control-sm"></div>
         <div class="wide d-grid"><button id="xApply" class="btn btn-sm btn-ghost">Apply Filters</button></div>
       </div>
     </div>
@@ -284,8 +284,8 @@
             @endforeach
           </select>
         </div>
-        <div><label class="form-label small mb-1">From</label><input id="rFrom" type="date" class="form-control form-control-sm"></div>
-        <div><label class="form-label small mb-1">To</label><input id="rTo" type="date" class="form-control form-control-sm"></div>
+        <div><label class="form-label small mb-1">From</label><input id="rFrom" type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control form-control-sm"></div>
+        <div><label class="form-label small mb-1">To</label><input id="rTo" type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control form-control-sm"></div>
         <div class="wide d-grid"><button id="rApply" class="btn btn-sm btn-ghost">Apply Filters</button></div>
       </div>
     </div>

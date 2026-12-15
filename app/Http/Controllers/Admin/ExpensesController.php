@@ -68,7 +68,7 @@ class ExpensesController extends Controller
             ->addIndexColumn()
 
             ->editColumn('expense_date', function ($e) {
-                return $e->expense_date;
+                return shamsi($e->expense_date);
             })
 
             // Type Badge + raw value

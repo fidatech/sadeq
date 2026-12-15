@@ -46,12 +46,12 @@
 
                         <div class="col-md-2">
                             <label class="filter-label">{{ __('ui.date_from') }}</label>
-                            <input type="date" id="filter-date-from" class="form-control">
+                            <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" id="filter-date-from" class="form-control">
                         </div>
 
                         <div class="col-md-2">
                             <label class="filter-label">{{ __('ui.date_to') }}</label>
-                            <input type="date" id="filter-date-to" class="form-control">
+                            <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" id="filter-date-to" class="form-control">
                         </div>
 
                         <div class="col-md-2">
@@ -147,7 +147,7 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label">{{ __('ui.expense_date') }}</label>
-                                <input type="date" id="expense_date" name="expense_date" class="form-control" value="{{ now()->toDateString() }}" required>
+                                <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" id="expense_date" name="expense_date" class="form-control" value="{{ input_date(now()) }}" required>
                             </div>
 
                             <div class="col-md-6">
@@ -227,7 +227,7 @@
             $('.select2').select2({
                 width: '100%'
             });
-            const todayDefault = "{{ now()->toDateString() }}";
+            const todayDefault = "{{ input_date(now()) }}";
 
             const table = $('#expenses-table').DataTable({
                 processing: true,

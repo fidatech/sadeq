@@ -74,7 +74,7 @@
           <div class="ic {{ $isCr?'green':'red' }}"><i class="fa-solid {{ $isCr?'fa-arrow-down':'fa-arrow-up' }}"></i></div>
           <div>
             <div class="title">{{ $t->note ?? '—' }}</div>
-            <div class="sub">{{ $t->created_at?->format('Y-m-d') }} · {{ $t->currency?->code }}</div>
+            <div class="sub">{{ shamsi($t->created_at) }} · {{ $t->currency?->code }}</div>
           </div>
           <div class="amt {{ $isCr?'pos':'neg' }}">{{ $t->currency?->symbol }}{{ $isCr?'+':'-' }}{{ number_format($t->amount,2) }}</div>
         </div>

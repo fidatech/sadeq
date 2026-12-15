@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission.feedback' => \App\Http\Middleware\CheckPermissionWithFeedback::class,
             'api.token' => \App\Http\Middleware\ApiTokenAuth::class,
         ]);
+        // dates are typed in Shamsi; everything behind the forms gets Gregorian
+        $middleware->web(append: [\App\Http\Middleware\ConvertShamsiDates::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (HttpException $e, $request) {

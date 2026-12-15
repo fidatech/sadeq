@@ -50,7 +50,7 @@ class MaterialPurchasesController extends Controller
                 ";
             })
             ->editColumn('purchase_date', function ($p) {
-                return $p->purchase_date?->format('Y-m-d');
+                return shamsi($p->purchase_date);
             })
             ->rawColumns(['actions'])
             ->make(true);

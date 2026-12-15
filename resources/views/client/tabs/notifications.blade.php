@@ -6,7 +6,7 @@
         <div class="ic yellow"><i class="fa-regular fa-bell"></i></div>
         <div>
           <div class="title">{{ $n->title }}</div>
-          <div class="sub">{{ $n->created_at?->format('Y-m-d') }}</div>
+          <div class="sub">{{ shamsi($n->created_at) }}</div>
         </div>
       </div>
     @empty

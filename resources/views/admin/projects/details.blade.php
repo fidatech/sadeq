@@ -765,7 +765,7 @@
 
                         <div class="col-md-6">
                             <label>{{ __('ui.date') }} *</label>
-                            <input type="date" class="form-control" id="expense_date" name="expense_date">
+                            <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control" id="expense_date" name="expense_date">
                         </div>
 
                         <div class="col-12">
@@ -929,7 +929,7 @@
 
                     <div class="mb-2">
                         <label>{{ __('ui.date') }}</label>
-                        <input type="date" class="form-control" name="payment_date">
+                        <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control" name="payment_date">
                     </div>
 
                     <div class="mb-2">

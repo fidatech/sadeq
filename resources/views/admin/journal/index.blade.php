@@ -174,14 +174,12 @@
                     {
                         data: 'created_at',
                         name: 'created_at',
-                        render: function(data) {
-                            const date = new Date(data);
+                        // Shamsi date from the server, and the time
+                        render: function(data, type, row) {
                             return `
-                                ${date.toLocaleString('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+                                <span dir="ltr">${data}</span>
                                 <br>
-                                <span class="badge rounded-pill bg-light text-dark">
-                                    ${new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric', hour12: true }).format(date)}
-                                </span>
+                                <span class="badge rounded-pill bg-light text-dark" dir="ltr">${row.created_time || ''}</span>
                             `;
                         }
                     },

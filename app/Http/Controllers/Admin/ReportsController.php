@@ -168,7 +168,7 @@ class ReportsController extends Controller
             ->addColumn('rate', fn($r) => $r->rate)
             ->addColumn('received', fn($r) => number_format($r->target_amount, 2))
             ->addColumn('profit', fn($r) => number_format($r->target_profit, 2))
-            ->addColumn('created_at', fn($r) => $r->created_at->format('Y-m-d'));
+            ->addColumn('created_at', fn($r) => shamsi($r->created_at));
 
         $totals = $query->get()->groupBy('baseCurrency.code')->map(function ($items) {
             return [
@@ -260,7 +260,7 @@ class ReportsController extends Controller
             ->addColumn('currency', fn($r) => $r->currency->code)
             ->addColumn('amount', fn($r) => number_format($r->amount, 2))
             ->addColumn('status', fn($r) => ucfirst($r->status))
-            ->addColumn('date', fn($r) => $r->created_at->format('Y-m-d'));
+            ->addColumn('date', fn($r) => shamsi($r->created_at));
 
         // Totals grouped by currency
         $totals = $query->get()->groupBy('currency.code')->map(function ($items) {

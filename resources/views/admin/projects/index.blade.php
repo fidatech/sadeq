@@ -97,13 +97,13 @@
                     {{-- START DATE --}}
                     <div class="col-md-6 mb-3">
                         <label class="form-label">{{ __('ui.start_date') }} <span class="text-danger">*</span></label>
-                        <input type="date" id="start_date" name="start_date" class="form-control">
+                        <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" id="start_date" name="start_date" class="form-control">
                     </div>
 
                     {{-- END DATE --}}
                     <div class="col-md-6 mb-3">
                         <label class="form-label">{{ __('ui.end_date') }}</label>
-                        <input type="date" id="end_date" name="end_date" class="form-control">
+                        <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" id="end_date" name="end_date" class="form-control">
                     </div>
 
                     {{-- STATUS --}}

@@ -50,7 +50,8 @@ class JournalController extends Controller
                 return $row->table_name ? $row->table_name : 'journal';
             })
 
-            ->editColumn('created_at', fn($row) => $row->created_at->toDateTimeString())
+            ->editColumn('created_at', fn($row) => shamsi($row->created_at))
+            ->addColumn('created_time', fn($row) => $row->created_at->format('H:i'))
 
             ->make(true);
     }

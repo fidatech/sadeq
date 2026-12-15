@@ -283,7 +283,7 @@ class UsersController extends Controller
                 }
             })
             ->addColumn('created_at', function ($user) {
-                return '<span title="' . $user->created_at->format('F j, Y') . '">' . $user->created_at->format('F j, Y') . '</span>';
+                return '<span title="' . shamsi($user->created_at, true) . '">' . shamsi($user->created_at) . '</span>';
             })
             ->addColumn('total_permissions', function ($user) {
                 return '<span class="badge rounded-pill bg-danger">' . $user->permissions_count . ' Permissions</span>';

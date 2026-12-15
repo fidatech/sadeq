@@ -30,11 +30,11 @@
       </div>
       <div>
         <label class="form-label small mb-1">From</label>
-        <input id="jFrom" type="date" class="form-control form-control-sm">
+        <input id="jFrom" type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control form-control-sm">
       </div>
       <div>
         <label class="form-label small mb-1">To</label>
-        <input id="jTo" type="date" class="form-control form-control-sm">
+        <input id="jTo" type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control form-control-sm">
       </div>
       <div class="wide d-grid">
         <button id="jApply" class="btn btn-sm btn-primary">

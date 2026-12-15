@@ -46,9 +46,9 @@ class ProjectMaterialsController extends Controller
             })
             ->addColumn('purchased_at', function ($pm) {
                 if ($pm->materialPurchase && $pm->materialPurchase->purchase_date) {
-                    return $pm->materialPurchase->purchase_date->format('Y-m-d');
+                    return shamsi($pm->materialPurchase->purchase_date);
                 }
-                return $pm->created_at?->format('Y-m-d') ?? '-';
+                return $pm->created_at ? shamsi($pm->created_at) : '-';
             })
             ->addColumn('actions', function ($pm) {
                 return '
@@ -414,9 +414,9 @@ class ProjectMaterialsController extends Controller
             )
             ->addColumn('purchased_at', function ($pm) {
                 if ($pm->materialPurchase && $pm->materialPurchase->purchase_date) {
-                    return $pm->materialPurchase->purchase_date->format('Y-m-d');
+                    return shamsi($pm->materialPurchase->purchase_date);
                 }
-                return $pm->created_at?->format('Y-m-d') ?? '-';
+                return $pm->created_at ? shamsi($pm->created_at) : '-';
             })
             ->make(true);
     }

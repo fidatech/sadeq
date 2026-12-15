@@ -23,6 +23,7 @@ class ProjectExpenseController extends Controller
             ->orderBy('expense_date', 'desc');
 
         return DataTables::of($query)
+            ->editColumn('expense_date', fn($e) => shamsi($e->expense_date))
             ->addIndexColumn()
             ->addColumn('amount', fn($e) => number_format($e->amount, 2) . ' ' . $e->currency->code)
             ->addColumn('paid_from', fn($e) => "[{$e->paidFromAccount->code}] {$e->paidFromAccount->name}")
@@ -163,6 +164,7 @@ public function reportData(Request $request)
     }
 
     return DataTables::of($query)
+            ->editColumn('expense_date', fn($e) => shamsi($e->expense_date))
         ->addIndexColumn()
         ->addColumn('project', fn($e) =>
             $e->project ? "{$e->project->name}" : '-'

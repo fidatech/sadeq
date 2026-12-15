@@ -55,8 +55,8 @@ class ProjectsController extends Controller
                 return '<span class="fw-bold text-primary">' . $project->clientAccount->name . '</span>';
             })
             ->addColumn('project_name_with_dates', function (Project $project) {
-                $start = $project->start_date?->format('Y-m-d') ?? '-';
-                $end   = $project->end_date?->format('Y-m-d') ?? '...';
+                $start = $project->start_date ? shamsi($project->start_date) : '-';
+                $end   = $project->end_date ? shamsi($project->end_date) : '...';
                 return '<a href="' . route('admin.projects.details', $project->id) . '" class="text-decoration-none text-dark">
                         <span class="fw-bold">' . e($project->name) . '</span><br>'
                         . ($project->location ? '<span class="text-muted small"><i class="bi bi-geo-alt"></i> ' . e($project->location) . '</span><br>' : '') . '

@@ -50,3 +50,11 @@ if (! function_exists('shamsi_day')) {
         return $j->getDay().' '.$months[$j->getMonth() - 1];
     }
 }
+
+if (! function_exists('input_date')) {
+    /** The value of a date box: Shamsi (1405/09/24), empty when there is no date. */
+    function input_date($value): string
+    {
+        return shamsi($value);
+    }
+}

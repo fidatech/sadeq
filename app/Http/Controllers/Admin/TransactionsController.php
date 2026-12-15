@@ -52,7 +52,7 @@ class TransactionsController extends Controller
             ->addIndexColumn()
             ->addColumn('account_name', fn($row) => $row->account->name ?? '-')
             ->addColumn('currency_code', fn($row) => $row->currency->code ?? '-')
-            ->editColumn('created_at', fn($row) => $row->created_at->toDateTimeString())
+            ->editColumn('created_at', fn($row) => shamsi($row->created_at, true))
             ->addColumn('account', fn($row) => [
                 'code'        => $row->account_code,
                 'profile_bg'  => $row->account_bg,

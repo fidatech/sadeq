@@ -347,11 +347,56 @@
         show();
     }
 
+    /**
+     * <input data-shamsi-date>: the box shows and is typed in Shamsi (1405/09/24); the website turns
+     * it into Gregorian when the form is sent (ConvertShamsiDates). Scripts may still put a Gregorian
+     * date in it ($('#d').val('2026-12-15')): it is shown in Shamsi.
+     */
+    function enhanceText(input) {
+        if (input.__shamsi) return;
+        input.__shamsi = true;
+        var wrap = el('span', 'sh-wrap');
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        function norm(v) {
+            var g = parseIso(v);
+            return g ? fmt(toJalali(g[0], g[1], g[2])) : toLatin(v || '');
+        }
+        Object.defineProperty(input, 'value', {
+            configurable: true,
+            get: function () { return valueProp.get.call(this); },
+            set: function (v) { valueProp.set.call(this, norm(v)); }
+        });
+        valueProp.set.call(input, norm(valueProp.get.call(input)));
+        function setValue(a) {
+            valueProp.set.call(input, a ? norm(a) : '');
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        function openIt() {
+            if (input.disabled || input.readOnly || (open && open.text === input)) return;
+            var g = parseShamsi(valueProp.get.call(input)) || parseIso(valueProp.get.call(input));
+            showCalendar(input, false, function () { return [g ? iso(g) : null, null]; }, setValue);
+        }
+        input.addEventListener('click', openIt);
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowDown') { e.preventDefault(); openIt(); }
+            if (e.key === 'Tab') closeOpen();
+        });
+        input.addEventListener('blur', function () {
+            var v = valueProp.get.call(input), g = parseShamsi(v) || parseIso(v);
+            if (g) valueProp.set.call(input, fmt(toJalali(g[0], g[1], g[2])));
+        });
+    }
+
     function enhanceAll(root) {
         if (!root.querySelectorAll) return;
         var list = [].slice.call(root.querySelectorAll('input[type="date"], input[data-shamsi-range]'));
         if (root.matches && root.matches('input[type="date"], input[data-shamsi-range]')) list.push(root);
         list.forEach(function (i) { enhance(i, i.hasAttribute('data-shamsi-range')); });
+        var boxes = [].slice.call(root.querySelectorAll('input[data-shamsi-date]'));
+        if (root.matches && root.matches('input[data-shamsi-date]')) boxes.push(root);
+        boxes.forEach(enhanceText);
     }
 
     function start() {

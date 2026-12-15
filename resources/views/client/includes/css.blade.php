@@ -182,7 +182,7 @@ html,body{
 }
 
 /* Fixed date input - remove calendar icon */
-.filters input[type="date"] {
+.filters input[data-shamsi-date] {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -200,18 +200,18 @@ html,body{
 }
 
 /* Remove calendar icon for Webkit browsers */
-.filters input[type="date"]::-webkit-calendar-picker-indicator {
+.filters input[data-shamsi-date]::-webkit-calendar-picker-indicator {
   display: none;
 }
 
 /* Remove calendar icon for Firefox */
-.filters input[type="date"]::-moz-calendar-picker-indicator {
+.filters input[data-shamsi-date]::-moz-calendar-picker-indicator {
   display: none;
 }
 
 /* Focus states */
 .filters select:focus,
-.filters input[type="date"]:focus {
+.filters input[data-shamsi-date]:focus {
   background: #fff;
   border-color: #0e7afe;
   box-shadow: 0 0 0 3px rgba(14,122,254,0.1);

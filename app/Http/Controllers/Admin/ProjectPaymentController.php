@@ -24,6 +24,7 @@ class ProjectPaymentController extends Controller
 
         return DataTables::of($query)
             ->addIndexColumn()
+            ->editColumn('payment_date', fn ($p) => shamsi($p->payment_date))
             ->addColumn('amount', fn ($p) =>
                 number_format($p->amount, 2) . ' ' . ($p->currency->code ?? '')
             )
@@ -206,7 +207,7 @@ public function reportData(Request $request)
             number_format($p->amount, 2) . ' ' . ($p->currency->code ?? '')
         )
         ->addColumn('payment_date', fn($p) =>
-            $p->payment_date ? date('Y-m-d', strtotime($p->payment_date)) : '—'
+            $p->payment_date ? shamsi($p->payment_date) : '—'
         )
         ->make(true);
 }

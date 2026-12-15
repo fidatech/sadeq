@@ -26,11 +26,11 @@
       </div>
       <div>
         <label class="form-label small mb-1">From</label>
-        <input id="rFrom" type="date" class="form-control form-control-sm">
+        <input id="rFrom" type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control form-control-sm">
       </div>
       <div>
         <label class="form-label small mb-1">To</label>
-        <input id="rTo" type="date" class="form-control form-control-sm">
+        <input id="rTo" type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control form-control-sm">
       </div>
       <div class="wide d-grid">
         <button id="rApply" class="btn btn-sm btn-primary">

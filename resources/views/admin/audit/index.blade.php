@@ -35,7 +35,7 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label">📅 Date</label>
-                <input type="date" id="date_filter" class="form-control">
+                <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" id="date_filter" class="form-control">
             </div>
         </div>
         <table class="table table-bordered w-100" id="auditTable">

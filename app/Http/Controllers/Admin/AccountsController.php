@@ -346,7 +346,7 @@ class AccountsController extends Controller
                 ? '<span class="badge bg-success">Credit</span>'
                 : '<span class="badge bg-danger">Debit</span>';
         })
-        ->editColumn('created_at', fn ($row) => $row->created_at->format('Y-m-d H:i'))
+        ->editColumn('created_at', fn ($row) => shamsi($row->created_at, true))
         ->rawColumns(['transaction_type'])
         ->make(true);
 }
