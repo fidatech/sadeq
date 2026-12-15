@@ -140,7 +140,7 @@ class _AccountTile extends StatelessWidget {
               ]),
               const SizedBox(height: 2),
               Row(children: [
-                if (account.code.isNotEmpty) Num(account.code, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                if (account.code.isNotEmpty) Flexible(child: Num(account.code, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
                 if (account.code.isNotEmpty && account.subCategory != null) const Text('  ·  ', style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
                 if (account.subCategory != null) Flexible(child: Text(account.subCategory!, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
               ]),

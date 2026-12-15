@@ -272,9 +272,9 @@ class Numbered extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
         Padding(
-          padding: const EdgeInsetsDirectional.only(start: 8),
+          padding: const EdgeInsetsDirectional.only(start: 6),
           child: SizedBox(
-            width: 28,
+            width: 24,
             child: Text('$no',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.muted, fontFeatures: [FontFeature.tabularFigures()])),
