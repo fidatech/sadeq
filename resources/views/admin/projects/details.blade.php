@@ -397,6 +397,7 @@
                                 <table class="table-bordered table-striped table">
                                     <thead class="table-light">
                                         <tr>
+                                            <th width="44">#</th>
                                             <th>{{ __('ui.employee') }}</th>
                                             <th class="text-center">{{ __('ui.weight') }}</th>
                                             <th class="text-center">{{ __('ui.percent') }}</th>
@@ -406,6 +407,7 @@
                                     <tbody>
                                         @foreach ($profitShares as $ps)
                                             <tr>
+                                                <td class="text-muted">{{ $loop->iteration }}</td>
                                                 <td>{{ $ps->employee->name }}</td>
                                                 <td class="text-center">{{ $ps->share_weight }}</td>
                                                 <td class="text-center">{{ number_format($ps->share_percent, 2) }}%</td>
@@ -417,7 +419,7 @@
 
                                         @if ($profitShares->isEmpty())
                                             <tr>
-                                                <td colspan="4" class="text-muted py-3 text-center">
+                                                <td colspan="5" class="text-muted py-3 text-center">
                                                     {{ __('ui.no_profit_distributed') }}
                                                 </td>
                                             </tr>
@@ -456,6 +458,7 @@
                         <table class="table-bordered table-striped table" style="width: 100% !important;">
                             <thead>
                                 <tr>
+                                    <th width="44">#</th>
                                     <th>{{ __('ui.name') }}</th>
                                     <th>{{ __('ui.position') }}</th>
                                     <th>{{ __('ui.role') }}</th>
@@ -467,6 +470,7 @@
                             <tbody>
                                 @foreach ($project->employees as $emp)
                                     <tr>
+                                        <td class="text-muted">{{ $loop->iteration }}</td>
                                         <td>{{ $emp->name }}</td>
                                         <td>{{ $emp->position }}</td>
                                         <td>{{ $emp->pivot->role }}</td>
@@ -508,6 +512,7 @@
                         <table class="table-bordered table" style="min-width:1200px;">
                             <thead class="table-light">
                                 <tr>
+                                    <th width="44">#</th>
                                     <th style="min-width:180px;">
                                         {{ __('ui.employee') }}
                                     </th>
@@ -527,6 +532,7 @@
                             <tbody>
                                 @foreach ($project->employees as $emp)
                                     <tr>
+                                        <td class="text-muted">{{ $loop->iteration }}</td>
                                         <td>
                                             {{ $emp->name }}<br>
                                             <button type="button" class="btn btn-sm btn-outline-warning mark-row mt-1" data-emp="{{ $emp->id }}">

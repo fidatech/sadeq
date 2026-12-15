@@ -80,7 +80,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
               ),
               const SizedBox(height: 4),
               if (d.items.isEmpty) EmptyState(icon: Icons.apartment_outlined, text: t(context, 'no_data')),
-              for (final f in d.items) Padding(padding: const EdgeInsets.only(bottom: 10), child: ProjectCard(facts: f)),
+              for (final (rowIndex, f) in d.items.indexed) Numbered(no: rowIndex + 1, child: Padding(padding: const EdgeInsets.only(bottom: 10), child: ProjectCard(facts: f))),
             ],
           ),
         ),

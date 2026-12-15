@@ -130,6 +130,7 @@
         <table class="table-hover table" id="payrollTable">
             <thead class="table-light">
                 <tr>
+                    <th width="50">#</th>
                     <th>{{ __('ui.employee') }}</th>
                     <th>{{ __('ui.type') }}</th>
                     <th class="text-center">{{ __('ui.present') }}</th>
@@ -289,7 +290,7 @@
         const tbody = $('#payrollTable tbody');
         tbody.empty();
 
-        payrollData.forEach(row => {
+        payrollData.forEach((row, i) => {
             const statusBadge = row.is_paid
                 ? '<span class="badge bg-success badge-salary">Paid</span>'
                 : '<span class="badge bg-warning text-dark badge-salary">Pending</span>';
@@ -302,6 +303,7 @@
 
             tbody.append(`
                 <tr>
+                    <td class="text-muted">${i + 1}</td>
                     <td>${row.employee_name}</td>
                     <td>${typeBadge}</td>
                     <td class="text-center">${row.present_days}</td>

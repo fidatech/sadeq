@@ -59,8 +59,8 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
               child: list.isEmpty
                   ? EmptyState(icon: Icons.badge_outlined, text: t(context, 'no_data'))
                   : Column(children: [
-                      for (final e in list) ...[
-                        ListTile(
+                      for (final (rowIndex, e) in list.indexed) ...[
+                        Numbered(no: rowIndex + 1, child: ListTile(
                           leading: AccountAvatar(initials: e.s('name').isEmpty ? '?' : e.s('name').characters.first.toUpperCase(), color: e.b('is_active') ? '#4D96FF' : '#9AA3B2', size: 40),
                           title: Row(children: [
                             Flexible(child: Text(e.s('name'), overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
@@ -76,7 +76,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                             ),
                           ]),
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EmployeeScreen(employeeKey: e.key))),
-                        ),
+                        )),
                         if (e != list.last) const Divider(indent: 72),
                       ],
                     ]),
@@ -183,12 +183,12 @@ class EmployeeScreen extends StatelessWidget {
               child: d.salaries.isEmpty
                   ? EmptyState(icon: Icons.payments_outlined, text: t(context, 'no_data'))
                   : Column(children: [
-                      for (final s in d.salaries)
-                        ListTile(
+                      for (final (rowIndex, s) in d.salaries.indexed)
+                        Numbered(no: rowIndex + 1, child: ListTile(
                           title: Text('${shamsiMonths[lang]![(s.i('month') ?? 1) - 1]} ${s.s('year')}'),
                           subtitle: Text('${ltr(sdate(s.s('payment_date')))}  ·  ${t(context, 'present')}: ${s.s('present_days')}'),
                           trailing: Num(money(s.n('salary_amount')), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.credit)),
-                        ),
+                        )),
                     ]),
             ),
           ]),

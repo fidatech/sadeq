@@ -162,6 +162,7 @@
                 <thead class="table-light">
                     {{-- Day numbers --}}
                     <tr>
+                        <th rowspan="2" style="width: 44px;">#</th>
                         <th style="min-width: 180px;">{{ __('ui.employee') }}</th>
                         @for ($d = 1; $d <= $daysInMonth; $d++)
                             @php
@@ -196,6 +197,7 @@
                 <tbody>
                     @forelse($employees as $employee)
                         <tr>
+                            <td class="text-muted">{{ $loop->iteration }}</td>
                             <td class="text-start">
                                 {{ $employee->name }}
                                 @if ($employee->position)
@@ -228,7 +230,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $daysInMonth + 1 }}" class="text-muted text-center">
+                            <td colspan="{{ $daysInMonth + 2 }}" class="text-muted text-center">
                                 {{ __('ui.no_employees_found') }}
                             </td>
                         </tr>

@@ -21,6 +21,7 @@ class EmployeesController extends Controller
         $query = Employee::query()->orderBy('id', 'desc');
 
         return DataTables::of($query)
+            ->addIndexColumn()
             ->addColumn('actions', function ($row) {
                 return '
                     <button data-id="' . $row->id . '" class="btn btn-sm btn-primary btnEdit">

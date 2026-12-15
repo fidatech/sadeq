@@ -100,8 +100,8 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   else
                     Panel(
                       child: Column(children: [
-                        for (final a in d.accounts) ...[
-                          _AccountTile(account: a, balances: d.balances[a.key]),
+                        for (final (rowIndex, a) in d.accounts.indexed) ...[
+                          Numbered(no: rowIndex + 1, child: _AccountTile(account: a, balances: d.balances[a.key])),
                           if (a != d.accounts.last) const Divider(indent: 70),
                         ],
                       ]),

@@ -150,8 +150,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
               child: _rows.isEmpty
                   ? EmptyState(icon: Icons.payments_outlined, text: t(context, 'no_data'))
                   : Column(children: [
-                      for (final r in _rows) ...[
-                        _PayRow(row: r, onPay: _offline ? null : () => _pay(r)),
+                      for (final (rowIndex, r) in _rows.indexed) ...[
+                        Numbered(no: rowIndex + 1, child: _PayRow(row: r, onPay: _offline ? null : () => _pay(r))),
                         if (r != _rows.last) const Divider(indent: 16, endIndent: 16),
                       ],
                     ]),

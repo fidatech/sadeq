@@ -32,6 +32,7 @@
             <table class="table-bordered table-striped table" id="employeesTable">
                 <thead class="table-light">
                     <tr>
+                        <th width="50">#</th>
                         <th>{{ __('ui.name') }}</th>
                         <th>{{ __('ui.phone') }}</th>
                         <th>{{ __('ui.position') }}</th>
@@ -147,7 +148,14 @@
             processing: true,
             serverSide: true,
             ajax: "{{ url('admin/employees/data') }}",
+            order: [],
             columns: [{
+                    data: 'DT_RowIndex',
+                    name: 'DT_RowIndex',
+                    orderable: false,
+                    searchable: false
+                },
+                {
                     data: 'name',
                     name: 'name',
                     render: function(_, __, row) {

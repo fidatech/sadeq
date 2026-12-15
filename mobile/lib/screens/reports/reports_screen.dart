@@ -138,14 +138,14 @@ class _BalanceReportState extends State<BalanceReport> {
               child: d.rows.isEmpty
                   ? EmptyState(icon: Icons.query_stats, text: t(context, 'no_data'))
                   : Column(children: [
-                      for (final (a, b) in d.rows) ...[
-                        ListTile(
+                      for (final (rowIndex, (a, b)) in d.rows.indexed) ...[
+                        Numbered(no: rowIndex + 1, child: ListTile(
                           leading: AccountAvatar(initials: a.initials, color: a.profileBg, size: 38),
                           title: Text(a.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                           subtitle: Text('${ltr(a.code)}  ·  ${t(context, 'credit')} ${ltr(money(b.credit))}  ·  ${t(context, 'debit')} ${ltr(money(b.debit))}', style: const TextStyle(fontSize: 12.5)),
                           trailing: Num(money(b.balance, b.currencyCode), style: TextStyle(fontWeight: FontWeight.w800, color: b.balance < 0 ? AppColors.debit : AppColors.credit)),
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AccountDetailScreen(accountKey: a.key))),
-                        ),
+                        )),
                         const Divider(indent: 72),
                       ],
                     ]),
@@ -272,12 +272,12 @@ class _ProjectReportState extends State<ProjectReport> {
               child: d.lines.isEmpty
                   ? EmptyState(icon: Icons.query_stats, text: t(context, 'no_data'))
                   : Column(children: [
-                      for (final l in d.lines) ...[
-                        ListTile(
+                      for (final (rowIndex, l) in d.lines.indexed) ...[
+                        Numbered(no: rowIndex + 1, child: ListTile(
                           title: Text(l.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
                           subtitle: Text('${ltr(sdate(l.date))}  ·  ${l.project}${l.detail.isEmpty ? '' : '  ·  ${l.detail}'}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5)),
                           trailing: Num(money(l.amount, l.currency), style: const TextStyle(fontWeight: FontWeight.w700)),
-                        ),
+                        )),
                         const Divider(indent: 16, endIndent: 16),
                       ],
                     ]),

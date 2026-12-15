@@ -57,8 +57,8 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
               child: d.materials.isEmpty
                   ? EmptyState(icon: Icons.inventory_2_outlined, text: t(context, 'no_data'))
                   : Column(children: [
-                      for (final m in d.materials) ...[
-                        _MaterialTile(m: m, code: d.currencies[m.i('currency_id')]?.code ?? ''),
+                      for (final (rowIndex, m) in d.materials.indexed) ...[
+                        Numbered(no: rowIndex + 1, child: _MaterialTile(m: m, code: d.currencies[m.i('currency_id')]?.code ?? '')),
                         if (m != d.materials.last) const Divider(indent: 66),
                       ],
                     ]),
@@ -181,8 +181,8 @@ class MaterialScreen extends StatelessWidget {
               child: d.purchases.isEmpty
                   ? EmptyState(icon: Icons.shopping_cart_outlined, text: t(context, 'no_data'))
                   : Column(children: [
-                      for (final p in d.purchases)
-                        PurchaseTile(p: p, materialName: m.s('name'), vendor: d.accounts[p.i('vendor_account_id')]?.name, code: d.currencies[p.i('currency_id')]?.code ?? code),
+                      for (final (rowIndex, p) in d.purchases.indexed)
+                        Numbered(no: rowIndex + 1, child: PurchaseTile(p: p, materialName: m.s('name'), vendor: d.accounts[p.i('vendor_account_id')]?.name, code: d.currencies[p.i('currency_id')]?.code ?? code)),
                     ]),
             ),
             SectionTitle(t(context, 'used_in_projects')),
@@ -190,12 +190,12 @@ class MaterialScreen extends StatelessWidget {
               child: d.used.isEmpty
                   ? EmptyState(icon: Icons.apartment_outlined, text: t(context, 'no_data'))
                   : Column(children: [
-                      for (final u in d.used)
-                        ListTile(
+                      for (final (rowIndex, u) in d.used.indexed)
+                        Numbered(no: rowIndex + 1, child: ListTile(
                           title: Text(d.projects[u.i('project_id')]?.s('name') ?? t(context, 'project')),
                           subtitle: Text(ltr('${money(u.n('quantity'))} ${m.s('unit')} × ${money(u.n('unit_price'))}')),
                           trailing: Num(money(u.n('total_cost'), code), style: const TextStyle(fontWeight: FontWeight.w700)),
-                        ),
+                        )),
                     ]),
             ),
           ]),

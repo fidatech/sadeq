@@ -81,8 +81,8 @@ class ProjectExpensesTab extends StatelessWidget {
       empty: Icons.receipt_long_outlined,
       onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectExpenseForm(b: b))),
       children: [
-        for (final e in b.expenses)
-          _Line(
+        for (final (rowIndex, e) in b.expenses.indexed)
+          Numbered(no: rowIndex + 1, child: _Line(
             title: e.description ?? t(context, 'expenses'),
             subtitle: [ltr(sdate(e.date)), e.paidFrom, e.vendor].whereType<String>().join('  ·  '),
             amount: money(e.amount, c),
@@ -93,7 +93,7 @@ class ProjectExpensesTab extends StatelessWidget {
                 ? null
                 : () => panel.change(method: 'DELETE', path: 'admin/projects/expenses/${e.id}', table: '_expenses', deletes: e.key,
                     local: {'project_id': b.project.id}, label: '${t(context, 'delete')}: ${money(e.amount, c)}'),
-          ),
+          )),
       ],
     );
   }
@@ -180,15 +180,15 @@ class ProjectMaterialsTab extends StatelessWidget {
       empty: Icons.inventory_2_outlined,
       onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectMaterialForm(b: b))),
       children: [
-        for (final m in b.facts.materials)
-          _Line(
+        for (final (rowIndex, m) in b.facts.materials.indexed)
+          Numbered(no: rowIndex + 1, child: _Line(
             title: b.materials[m.i('material_id')]?.s('name') ?? t(context, 'material'),
             subtitle: ltr('${money(m.n('quantity'))} ${b.materials[m.i('material_id')]?.s('unit') ?? ''} × ${money(m.n('unit_price'))}'),
             amount: money(m.n('total_cost'), c),
             pending: m.pending,
             onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectMaterialForm(b: b, row: m))),
             onDelete: () => panel.change(method: 'DELETE', path: 'admin/projects/materials/${m.ref}', table: 'project_materials', deletes: m.key, label: t(context, 'delete')),
-          ),
+          )),
       ],
     );
   }
@@ -267,8 +267,8 @@ class ProjectPaymentsTab extends StatelessWidget {
       empty: Icons.payments_outlined,
       onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectPaymentForm(b: b))),
       children: [
-        for (final p in b.facts.payments)
-          _Line(
+        for (final (rowIndex, p) in b.facts.payments.indexed)
+          Numbered(no: rowIndex + 1, child: _Line(
             title: b.accounts[p.i('client_account_id')]?.name ?? t(context, 'client'),
             subtitle: [ltr(sdate(p.s('payment_date'))), if (p.i('employee_id') != null) b.employees[p.i('employee_id')]?.s('name'), p.sn('note')].whereType<String>().join('  ·  '),
             amount: money(p.n('amount'), c),
@@ -276,7 +276,7 @@ class ProjectPaymentsTab extends StatelessWidget {
             pending: p.pending,
             onEdit: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProjectPaymentForm(b: b, row: p))),
             onDelete: () => panel.change(method: 'DELETE', path: 'admin/projects/project-payments/${p.ref}', table: 'project_payments', deletes: p.key, label: t(context, 'delete')),
-          ),
+          )),
       ],
     );
   }
@@ -361,8 +361,8 @@ class ProjectEmployeesTab extends StatelessWidget {
       empty: Icons.groups_outlined,
       onAdd: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AssignEmployeeForm(b: b))),
       children: [
-        for (final a in b.assigned)
-          _Line(
+        for (final (rowIndex, a) in b.assigned.indexed)
+          Numbered(no: rowIndex + 1, child: _Line(
             title: b.employees[a.i('employee_id')]?.s('name') ?? '#${a.s('employee_id')}',
             subtitle: [a.sn('role'), '${t(context, 'share_weight')}: ${a.s('share_weight')}', if (a.b('is_lead')) t(context, 'is_lead')].whereType<String>().join('  ·  '),
             amount: '',
@@ -373,7 +373,7 @@ class ProjectEmployeesTab extends StatelessWidget {
               onDelete: () => panel.change(method: 'DELETE', path: 'admin/projects/${b.project.ref}/employees/${b.employees[a.i('employee_id')]?.ref ?? a.s('employee_id')}',
                   table: 'project_employee', deletes: a.key, label: t(context, 'remove')),
             ),
-          ),
+          )),
       ],
     );
   }

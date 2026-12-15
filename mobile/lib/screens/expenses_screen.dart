@@ -80,8 +80,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   child: list.isEmpty
                       ? EmptyState(icon: Icons.receipt_long_outlined, text: t(context, 'no_data'))
                       : Column(children: [
-                          for (final e in list) ...[
-                            _ExpenseTile(expense: e),
+                          for (final (rowIndex, e) in list.indexed) ...[
+                            Numbered(no: rowIndex + 1, child: _ExpenseTile(expense: e)),
                             if (e != list.last) const Divider(indent: 66),
                           ],
                         ]),

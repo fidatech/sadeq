@@ -376,7 +376,7 @@
                 ajax: '{{ route('admin.currencies.fetch') }}',
                 columns: [{
                         data: null,
-                        render: (data, type, row, meta) => meta.row + 1
+                        render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1
                     },
                     {
                         data: 'name_with_flag',

@@ -86,13 +86,13 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                 child: d.purchases.isEmpty
                     ? EmptyState(icon: Icons.shopping_cart_outlined, text: t(context, 'no_data'))
                     : Column(children: [
-                        for (final p in d.purchases)
-                          PurchaseTile(
+                        for (final (rowIndex, p) in d.purchases.indexed)
+                          Numbered(no: rowIndex + 1, child: PurchaseTile(
                             p: p,
                             materialName: d.materials[p.i('material_id')]?.s('name') ?? t(context, 'material'),
                             vendor: d.accounts[p.i('vendor_account_id')]?.name,
                             code: d.currencies[p.i('currency_id')]?.code ?? '',
-                          ),
+                          )),
                       ]),
               ),
             ]);

@@ -262,3 +262,24 @@ void toast(BuildContext context, String message, {bool warn = false}) {
       backgroundColor: warn ? AppColors.warning : AppColors.heading,
     ));
 }
+
+/// A row of a list with its number (1, 2, 3...) at the start, as the website's tables show it.
+class Numbered extends StatelessWidget {
+  const Numbered({super.key, required this.no, required this.child});
+  final int no;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 8),
+          child: SizedBox(
+            width: 28,
+            child: Text('$no',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.muted, fontFeatures: [FontFeature.tabularFigures()])),
+          ),
+        ),
+        Expanded(child: child),
+      ]);
+}
