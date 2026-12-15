@@ -92,10 +92,7 @@ class _MaterialTile extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(child: Text(m.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.heading))),
-                if (m.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
-              ]),
+              TitleText(m.s('name'), pending: m.pending, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.heading)),
               Text('${t(context, 'purchase_price')}: ${ltr(money(m.n('purchase_price'), code))}  ·  ${t(context, 'sale_price')}: ${ltr(money(m.n('sale_price'), code))}',
                   style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
             ]),

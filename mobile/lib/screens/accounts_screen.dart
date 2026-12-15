@@ -134,10 +134,7 @@ class _AccountTile extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(child: Text(account.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.heading))),
-                if (account.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
-              ]),
+              TitleText(account.name, pending: account.pending, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.heading)),
               const SizedBox(height: 2),
               Row(children: [
                 if (account.code.isNotEmpty) Flexible(child: Num(account.code, style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),

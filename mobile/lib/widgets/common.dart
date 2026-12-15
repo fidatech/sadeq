@@ -182,13 +182,8 @@ class TxnTile extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(
-                  child: Text(showAccount ? txn.accountName : (note.isEmpty ? t(context, txn.type) : note),
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.heading)),
-                ),
-                if (txn.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
-              ]),
+              TitleText(showAccount ? txn.accountName : (note.isEmpty ? t(context, txn.type) : note),
+                  pending: txn.pending, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.heading)),
               if (showAccount && note.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 1),
@@ -282,4 +277,26 @@ class Numbered extends StatelessWidget {
         ),
         Expanded(child: child),
       ]);
+}
+
+/// A one-line title with the "not sent yet" mark after it; never wider than its place.
+class TitleText extends StatelessWidget {
+  const TitleText(this.text, {super.key, this.pending = false, this.style});
+  final String text;
+  final bool pending;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+        TextSpan(text: text, children: [
+          if (pending)
+            const WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
+            ),
+        ]),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      );
 }

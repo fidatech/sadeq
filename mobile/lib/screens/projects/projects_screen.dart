@@ -117,10 +117,7 @@ class ProjectCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Flexible(child: Text(p.s('name'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.heading))),
-                    if (p.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
-                  ]),
+                  TitleText(p.s('name'), pending: p.pending, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.heading)),
                   Row(children: [
                     Flexible(child: Num(p.s('code'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted))),
                     if (facts.client != null) ...[

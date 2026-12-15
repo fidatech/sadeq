@@ -114,10 +114,7 @@ class PurchaseTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final credit = p.s('payment_status') == 'credit';
     return ListTile(
-      title: Row(children: [
-        Flexible(child: Text(materialName, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
-        if (p.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
-      ]),
+      title: TitleText(materialName, pending: p.pending, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text([ltr(sdate(p.s('purchase_date'))), ltr('${money(p.n('quantity'))} × ${money(p.n('purchase_price'))}'), if (vendor != null) vendor].join('  ·  '),
           style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
       contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),

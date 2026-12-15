@@ -62,10 +62,7 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
                       for (final (rowIndex, e) in list.indexed) ...[
                         Numbered(no: rowIndex + 1, child: ListTile(
                           leading: AccountAvatar(initials: e.s('name').isEmpty ? '?' : e.s('name').characters.first.toUpperCase(), color: e.b('is_active') ? '#4D96FF' : '#9AA3B2', size: 40),
-                          title: Row(children: [
-                            Flexible(child: Text(e.s('name'), overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
-                            if (e.pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
-                          ]),
+                          title: TitleText(e.s('name'), pending: e.pending, style: const TextStyle(fontWeight: FontWeight.w600)),
                           subtitle: Text([e.sn('position'), t(context, e.s('salary_type') == 'monthly' ? 'monthly' : 'daily')].whereType<String>().join('  ·  ')),
                           contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
                           trailing: Row(mainAxisSize: MainAxisSize.min, children: [

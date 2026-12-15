@@ -50,10 +50,7 @@ class _Line extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.heading))),
-                  if (pending) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: PendingBadge()),
-                ]),
+                TitleText(title, pending: pending, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.heading)),
                 const SizedBox(height: 2),
                 Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
               ]),
