@@ -87,6 +87,8 @@ void main() {
       final refused = items.where((i) => i.state == 'rejected').map((i) => '${i.summary}: ${i.message}').toList();
       final waiting = items.where((i) => i.state != 'rejected').length;
       log.add('$step: ${refused.isEmpty && waiting == 0 ? 'ok' : 'refused $refused, waiting $waiting'}');
+      // ignore: avoid_print
+      print('STEP ${log.last}');
       expect(refused, isEmpty, reason: '$step was refused by the website');
       expect(waiting, 0, reason: '$step never reached the website (${sync.lastError})');
     }
