@@ -97,7 +97,7 @@ class PayrollController extends Controller
         [$start, $end] = $this->shamsiRangeToGregorian($year, $month);
         $fridayCount = $this->countFridaysInRange($start, $end);
 
-        $employees = Employee::where('is_active', 1)->get();
+        $employees = Employee::where('is_active', 1)->orderBy('id')->get();
 
         $rows = [];
 
@@ -282,7 +282,7 @@ class PayrollController extends Controller
         [$start, $end] = $this->shamsiRangeToGregorian($year, $month);
         $fridayCount = $this->countFridaysInRange($start, $end);
 
-        $employees = Employee::where('is_active', 1)->get();
+        $employees = Employee::where('is_active', 1)->orderBy('id')->get();
 
         DB::beginTransaction();
 

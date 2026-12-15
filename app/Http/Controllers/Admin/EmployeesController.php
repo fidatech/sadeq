@@ -18,7 +18,7 @@ class EmployeesController extends Controller
 
     public function data(Request $request)
     {
-        $query = Employee::query()->orderBy('id', 'desc');
+        $query = Employee::query()->orderBy('id');
 
         return DataTables::of($query)
             ->addIndexColumn()

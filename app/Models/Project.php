@@ -59,7 +59,8 @@ class Project extends Model
     {
         return $this->belongsToMany(Employee::class, 'project_employee')
             ->withPivot(['role', 'share_weight', 'is_lead'])
-            ->withTimestamps();
+            ->withTimestamps()
+            ->orderBy('employees.id');
     }
 
     public function expenses()

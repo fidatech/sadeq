@@ -39,7 +39,8 @@ class PanelStore {
   static const _uuid = Uuid();
 
   Future<List<R>> all(String table, {bool Function(R r)? where}) async {
-    final rows = await db.query('rows', where: 'tbl = ? AND deleted = 0', whereArgs: [table]);
+    // in the website's order: by id, rows made on the phone (no id yet) last
+    final rows = await db.query('rows', where: 'tbl = ? AND deleted = 0', whereArgs: [table], orderBy: 'id IS NULL, id, rowid');
     final list = rows.map((r) => R(table, '${r['key']}', r['id'] as int?, jsonDecode('${r['data']}') as Map<String, dynamic>, pending: r['pending'] == 1)).toList();
     return where == null ? list : list.where(where).toList();
   }

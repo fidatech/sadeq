@@ -43,7 +43,6 @@ class _EmployeesScreenState extends State<EmployeesScreen> {
             final q = _query.trim().toLowerCase();
             final list = await panel.all('employees',
                 where: (e) => (!_activeOnly || e.b('is_active')) && (q.isEmpty || '${e.s('name')} ${e.s('position')} ${e.s('phone')}'.toLowerCase().contains(q)));
-            list.sort((a, b) => a.s('name').toLowerCase().compareTo(b.s('name').toLowerCase()));
             return list;
           },
           builder: (context, list) => ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 96), children: [

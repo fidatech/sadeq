@@ -64,7 +64,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       body: Loader<_Data>(
         deps: [_date],
         load: () async {
-          final employees = (await panel.all('employees', where: (e) => e.b('is_active') && e.id != null))..sort((a, b) => a.s('name').compareTo(b.s('name')));
+          final employees = (await panel.all('employees', where: (e) => e.b('is_active') && e.id != null));
           final marks = <int, String>{};
           for (final a in await panel.all('employee_attendances', where: (a) => a.s('date').startsWith(_date))) {
             final id = a.i('employee_id');

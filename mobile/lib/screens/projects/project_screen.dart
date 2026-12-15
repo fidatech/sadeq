@@ -119,7 +119,7 @@ Future<ProjectBundle?> loadProject(BuildContext context, String key) async {
   return ProjectBundle(
     facts: ProjectFacts(project, payments, usedMaterials, accounts[project.i('client_account_id')], currencies[project.i('currency_id')]),
     expenses: expenses,
-    assigned: await panel.all('project_employee', where: mine),
+    assigned: (await panel.all('project_employee', where: mine))..sort((a, b) => (a.i('employee_id') ?? 0).compareTo(b.i('employee_id') ?? 0)),
     attendance: attendance,
     shares: await panel.all('project_profit_share_details', where: mine),
     employees: await panel.byId('employees'),

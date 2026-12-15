@@ -286,7 +286,7 @@
                 $profit = $project->status === 'completed' ? $project->contract_amount - $totalExpenses : 0;
 
                 use App\Models\ProjectProfitShareDetail;
-                $profitShares = $project->profitShares()->with('employee')->get();
+                $profitShares = $project->profitShares()->with('employee')->orderBy('employee_id')->get();
                 $totalShareDistributed = $profitShares->sum('amount');
                 $totalWeightUsed = $profitShares->sum('share_weight');
             @endphp

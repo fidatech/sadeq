@@ -35,7 +35,7 @@ class EmployeeAttendanceController extends Controller
         $daysInMonth = $jalaliStart->getMonthDays();
 
         // ===== STEP 3: DATA =====
-        $employees = Employee::orderBy('name')->get();
+        $employees = Employee::orderBy('id')->get();
 
         $attendances = EmployeeAttendance::whereBetween('date', [
             $gregorianStart->toDateString(),

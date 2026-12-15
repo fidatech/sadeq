@@ -294,7 +294,7 @@ class ProjectsController extends Controller
             ->get();
 
         // All employees + assigned
-        $employees         = Employee::orderBy('name')->get();
+        $employees         = Employee::orderBy('id')->get();
         $assignedEmployees = $project->employees;
 
         // -----------------------------------------
