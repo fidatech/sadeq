@@ -58,3 +58,13 @@ if (! function_exists('input_date')) {
         return shamsi($value);
     }
 }
+
+if (! function_exists('default_currency_id')) {
+    /** The currency forms start with: AFN (App\Support\Money::defaultCurrencyId). */
+    function default_currency_id(): ?int
+    {
+        static $id = false;
+
+        return $id === false ? ($id = \App\Support\Money::defaultCurrencyId()) : $id;
+    }
+}

@@ -144,10 +144,7 @@ class ProjectMaterialsController extends Controller
             ]);
 
 
-            // Update project totals (+=)
-            $project->total_expenses = (float) $project->total_expenses + $totalCost;
-            $project->total_profit   = (float) $project->contract_amount - (float) $project->total_expenses;
-            $project->save();
+            // the project's totals follow its records (Project::syncTotals, model events)
 
             return response()->json([
                 'message' => 'Material usage added successfully.',
@@ -273,9 +270,7 @@ class ProjectMaterialsController extends Controller
 
             // Update project totals with delta
             $delta = $totalCost - $oldTotal;
-            $project->total_expenses = (float) $project->total_expenses + $delta;
-            $project->total_profit   = (float) $project->contract_amount - (float) $project->total_expenses;
-            $project->save();
+            // the project's totals follow its records (Project::syncTotals, model events)
 
             // ==============================
             // Reverse old transaction
@@ -329,10 +324,7 @@ class ProjectMaterialsController extends Controller
             $material->available_items = (float) $material->available_items + $qty;
             $material->save();
 
-            // Adjust project totals
-            $project->total_expenses = max(0, (float) $project->total_expenses - $totalCost);
-            $project->total_profit   = (float) $project->contract_amount - (float) $project->total_expenses;
-            $project->save();
+            // the project's totals follow its records (Project::syncTotals, model events)
 
             // ==============================
             // Delete transaction for this material usage

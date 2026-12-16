@@ -107,6 +107,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         Route::post('/', [ProjectsController::class, 'store'])->name('store');
 
         Route::get('/{project}/details', [ProjectsController::class, 'details'])->name('details');
+        Route::get('/{project}/financials', [ProjectsController::class, 'financials'])->name('financials');
         Route::post('/{project}/mark-completed', [ProjectsController::class, 'markCompleted'])->name('markCompleted');
         Route::post('/store-client', [ProjectsController::class, 'storeClient'])->name('storeClient');
 

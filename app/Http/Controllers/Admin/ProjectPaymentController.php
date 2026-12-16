@@ -53,7 +53,6 @@ class ProjectPaymentController extends Controller
     // ============================================
     public function store(Request $request, Project $project)
     {
-        $received_in_account_id = Account::where('id', 1)->first()->id;
         $data = $request->validate([
             'client_account_id'      => 'required|exists:accounts,id',
             'employee_id'           => 'nullable|exists:employees,id',
@@ -61,7 +60,10 @@ class ProjectPaymentController extends Controller
             'amount'                => 'required|numeric|min:0.01',
             'payment_date'          => 'required|date',
             'note'                  => 'nullable|string',
+            'received_in_account_id' => 'nullable|exists:accounts,id',
         ]);
+        $received_in_account_id = $this->receivedIn($data['received_in_account_id'] ?? null);
+        $data['received_in_account_id'] = $received_in_account_id;
 
         $data['project_id'] = $project->id;
         $data['created_by'] = Auth::id();
@@ -124,11 +126,12 @@ class ProjectPaymentController extends Controller
             'amount'                => 'required|numeric|min:0.01',
             'payment_date'          => 'required|date',
             'note'                  => 'nullable|string',
+            'received_in_account_id' => 'nullable|exists:accounts,id',
         ]);
+        $received_in_account_id = $this->receivedIn($data['received_in_account_id'] ?? $payment->received_in_account_id);
+        $data['received_in_account_id'] = $received_in_account_id;
 
         $payment->update($data);
-
-        $received_in_account_id = Account::where('id', 1)->first()->id;
 
         // Repost accounting (delete existing + add new 2 credit rows)
         TransactionService::repost(
@@ -229,4 +232,22 @@ public function reportSummary(Request $request)
 }
 
 
+
+    /**
+     * The safe a payment goes into: the one chosen, else the first safe (cash) account.
+     * Without any safe the payment cannot be booked: a clear message instead of a server error.
+     */
+    private function receivedIn($chosen): int
+    {
+        $id = $chosen && Account::whereKey($chosen)->exists()
+            ? (int) $chosen
+            : Account::where('is_safe', true)->orderBy('id')->value('id');
+        if (! $id) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'received_in_account_id' => __('ui.no_safe_account'),
+            ]);
+        }
+
+        return (int) $id;
+    }
 }

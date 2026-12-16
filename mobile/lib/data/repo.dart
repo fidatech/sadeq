@@ -19,7 +19,7 @@ class Repo {
   // ---------------------------------------------------------------- look-ups
 
   Future<List<Currency>> currencies() async =>
-      (await db.query('currencies', where: 'is_active = 1 OR is_active IS NULL', orderBy: 'is_default DESC, id')).map(Currency.fromRow).toList();
+      (await db.query('currencies', where: 'is_active = 1 OR is_active IS NULL', orderBy: "code = 'AFN' DESC, is_default DESC, id")).map(Currency.fromRow).toList();
 
   Future<List<NamedItem>> accountTypes() async {
     // the types the website offers when it creates an account
@@ -274,7 +274,8 @@ class Repo {
 
   /// The currency the website uses for expenses: the first one.
   Future<Currency?> expenseCurrency() async {
-    final rows = await db.query('currencies', orderBy: 'id', limit: 1);
+    // AFN first, as every form
+    final rows = await db.query('currencies', orderBy: "code = 'AFN' DESC, is_default DESC, id", limit: 1);
     return rows.isEmpty ? null : Currency.fromRow(rows.first);
   }
 

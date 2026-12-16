@@ -59,7 +59,7 @@ class DashboardScreen extends StatelessWidget {
             final currencies = await repo.currenciesById();
             final projects = [
               for (final p in await panel.all('projects', where: (p) => p.s('status') == 'in_progress' || p.s('status') == 'pending'))
-                ProjectFacts(p, payments.where((x) => x.d['project_id'] == (p.id ?? p.ref)).toList(), const [], null, currencies[p.i('currency_id')]),
+                ProjectFacts(p, payments.where((x) => x.d['project_id'] == (p.id ?? p.ref)).toList(), const [], null, currencies[p.i('currency_id')], currencies: currencies),
             ];
             return _Data(
               await repo.totals(),
@@ -341,24 +341,56 @@ class _OutboxBanner extends StatelessWidget {
   final int rejected;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Material(
-          color: rejected > 0 ? AppColors.debitSoft : AppColors.warningSoft,
+  Widget build(BuildContext context) {
+    final failed = rejected > 0;
+    final color = failed ? AppColors.debit : AppColors.warning;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: failed ? AppColors.debitSoft : AppColors.warningSoft,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SyncScreen())),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(children: [
-                Icon(rejected > 0 ? Icons.error_outline : Icons.cloud_upload_outlined, color: rejected > 0 ? AppColors.debit : AppColors.warning),
-                const SizedBox(width: 10),
-                Expanded(child: Text(rejected > 0 ? '${t(context, 'failed_changes')}: $rejected' : t(context, 'pending_count', {'n': pending}))),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SyncScreen())),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+            child: Row(children: [
+              Icon(failed ? Icons.error_outline : Icons.cloud_upload_outlined, color: color),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(failed ? '${t(context, 'failed_changes')}: $rejected' : t(context, 'pending_count', {'n': pending}),
+                      style: TextStyle(fontWeight: FontWeight.w600, color: color)),
+                  // what went wrong with the first one, in words
+                  if (failed)
+                    FutureBuilder<List<OutboxItem>>(
+                      future: context.read<Repo>().outbox(),
+                      builder: (context, snap) {
+                        final first = snap.data?.where((i) => i.state == 'rejected').firstOrNull;
+                        if (first == null) return const SizedBox.shrink();
+                        return Text('${first.summary}\n${refusalText(context, first.message)}',
+                            maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, color: AppColors.text));
+                      },
+                    ),
+                ]),
+              ),
+              if (failed)
+                TextButton(
+                  onPressed: () async {
+                    final sync = context.read<SyncService>();
+                    await context.read<Repo>().retryAll();
+                    await sync.touch();
+                    await sync.syncNow(full: true);
+                  },
+                  child: Text(t(context, 'retry')),
+                )
+              else
                 const Icon(Icons.chevron_right),
-              ]),
-            ),
+            ]),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
+

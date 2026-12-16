@@ -11,6 +11,7 @@ class ProjectPayment extends Model
         'client_account_id',
         'employee_id',
         'currency_id',
+        'received_in_account_id',
         'amount',
         'payment_date',
         'note',
@@ -36,5 +37,18 @@ class ProjectPayment extends Model
     public function currency()
     {
         return $this->belongsTo(Currency::class);
+    }
+
+    /** The project's totals follow every change of its records. */
+    protected static function booted(): void
+    {
+        $sync = function ($row) {
+            Project::syncTotalsOf($row->project_id);
+            if ($row->wasChanged('project_id')) {
+                Project::syncTotalsOf($row->getOriginal('project_id'));
+            }
+        };
+        static::saved($sync);
+        static::deleted($sync);
     }
 }

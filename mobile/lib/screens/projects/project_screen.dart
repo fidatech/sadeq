@@ -117,7 +117,8 @@ Future<ProjectBundle?> loadProject(BuildContext context, String key) async {
   }
 
   return ProjectBundle(
-    facts: ProjectFacts(project, payments, usedMaterials, accounts[project.i('client_account_id')], currencies[project.i('currency_id')]),
+    facts: ProjectFacts(project, payments, usedMaterials, accounts[project.i('client_account_id')], currencies[project.i('currency_id')],
+        other: [for (final e in expenses) (e.amount, e.currencyId)], currencies: currencies),
     expenses: expenses,
     assigned: (await panel.all('project_employee', where: mine))..sort((a, b) => (a.i('employee_id') ?? 0).compareTo(b.i('employee_id') ?? 0)),
     attendance: attendance,
@@ -248,15 +249,18 @@ class _Overview extends StatelessWidget {
       const SizedBox(height: 12),
       Panel(
         child: Column(children: [
-          InfoRow(t(context, 'received'), money(f.received, c), color: AppColors.credit),
+          // the same figures, in the same order, as the website's project page
+          _Fig(t(context, 'contract_amount'), t(context, 'fin_contract_hint'), money(f.contract, c)),
           const Divider(indent: 14, endIndent: 14),
-          InfoRow(t(context, 'remaining'), money(f.remaining, c), color: f.remaining > 0 ? AppColors.warning : AppColors.muted),
+          _Fig(t(context, 'payments'), t(context, 'fin_received_hint'), money(f.received, c), color: AppColors.credit),
           const Divider(indent: 14, endIndent: 14),
-          InfoRow(t(context, 'total_expenses'), money(f.expenses, c), color: AppColors.debit),
+          _Fig(t(context, 'remaining'), t(context, 'fin_remaining_hint'), money(f.remaining, c), color: f.remaining > 0 ? AppColors.warning : AppColors.muted),
           const Divider(indent: 14, endIndent: 14),
-          InfoRow(t(context, 'materials_cost'), money(f.materialsCost, c)),
+          _Fig(t(context, 'total_expenses'), '${t(context, 'materials_cost')} ${money(f.materialsCost, c)} + ${t(context, 'other_expenses')} ${money(f.otherCost, c)}', money(f.expenses, c), color: AppColors.debit),
           const Divider(indent: 14, endIndent: 14),
-          InfoRow(t(context, 'net_profit'), money(f.profit, c), color: f.profit >= 0 ? AppColors.credit : AppColors.debit, bold: true),
+          _Fig(t(context, 'net_profit'), t(context, 'fin_profit_hint'), money(f.profit, c), color: f.profit >= 0 ? AppColors.credit : AppColors.debit, bold: true),
+          const Divider(indent: 14, endIndent: 14),
+          _Fig(t(context, 'cash_in_hand'), t(context, 'fin_cash_hint'), money(f.cash, c), color: f.cash >= 0 ? AppColors.primary : AppColors.debit),
         ]),
       ),
       const SizedBox(height: 12),
@@ -293,4 +297,29 @@ class _Overview extends StatelessWidget {
       ),
     ]);
   }
+}
+
+/// A figure of the project's money: its name, how it is worked out, the amount.
+class _Fig extends StatelessWidget {
+  const _Fig(this.label, this.hint, this.value, {this.color = AppColors.heading, this.bold = false});
+  final String label;
+  final String hint;
+  final String value;
+  final Color color;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, style: TextStyle(fontWeight: bold ? FontWeight.w700 : FontWeight.w600, color: AppColors.heading)),
+              Text(hint, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          Num(value, style: TextStyle(fontWeight: FontWeight.w700, fontSize: bold ? 16 : 14.5, color: color)),
+        ]),
+      );
 }

@@ -46,4 +46,17 @@ class Expense extends Model
     public function employee() {
         return $this->belongsTo(Employee::class);
     }
+
+    /** The project's totals follow every change of its records. */
+    protected static function booted(): void
+    {
+        $sync = function ($row) {
+            Project::syncTotalsOf($row->project_id);
+            if ($row->wasChanged('project_id')) {
+                Project::syncTotalsOf($row->getOriginal('project_id'));
+            }
+        };
+        static::saved($sync);
+        static::deleted($sync);
+    }
 }

@@ -37,4 +37,17 @@ class ProjectMaterial extends Model
     {
         return $this->belongsTo(MaterialPurchase::class, 'material_purchase_id');
     }
+
+    /** The project's totals follow every change of its records. */
+    protected static function booted(): void
+    {
+        $sync = function ($row) {
+            Project::syncTotalsOf($row->project_id);
+            if ($row->wasChanged('project_id')) {
+                Project::syncTotalsOf($row->getOriginal('project_id'));
+            }
+        };
+        static::saved($sync);
+        static::deleted($sync);
+    }
 }

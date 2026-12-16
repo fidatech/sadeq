@@ -80,7 +80,7 @@
                             <label>{{ __('ui.currency') }} *</label>
                             <select id="currency_id" name="currency_id" class="form-select">
                                 @foreach ($currencies as $currency)
-                                    <option value="{{ $currency->id }}">
+                                    <option value="{{ $currency->id }}" @selected($currency->id == default_currency_id())>
                                         {{ $currency->symbol }} ({{ $currency->name }})
                                     </option>
                                 @endforeach

@@ -281,9 +281,11 @@
         <div class="tab-pane fade show active" id="tab-overview">
 
             @php
-                $received = $project->payments->sum('amount');
-                $totalExpenses = $project->total_expenses;
-                $profit = $project->status === 'completed' ? $project->contract_amount - $totalExpenses : 0;
+                // all in the project's currency, from the records (Project::financials)
+                $f = $financials;
+                $received = $f['received'];
+                $totalExpenses = $f['expenses'];
+                $profit = $f['profit'];
 
                 use App\Models\ProjectProfitShareDetail;
                 $profitShares = $project->profitShares()->with('employee')->orderBy('employee_id')->get();
@@ -342,29 +344,31 @@
                     <i class="bi bi-graph-up-arrow me-2"></i>{{ __('ui.financial_overview') }}
                 </div>
 
-                <div class="row text-center">
-                    <div class="col-md-3">
-                        <div class="fw-semibold text-muted">{{ __('ui.contract') }}</div>
-                        <div class="h4">{{ number_format($project->contract_amount) }}</div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <div class="fw-semibold text-muted">{{ __('ui.received') }}</div>
-                        <div class="h4 text-success">{{ number_format($received) }}</div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <div class="fw-semibold text-muted">{{ __('ui.expenses') }}</div>
-                        <div class="h4 text-danger">{{ number_format($totalExpenses) }}</div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <div class="fw-semibold text-muted">{{ __('ui.net_profit') }}</div>
-                        <div class="h4 {{ $profit >= 0 ? 'text-success' : 'text-danger' }}">
-                            {{ number_format($profit) }}
+                {{-- every figure in the project's currency; refreshed after each change (refreshFinancials) --}}
+                <div class="text-muted small mb-3">{{ __('ui.amounts_in') }} <strong dir="ltr">{{ $f['currency'] }}</strong></div>
+                <div class="row g-3 text-center" id="projectFinancials">
+                    @foreach ([
+                        ['contract', 'ui.contract', 'text-body', 'ui.fin_contract_hint'],
+                        ['received', 'ui.payments_received', 'text-success', 'ui.fin_received_hint'],
+                        ['remaining', 'ui.remaining', 'text-warning', 'ui.fin_remaining_hint'],
+                        ['expenses', 'ui.expenses', 'text-danger', 'ui.fin_expenses_hint'],
+                        ['profit', 'ui.profit', $f['profit'] >= 0 ? 'text-success' : 'text-danger', 'ui.fin_profit_hint'],
+                        ['cash', 'ui.cash_in_hand', $f['cash'] >= 0 ? 'text-primary' : 'text-danger', 'ui.fin_cash_hint'],
+                    ] as [$key, $label, $color, $hint])
+                        <div class="col-6 col-md-4 col-xl-2">
+                            <div class="border rounded-3 p-2 h-100">
+                                <div class="fw-semibold text-muted small">{{ __($label) }}</div>
+                                <div class="h5 my-1 {{ $color }}" data-fin="{{ $key }}" dir="ltr">{{ number_format($f[$key], 2) }}</div>
+                                <div class="text-muted" style="font-size:.75rem">{{ __($hint) }}</div>
+                            </div>
                         </div>
-                    </div>
-
+                    @endforeach
+                </div>
+                <div class="text-muted small mt-2">
+                    {{ __('ui.materials_cost') }}: <span data-fin="materials" dir="ltr">{{ number_format($f['materials'], 2) }}</span>
+                    · {{ __('ui.other_expenses') }}: <span data-fin="other" dir="ltr">{{ number_format($f['other'], 2) }}</span>
+                </div>
+                <div class="row text-center">
                     @if ($project->status === 'completed')
                         <div class="border-top mt-4 pt-4">
 
@@ -928,6 +932,15 @@
                     </div>
 
                     <div class="mb-2">
+                        <label>{{ __('ui.received_in') }}</label>
+                        <select class="form-select" name="received_in_account_id">
+                            @foreach ($accounts as $safe)
+                                <option value="{{ $safe->id }}">[{{ $safe->code }}] {{ $safe->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
                         <label>{{ __('ui.date') }}</label>
                         <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control" name="payment_date">
                     </div>
@@ -970,6 +983,20 @@
     <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // the overview's money, worked out again by the server after any change in a tab
+        function refreshFinancials() {
+            $.getJSON(@json(route('admin.projects.financials', $project->id)), function(f) {
+                const fmt = v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                $('[data-fin]').each(function() {
+                    const k = $(this).data('fin');
+                    if (k in f) $(this).text(fmt(f[k]));
+                });
+                $('[data-fin="profit"]').toggleClass('text-success', f.profit >= 0).toggleClass('text-danger', f.profit < 0);
+                $('[data-fin="cash"]').toggleClass('text-primary', f.cash >= 0).toggleClass('text-danger', f.cash < 0);
+            });
+        }
+    </script>
     <script>
         $(function() {
 
@@ -1275,7 +1302,7 @@
                         Swal.fire('Success', res.message, 'success');
                         $('#materialModal').modal('hide');
                         setTimeout(function() {
-                            matTable.ajax.reload(null, false);
+                            matTable.ajax.reload(null, false); refreshFinancials();
                         }, 500);
                     })
                     .fail(function(xhr) {
@@ -1343,7 +1370,7 @@
                     }, function(resp) {
                         Swal.fire('Deleted', resp.message, 'success');
                         setTimeout(function() {
-                            matTable.ajax.reload(null, false);
+                            matTable.ajax.reload(null, false); refreshFinancials();
                         }, 500);
                     }).fail(function() {
                         Swal.fire('Error', 'Unable to delete material usage.', 'error');
@@ -1534,7 +1561,7 @@
                         Swal.fire('Success', res.message, 'success');
                         $('#expenseModal').modal('hide');
                         setTimeout(function() {
-                            table.ajax.reload(null, false);
+                            table.ajax.reload(null, false); refreshFinancials();
                         }, 500);
                     })
                     .fail(xhr => {
@@ -1590,7 +1617,7 @@
                     }, function(res) {
                         Swal.fire('Deleted', res.message, 'success');
                         setTimeout(function() {
-                            table.ajax.reload(null, false);
+                            table.ajax.reload(null, false); refreshFinancials();
                         }, 500);
                     });
                 });
@@ -1644,7 +1671,7 @@
             $('#btnAddPayment').click(function() {
                 $('#paymentForm')[0].reset();
                 $('#payment_id').val('');
-                $('#paymentModal .modal-title').text('Add Payment');
+                $('#paymentModal .modal-title').text(@json(__('ui.add_payment')));
                 $('#paymentModal').modal('show');
             });
 
@@ -1669,7 +1696,7 @@
                         Swal.fire('Success', res.message, 'success');
                         $('#paymentModal').modal('hide');
                         setTimeout(function() {
-                            paymentTable.ajax.reload(null, false);
+                            paymentTable.ajax.reload(null, false); refreshFinancials();
                         }, 500);
                     })
                     .fail(xhr => {
@@ -1697,11 +1724,12 @@
                     $('select[name="client_account_id"]').val(p.client_account_id);
                     $('select[name="employee_id"]').val(p.employee_id);
                     $('select[name="currency_id"]').val(p.currency_id);
+                    if (p.received_in_account_id) $('select[name="received_in_account_id"]').val(p.received_in_account_id);
                     $('input[name="amount"]').val(p.amount);
                     $('input[name="payment_date"]').val(p.payment_date);
                     $('textarea[name="note"]').val(p.note);
 
-                    $('#paymentModal .modal-title').text('Edit Payment');
+                    $('#paymentModal .modal-title').text(@json(__('ui.edit_payment')));
                     $('#paymentModal').modal('show');
                 });
             });
@@ -1726,7 +1754,7 @@
                     }, function(resp) {
                         Swal.fire('Deleted', resp.message, 'success');
                         setTimeout(function() {
-                            paymentTable.ajax.reload(null, false);
+                            paymentTable.ajax.reload(null, false); refreshFinancials();
                         }, 500);
                     }).fail(() => {
                         Swal.fire('Error', 'Unable to delete payment.', 'error');

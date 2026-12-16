@@ -300,3 +300,10 @@ class TitleText extends StatelessWidget {
         style: style,
       );
 }
+
+/// The website's reason for refusing a change; its own errors in plain words.
+String refusalText(BuildContext context, String? message) {
+  final m = (message ?? '').trim();
+  if (m.isEmpty || m.toLowerCase().startsWith('server error')) return t(context, 'website_error');
+  return m;
+}

@@ -132,9 +132,9 @@ class SyncService extends ChangeNotifier {
     syncing = true;
     notifyListeners();
     try {
-      final allSent = await _push();
-      // a change refused stays on the phone, but the rest still updates
-      if (allSent) await _pull(full);
+      await _push();
+      // a change the website refused stays on the phone (Sync screen), the rest still updates
+      await _pull(full);
       _setNet(NetState.online, notify: false);
       lastError = null;
     } on ApiException catch (e) {
@@ -184,8 +184,12 @@ class SyncService extends ChangeNotifier {
           await _accepted(row, result!['id'] as int?);
         } else if (status == 'rejected') {
           await _sql.update('outbox', {'state': 'rejected', 'message': '${result!['message'] ?? ''}'}, where: 'seq = ?', whereArgs: [row['seq']]);
+        } else if (result != null) {
+          // the website failed on it: shown with its reason on the Sync screen, tried again with
+          // "Retry all" or by itself after the next update of the app
+          await _sql.update('outbox', {'state': 'rejected', 'message': '${result['message'] ?? 'Server error'}'}, where: 'seq = ?', whereArgs: [row['seq']]);
         } else {
-          // a server error: keep it, and keep the order, for the next try
+          // no answer for it: keep it, and the order, for the next try
           stuck = true;
           break;
         }
@@ -280,7 +284,7 @@ class SyncService extends ChangeNotifier {
       }
 
       await replace('currencies', body['currencies'] as List? ?? [], (r) => {
-            'id': r['id'], 'name': r['name'], 'code': r['code'], 'symbol': r['symbol'],
+            'id': r['id'], 'name': r['name'], 'code': r['code'], 'symbol': r['symbol'], 'exchange_rate': double.tryParse('${r['exchange_rate'] ?? ''}'),
             'is_default': _flag(r['is_default']), 'is_active': r['is_active'] == null ? 1 : _flag(r['is_active']),
           });
       await replace('account_categories', body['account_categories'] as List? ?? [], (r) => {'id': r['id'], 'name': r['name']});

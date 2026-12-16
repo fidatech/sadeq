@@ -61,7 +61,7 @@
                             <select name="currency_id" class="select2 form-select" required>
                                 <option value="">{{ __('ui.select_currency') }}</option>
                                 @foreach ($currencies as $currency)
-                                    <option value="{{ $currency->id }}">{{ $currency->code }}</option>
+                                    <option value="{{ $currency->id }}" @selected($currency->id == default_currency_id())>{{ $currency->code }}</option>
                                 @endforeach
                             </select>
                         </div>

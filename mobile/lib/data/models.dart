@@ -8,15 +8,18 @@ double _d(Object? v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 bool _b(Object? v) => v == 1 || v == true || v == '1';
 
 class Currency {
-  Currency(this.id, this.code, this.name, this.symbol, this.isDefault);
+  Currency(this.id, this.code, this.name, this.symbol, this.isDefault, [this.rate = 1]);
   final int id;
   final String code;
   final String name;
   final String symbol;
   final bool isDefault;
 
-  factory Currency.fromRow(Map<String, Object?> r) =>
-      Currency(_i(r['id']), '${r['code'] ?? ''}', '${r['name'] ?? ''}', '${r['symbol'] ?? ''}', _b(r['is_default']));
+  /// Units of this currency for 1 of the base currency (the website's exchange rate).
+  final double rate;
+
+  factory Currency.fromRow(Map<String, Object?> r) => Currency(_i(r['id']), '${r['code'] ?? ''}', '${r['name'] ?? ''}', '${r['symbol'] ?? ''}',
+      _b(r['is_default']), (double.tryParse('${r['exchange_rate'] ?? ''}') ?? 1) <= 0 ? 1 : double.tryParse('${r['exchange_rate'] ?? ''}') ?? 1);
 }
 
 class NamedItem {

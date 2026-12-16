@@ -40,7 +40,7 @@ class SyncController extends Controller
         return response()->json([
             'server_time' => $serverTime->toIso8601String(),
             'full' => $since === null,
-            'currencies' => Currency::orderBy('id')->get(['id', 'name', 'code', 'symbol', 'is_default', 'is_active']),
+            'currencies' => Currency::orderBy('id')->get(['id', 'name', 'code', 'symbol', 'exchange_rate', 'is_default', 'is_active']),
             'account_categories' => DB::table('account_categories')->orderBy('id')->get(['id', 'name']),
             'account_sub_categories' => DB::table('account_sub_categories')->orderBy('id')->get(['id', 'account_category_id', 'name']),
             'expense_categories' => DB::table('expense_categories')->orderBy('id')->get(['id', 'name']),
@@ -126,7 +126,8 @@ class SyncController extends Controller
                 $results[] = ['uuid' => $op['uuid'], 'status' => 'rejected', 'message' => collect($e->errors())->flatten()->first()];
             } catch (\Throwable $e) {
                 report($e);
-                $results[] = ['uuid' => $op['uuid'], 'status' => 'error', 'message' => 'Server error'];
+                // the reason, so the person can see what went wrong; the app keeps the change to try again
+                $results[] = ['uuid' => $op['uuid'], 'status' => 'error', 'message' => 'Server error: '.\Illuminate\Support\Str::limit($e->getMessage(), 160)];
             }
         }
 

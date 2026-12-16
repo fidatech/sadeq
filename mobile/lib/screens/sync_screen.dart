@@ -169,7 +169,7 @@ class _OutboxTile extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(color: AppColors.debitSoft, borderRadius: BorderRadius.circular(10)),
-                child: Text(item.message!, style: const TextStyle(color: AppColors.debit, fontSize: 12.5)),
+                child: Text(refusalText(context, item.message), style: const TextStyle(color: AppColors.debit, fontSize: 12.5)),
               ),
             ),
           const SizedBox(height: 8),

@@ -62,6 +62,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   materials.where((x) => x.d['project_id'] == p.id || x.d['project_id'] == p.ref).toList(),
                   accounts[p.i('client_account_id')],
                   currencies[p.i('currency_id')],
+                  currencies: currencies,
                 ),
             ]);
           },

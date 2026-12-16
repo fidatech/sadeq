@@ -272,6 +272,12 @@ class ProjectsController extends Controller
         ]);
     }
 
+    /** The project's money (see Project::financials), for the overview to refresh after a change. */
+    public function financials(Project $project)
+    {
+        return response()->json($project->financials());
+    }
+
     public function details(Project $project)
     {
         // Load relations
@@ -341,7 +347,8 @@ class ProjectsController extends Controller
         // -----------------------------------------
         // 5. Accounts, currencies, clients
         // -----------------------------------------
-        $accounts   = Account::where('is_safe', true)->orderBy('name')->get();
+        $accounts   = Account::where('is_safe', true)->orderBy('id')->get();
+        $financials = $project->financials();
         $currencies = Currency::where('id', $project->currency_id)->get();
         $clients    = Account::active()->where('id', $project->client_account_id)->get();
 
@@ -359,7 +366,7 @@ class ProjectsController extends Controller
             'attendanceDates',
             'attendanceMap',
             'dates' // <— keeps old references happy
-        ));
+        , 'financials'));
     }
 
 
@@ -529,7 +536,7 @@ class ProjectsController extends Controller
                         'amount' => $wageAmount,
                         'currency_id' => $project->currency_id,
                         'employee_id' => $emp->id,
-                        'paid_from_account_id' => 1, // company main account
+                        'paid_from_account_id' => \App\Models\Account::where('is_safe', true)->orderBy('id')->value('id'), // the main safe
                         'description' => "{$emp->name} - Project Wage ({$workingDays} days)",
                     ]);
 
@@ -553,16 +560,14 @@ class ProjectsController extends Controller
                 }
             }
 
-            // Update project total expenses
-            $project->total_expenses += $totalExtraExpenses;
-            $project->total_profit = $project->contract_amount - $project->total_expenses;
-            $project->save();
+            // the totals from the records, wages included
+            $project->syncTotals();
 
 
             // ---------------------------------------------
             // C. Profit share (10% of NET profit)
             // ---------------------------------------------
-            $netProfit = $project->contract_amount - $project->total_expenses;
+            $netProfit = $project->financials()['profit'];
             if ($netProfit < 0) $netProfit = 0;
 
             $profitPool = $netProfit * 0.10;

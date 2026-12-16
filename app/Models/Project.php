@@ -117,4 +117,55 @@ class Project extends Model
             ])
             ->withTimestamps();
     }
+
+    /**
+     * The project's money, all in the project's currency, worked out from its records each time
+     * (so it is always right after an add, edit or delete, and amounts in other currencies count
+     * at their rate):
+     *  contract  – the agreed amount
+     *  received  – payments from the client (وصولي)
+     *  remaining – still to receive
+     *  materials – materials used, other – the other expenses (wages too), expenses – both
+     *  profit    – contract − expenses
+     *  cash      – received − expenses (money in hand from this project now)
+     */
+    public function financials(): array
+    {
+        $to = (int) $this->currency_id;
+        $sum = fn ($rows, string $field) => round($rows->sum(fn ($r) => \App\Support\Money::convert((float) $r->{$field}, (int) $r->currency_id, $to)), 2);
+
+        $received  = $sum($this->payments()->get(['amount', 'currency_id']), 'amount');
+        $materials = $sum($this->projectMaterials()->get(['total_cost', 'currency_id']), 'total_cost');
+        $other     = $sum($this->expenses()->get(['amount', 'currency_id']), 'amount');
+        $contract  = (float) $this->contract_amount;
+        $expenses  = round($materials + $other, 2);
+
+        return [
+            'currency'  => $this->currency?->code,
+            'contract'  => $contract,
+            'received'  => $received,
+            'remaining' => round($contract - $received, 2),
+            'materials' => $materials,
+            'other'     => $other,
+            'expenses'  => $expenses,
+            'profit'    => round($contract - $expenses, 2),
+            'cash'      => round($received - $expenses, 2),
+        ];
+    }
+
+    /** Keeps the stored total_expenses / total_profit equal to the records. */
+    public function syncTotals(): array
+    {
+        $f = $this->financials();
+        $this->forceFill(['total_expenses' => $f['expenses'], 'total_profit' => $f['profit']])->saveQuietly();
+
+        return $f;
+    }
+
+    public static function syncTotalsOf($projectId): void
+    {
+        if ($projectId && ($project = static::find($projectId))) {
+            $project->syncTotals();
+        }
+    }
 }

@@ -295,6 +295,8 @@ class _ProjectPaymentFormState extends State<ProjectPaymentForm> {
   late DateTime? _date = widget.row?.date('payment_date') ?? DateTime.now();
   late Account? _client = widget.b.accounts[widget.row?.i('client_account_id') ?? widget.b.project.i('client_account_id')] ?? widget.b.facts.client;
   late int? _employee = widget.row?.i('employee_id');
+  // the safe it is received in; none chosen: the website takes the first safe
+  late Account? _safe = widget.b.accounts[widget.row?.i('received_in_account_id')];
   bool _busy = false;
 
   Future<void> _save() async {
@@ -308,8 +310,9 @@ class _ProjectPaymentFormState extends State<ProjectPaymentForm> {
       'amount': NumIn.parse(_amount.text),
       'payment_date': isoDay(_date!),
       'note': _note.text.trim().isEmpty ? null : _note.text.trim(),
+      'received_in_account_id': _safe == null ? null : refOf(_safe!.key),
     };
-    final local = {...body, 'project_id': p.id ?? p.ref, 'client_account_id': _client!.id, 'employee_id': _employee};
+    final local = {...body, 'project_id': p.id ?? p.ref, 'client_account_id': _client!.id, 'employee_id': _employee, 'received_in_account_id': _safe?.id};
     final r = widget.row;
     final label = '${t(context, 'project_payments')}: ${p.s('name')}';
     await saveAndSend(
@@ -330,6 +333,7 @@ class _ProjectPaymentFormState extends State<ProjectPaymentForm> {
         children: [
           AccountIn(label: t(context, 'client'), value: _client, onChanged: (a) => setState(() => _client = a)),
           NumIn(_amount, t(context, 'amount'), allowZero: false, suffix: widget.b.facts.code),
+          AccountIn(label: '${t(context, 'received_in')} (${t(context, 'optional')})', value: _safe, safesOnly: true, required: false, onChanged: (a) => setState(() => _safe = a)),
           DateIn(label: t(context, 'payment_date'), value: _date, onChanged: (d) => setState(() => _date = d ?? _date)),
           ChoiceIn<int>(
             label: '${t(context, 'paid_to_employee')} (${t(context, 'optional')})',

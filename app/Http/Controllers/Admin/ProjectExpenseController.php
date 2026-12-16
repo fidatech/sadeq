@@ -80,9 +80,7 @@ class ProjectExpenseController extends Controller
         ]);
 
         // UPDATE PROJECT TOTALS
-        $project->total_expenses += $expense->amount;
-        $project->total_profit = $project->contract_amount - $project->total_expenses;
-        $project->save();
+        // the project's totals follow its records (Project::syncTotals, model events)
 
         return response()->json(['message' => 'Expense added successfully!']);
     }
@@ -125,9 +123,7 @@ class ProjectExpenseController extends Controller
             ]
         );
 
-        $project->total_expenses = (float) $project->total_expenses + $delta;
-        $project->total_profit   = (float) $project->contract_amount - (float) $project->total_expenses;
-        $project->save();
+            // the project's totals follow its records (Project::syncTotals, model events)
 
         return response()->json(['message' => 'Expense updated successfully!']);
     }

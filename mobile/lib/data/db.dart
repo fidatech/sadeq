@@ -11,16 +11,17 @@ class AppDb {
 
   final Database db;
 
-  static const _version = 2;
+  static const _version = 3;
 
   static Future<AppDb> open({String name = 'sadeq.db'}) async {
     final path = p.join(await getDatabasesPath(), name);
     final db = await openDatabase(path, version: _version, onUpgrade: (db, from, to) async {
       if (from < 2) await _v2(db);
+      if (from < 3) await _v3(db);
     }, onCreate: (db, v) async {
       final b = db.batch();
       b.execute('CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)');
-      b.execute('CREATE TABLE currencies (id INTEGER PRIMARY KEY, name TEXT, code TEXT, symbol TEXT, is_default INTEGER, is_active INTEGER)');
+      b.execute('CREATE TABLE currencies (id INTEGER PRIMARY KEY, name TEXT, code TEXT, symbol TEXT, is_default INTEGER, is_active INTEGER, exchange_rate REAL)');
       b.execute('CREATE TABLE account_categories (id INTEGER PRIMARY KEY, name TEXT)');
       b.execute('CREATE TABLE account_sub_categories (id INTEGER PRIMARY KEY, category_id INTEGER, name TEXT)');
       b.execute('CREATE TABLE expense_categories (id INTEGER PRIMARY KEY, name TEXT)');
@@ -62,6 +63,12 @@ class AppDb {
     // a full pull fills the new tables and columns
     b.delete('meta', where: 'k = ?', whereArgs: ['since']);
     await b.commit(noResult: true);
+  }
+
+  /// v3: currency rates, to show a project's money in one currency.
+  static Future<void> _v3(Database db) async {
+    await db.execute('ALTER TABLE currencies ADD COLUMN exchange_rate REAL');
+    await db.delete('meta', where: 'k = ?', whereArgs: ['since']);
   }
 
   Future<String?> meta(String k) async {

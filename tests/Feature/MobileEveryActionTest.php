@@ -184,6 +184,24 @@ class MobileEveryActionTest extends TestCase
         $this->assertEquals(60000, ProjectPayment::find($pp)->amount);
         $pp2 = $this->web('POST', "admin/projects/$p/payments", ['client_account_id' => $client, 'employee_id' => null, 'currency_id' => 1, 'amount' => 1, 'payment_date' => now()->toDateString(), 'note' => null], 'project_payments');
         $this->web('DELETE', "admin/projects/project-payments/$pp2");
+
+        // the project's money is worked out from its records, in the project's currency
+        $usd = \App\Models\Currency::where('id', '!=', 1)->value('id');
+        $pe3 = $this->web('POST', "admin/projects/$p/expenses", ['paid_from_account_id' => 1, 'vendor_account_id' => null, 'currency_id' => $usd, 'amount' => 10, 'expense_date' => now()->toDateString(), 'description' => 'in another currency'], 'expenses');
+        $project = \App\Models\Project::find($p);
+        $f = $project->financials();
+        $materials = (float) \App\Models\ProjectMaterial::where('project_id', $p)->sum('total_cost');
+        $other = 4500 + \App\Support\Money::convert(10, $usd, 1);
+        $this->assertEqualsWithDelta(60000, $f['received'], 0.01);
+        $this->assertEqualsWithDelta(250000 - 60000, $f['remaining'], 0.01);
+        $this->assertEqualsWithDelta($materials, $f['materials'], 0.01);
+        $this->assertEqualsWithDelta($other, $f['other'], 0.01);
+        $this->assertEqualsWithDelta($materials + $other, $f['expenses'], 0.01);
+        $this->assertEqualsWithDelta(250000 - $materials - $other, $f['profit'], 0.01);
+        // the stored totals follow every add, edit and delete (they used to miss deletes)
+        $this->assertEqualsWithDelta($f['expenses'], (float) $project->total_expenses, 0.01);
+        $this->web('DELETE', "admin/projects/expenses/$pe3");
+        $this->assertEqualsWithDelta($materials + 4500, (float) $project->fresh()->total_expenses, 0.01);
         $this->assertNull(ProjectPayment::find($pp2));
 
         // remove the employee, put them back, complete the project
