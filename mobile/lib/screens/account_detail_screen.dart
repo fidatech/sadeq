@@ -78,7 +78,7 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                 itemBuilder: (c) => [
                   if (session.can('update customers'))
                     PopupMenuItem(value: 'edit', child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(t(c, 'edit')))),
-                  if (session.can('delete customers'))
+                  if (session.can('delete customers') && !a.isProtected)
                     PopupMenuItem(value: 'delete', child: ListTile(leading: const Icon(Icons.delete_outline, color: AppColors.debit), title: Text(t(c, 'delete')))),
                 ],
               ),

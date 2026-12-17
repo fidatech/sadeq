@@ -30,6 +30,10 @@ class NamedItem {
 }
 
 class Account {
+  /// Main cash (1) and Purchases (2): the system uses them, so they are never deleted.
+  static const protectedIds = {1, 2};
+  bool get isProtected => protectedIds.contains(id);
+
   Account({
     required this.key,
     this.id,

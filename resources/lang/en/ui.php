@@ -545,4 +545,5 @@ return [
     'fin_expenses_hint' => 'materials + other',
     'fin_profit_hint' => 'contract − expenses',
     'fin_cash_hint' => 'received − expenses',
+    'account_protected' => 'This account is used by the system (main cash or purchases) and cannot be deleted.',
 ];

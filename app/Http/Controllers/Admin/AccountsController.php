@@ -451,6 +451,11 @@ public function filteredSummary($id, Request $request)
     {
         $account = Account::findOrFail($id);
 
+        // main cash and Purchases stay: a clear refusal (422), nothing deleted
+        if ($account->isProtected()) {
+            return response()->json(['success' => false, 'message' => __('ui.account_protected')], 422);
+        }
+
         try {
             $hasTransactions = Transaction::where('account_id', $account->id)->exists();
 

@@ -8,6 +8,14 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Account extends Model
 {
+    /** The main cash account (1) and the Purchases account (2): used by the system, never deleted. */
+    public const PROTECTED_IDS = [1, 2];
+
+    public function isProtected(): bool
+    {
+        return in_array((int) $this->id, self::PROTECTED_IDS, true);
+    }
+
     use LogsActivity;
 
     protected static $logName = 'account';
@@ -74,6 +82,13 @@ class Account extends Model
 
     protected static function booted()
     {
+        // main cash and Purchases are never deleted, whatever deletes them
+        static::deleting(function (Account $account) {
+            if ($account->isProtected()) {
+                throw new \RuntimeException(__('ui.account_protected'));
+            }
+        });
+
         static::creating(function ($account) {
             // Generate consistent profile background color based on account code
             $colors = ['#FF6B6B', '#6BCB77', '#4D96FF', '#988890', '#9D4EDD', '#00C2D1', '#FF9F1C'];
@@ -131,4 +146,5 @@ class Account extends Model
 
         return '#'.str_pad($n, 5, '0', STR_PAD_LEFT);
     }
+
 }

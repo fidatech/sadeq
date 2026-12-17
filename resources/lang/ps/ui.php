@@ -545,4 +545,5 @@ return [
     'fin_expenses_hint' => 'مواد + نور لګښتونه',
     'fin_profit_hint' => 'تړون − لګښتونه',
     'fin_cash_hint' => 'وصولي − لګښتونه',
+    'account_protected' => 'دا حساب سیستم کاروي (اصلي صندوق یا پیرود) او نه ړنګېږي.',
 ];

@@ -151,7 +151,7 @@ class _AccountTile extends StatelessWidget {
           ]),
           RowMenu(
             onEdit: session.can('update customers') ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => AccountFormScreen(account: account))) : null,
-            onDelete: session.can('delete customers') ? () => context.read<Repo>().deleteAccount(account) : null,
+            onDelete: session.can('delete customers') && !account.isProtected ? () => context.read<Repo>().deleteAccount(account) : null,
             deleteQuestion: t(context, 'delete_account_confirm'),
           ),
         ]),

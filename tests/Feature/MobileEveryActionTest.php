@@ -72,6 +72,16 @@ class MobileEveryActionTest extends TestCase
         $this->ok('transaction.delete', ['id' => $tx]);
         $this->assertNull(Transaction::find($tx));
 
+        // main cash (1) and Purchases (2) are never deleted, nor their transactions
+        $cashTx = $this->ok('transaction.create', ['account_id' => 1, 'currency_id' => 1, 'amount' => 10, 'transaction_type' => 'credit', 'is_cash' => true, 'note' => 'keep', 'made_at' => now()->toIso8601String()]);
+        foreach ([1, 2] as $kept) {
+            $r = $this->postJson('/api/v1/sync/push', ['ops' => [['uuid' => (string) Str::uuid(), 'type' => 'web', 'data' => ['method' => 'DELETE', 'path' => "admin/accounts/$kept", 'body' => []]]]], $this->h)->assertOk()->json('results.0');
+            $this->assertSame('rejected', $r['status']);
+            $this->assertNotNull(Account::find($kept));
+        }
+        $this->assertNotNull(Transaction::find($cashTx));
+        $this->assertFalse(rescue(fn () => Account::find(2)->delete(), false, false));
+
         // an account with no transactions can be deleted
         $this->web('DELETE', "admin/accounts/$acc2");
         $this->assertNull(Account::find($acc2));

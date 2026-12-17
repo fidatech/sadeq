@@ -355,7 +355,7 @@
     </div>
 
     {{-- Danger Zone --}}
-    @if (auth()->user()->can('delete customers') && $account->account_sub_category_id != 4)
+    @if (auth()->user()->can('delete customers') && $account->account_sub_category_id != 4 && ! $account->isProtected())
         <div class="col-12">
             <div class="card mt-2 border-danger shadow-sm">
                 <div class="card-header bg-danger text-white">
@@ -422,7 +422,7 @@
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Oops...',
-                                text: 'Something went wrong!',
+                                text: xhr.responseJSON?.message || 'Something went wrong!',
                                 timer: 3000,
                                 showConfirmButton: false
                             });

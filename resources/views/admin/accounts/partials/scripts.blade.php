@@ -201,11 +201,11 @@
                             });
                             $('#yajra-datatable').DataTable().ajax.reload(null, false);
                         },
-                        error: function() {
+                        error: function(xhr) {
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Failed!',
-                                text: 'Could not delete account.'
+                                text: xhr.responseJSON?.message || 'Could not delete account.'
                             });
                         }
                     });
