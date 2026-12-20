@@ -1,6 +1,6 @@
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('libs/jquery@3.7.1/jquery.min.js') }}"></script>
+<script src="{{ asset('libs/bootstrap@5.3.2/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('libs/sweetalert2@11/sweetalert2.all.min.js') }}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const editBtn = document.getElementById('editProfileBtn');

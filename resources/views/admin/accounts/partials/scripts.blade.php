@@ -1,8 +1,7 @@
 <!-- DataTables -->
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="{{ asset('libs/datatables@1.13.6/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('libs/datatables@1.13.6/dataTables.bootstrap5.min.js') }}"></script>
+<script src="{{ asset('libs/select2@4.1.0-rc.0/select2.min.js') }}"></script>
 
 <script>
     $(function() {
@@ -172,45 +171,7 @@
 
         $(document).on('click', '.btn-delete-account', function(e) {
             e.preventDefault();
-            const url = $(this).data('url');
-
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "This account will be permanently deleted!",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Yes, delete it!'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: url,
-                        method: 'POST',
-                        data: {
-                            _token: '{{ csrf_token() }}',
-                            _method: 'DELETE'
-                        },
-                        success: function(response) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Deleted!',
-                                text: response.message || 'Account deleted successfully.',
-                                timer: 1500,
-                                showConfirmButton: false
-                            });
-                            $('#yajra-datatable').DataTable().ajax.reload(null, false);
-                        },
-                        error: function(xhr) {
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Failed!',
-                                text: xhr.responseJSON?.message || 'Could not delete account.'
-                            });
-                        }
-                    });
-                }
-            });
+            erpDeleteAccount($(this).data('url'), () => $('#yajra-datatable').DataTable().ajax.reload(null, false));
         });
 
         $(document).on('click', '.btn-create-user', function() {
@@ -359,7 +320,7 @@
                 });
         }
 
-        catSelect.addEventListener('change', () => {
+        catSelect?.addEventListener('change', () => {
             const id = catSelect.value;
             if (!id) {
                 prefix.textContent = '--';
@@ -388,7 +349,7 @@
                 });
         });
 
-        suffix.addEventListener('input', () => {
+        suffix?.addEventListener('input', () => {
             updateFullCode();
             checkCodeAvailability();
         });

@@ -265,6 +265,7 @@ void main() {
     // -------------------------------------------------------------- projects
     await tab(1);
     await tap(find.byType(FloatingActionButton));
+    await tap(find.text('New project'));
     await type('Project Name', 'Live project');
     await type('Contract Amount', '50000');
     await type('Location (optional)', 'Khost city, Matun road');

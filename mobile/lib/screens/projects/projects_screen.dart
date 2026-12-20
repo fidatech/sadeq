@@ -11,6 +11,7 @@ import '../../widgets/forms.dart';
 import '../../widgets/loader.dart';
 import 'project_common.dart';
 import 'project_form.dart';
+import 'project_parts.dart';
 import 'project_screen.dart';
 
 class _Data {
@@ -39,8 +40,8 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'projects-fab',
         icon: const Icon(Icons.add),
-        label: Text(t(context, 'new_project')),
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProjectForm())),
+        label: Text(t(context, 'add')),
+        onPressed: () => _addMenu(context),
       ),
       body: RefreshIndicator(
         onRefresh: () => context.read<SyncService>().syncNow(),
@@ -166,4 +167,56 @@ class ProjectCard extends StatelessWidget {
         Text(t(context, key), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
         Num(value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: color)),
       ]);
+}
+
+/// The projects tab's + button: a new project, or a payment (وصولي) or expense of any project,
+/// without opening the project first.
+Future<void> _addMenu(BuildContext context) async {
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (c) => SafeArea(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(leading: const Icon(Icons.apartment_outlined), title: Text(t(c, 'new_project')), onTap: () => Navigator.pop(c, 'project')),
+        ListTile(leading: const Icon(Icons.payments_outlined, color: AppColors.credit), title: Text(t(c, 'add_payment')), onTap: () => Navigator.pop(c, 'payment')),
+        ListTile(leading: const Icon(Icons.receipt_long_outlined, color: AppColors.debit), title: Text(t(c, 'add_expense')), onTap: () => Navigator.pop(c, 'expense')),
+      ]),
+    ),
+  );
+  if (choice == null || !context.mounted) return;
+  if (choice == 'project') {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => const ProjectForm()));
+    return;
+  }
+  final projects = await context.read<PanelStore>().all('projects', where: (p) => p.s('status') != 'completed' && p.s('status') != 'cancelled');
+  if (!context.mounted) return;
+  final key = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (c) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * .7),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: Text(t(c, 'choose_project'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+          if (projects.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text(t(c, 'no_data'), style: const TextStyle(color: AppColors.muted))),
+          Flexible(
+            child: ListView(shrinkWrap: true, children: [
+              for (final p in projects)
+                ListTile(
+                  leading: const Icon(Icons.apartment_outlined),
+                  title: Text(p.s('name')),
+                  subtitle: Num(p.s('code'), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                  onTap: () => Navigator.pop(c, p.key),
+                ),
+            ]),
+          ),
+        ]),
+      ),
+    ),
+  );
+  if (key == null || !context.mounted) return;
+  final b = await loadProject(context, key);
+  if (b == null || !context.mounted) return;
+  await Navigator.push(context, MaterialPageRoute(builder: (_) => choice == 'payment' ? ProjectPaymentForm(b: b) : ProjectExpenseForm(b: b)));
 }

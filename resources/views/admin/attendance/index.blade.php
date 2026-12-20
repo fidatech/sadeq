@@ -218,12 +218,12 @@
                                     $isFriday = $gCarbon->dayOfWeek === 5;
                                     $isFuture = $gCarbon->greaterThan($today);
 
-                                    $isLocked = $isFriday || $isFuture;
+                                    $isLocked = $isFuture; // Fridays are marked like any other day
                                 @endphp
 
                                 <td class="attendance-cell {{ $status ?? '' }} {{ $isLocked ? 'locked' : '' }}" data-employee-id="{{ $employee->id }}"
                                     data-employee-name="{{ $employee->name }}" data-date="{{ $gregorianDate }}" data-shamsi-date="{{ "$safeYear/$safeMonth/$d" }}"
-                                    data-locked="{{ $isLocked ? 1 : 0 }}" data-locked-reason="{{ $isFriday ? 'friday' : ($isFuture ? 'future' : '') }}">
+                                    data-locked="{{ $isLocked ? 1 : 0 }}" data-locked-reason="{{ $isFuture ? 'future' : '' }}">
                                     {{ $label }}
                                 </td>
                             @endfor
@@ -329,7 +329,7 @@
 @endsection
 
 @section('js')
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('libs/sweetalert2@11/sweetalert2.all.min.js') }}"></script>
 
     <script>
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');

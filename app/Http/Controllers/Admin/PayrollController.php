@@ -95,7 +95,6 @@ class PayrollController extends Controller
         }
 
         [$start, $end] = $this->shamsiRangeToGregorian($year, $month);
-        $fridayCount = $this->countFridaysInRange($start, $end);
 
         $employees = Employee::where('is_active', 1)->orderBy('id')->get();
 
@@ -111,8 +110,7 @@ class PayrollController extends Controller
             $half    = $attendance->where('status', 'half_day')->count();
             $absent  = $attendance->where('status', 'absent')->count();
 
-            // ✅ Fridays are payable: auto count as PRESENT
-            $present += $fridayCount;
+            // only the days marked on the attendance page count (nothing is added by itself)
 
             // Salary calculation
             if ($emp->salary_type === 'daily') {
@@ -280,7 +278,6 @@ class PayrollController extends Controller
         }
 
         [$start, $end] = $this->shamsiRangeToGregorian($year, $month);
-        $fridayCount = $this->countFridaysInRange($start, $end);
 
         $employees = Employee::where('is_active', 1)->orderBy('id')->get();
 
@@ -307,7 +304,6 @@ class PayrollController extends Controller
                 $absent  = $attendance->where('status', 'absent')->count();
 
                 // ✅ Fridays payable
-                $present += $fridayCount;
 
                 // Salary calculation
                 if ($emp->salary_type === 'daily') {

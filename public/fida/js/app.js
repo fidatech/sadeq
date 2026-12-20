@@ -174,3 +174,88 @@ var scroller = $('#sidebarScroll');
 if (active && scroller) scroller.scrollTop = Math.max(0, active.getBoundingClientRect().top - scroller.clientHeight / 2);
 body.classList.add('is-ready', 'app-ready');
 })();
+(function () {
+'use strict';
+var css = document.createElement('style');
+css.textContent = '' +
+'.is-saving{pointer-events:none;opacity:.7;position:relative}' +
+'.is-saving::after{content:"";display:inline-block;width:.9em;height:.9em;margin-inline-start:.45em;vertical-align:-.12em;' +
+'border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:erp-spin .7s linear infinite}' +
+'@keyframes erp-spin{to{transform:rotate(360deg)}}' +
+'#erp-busy{position:fixed;top:0;inset-inline:0;height:3px;z-index:3000;background:linear-gradient(90deg,#2160d8,#4f3bc9);' +
+'transform-origin:left;transform:scaleX(0);transition:transform .4s;pointer-events:none}' +
+'#erp-busy.on{transform:scaleX(.85);transition:transform 8s cubic-bezier(.1,.7,.2,1)}';
+document.head.appendChild(css);
+var bar = null;
+function busyBar(on) {
+if (!bar) { bar = document.createElement('div'); bar.id = 'erp-busy'; document.body.appendChild(bar); }
+if (on) { bar.classList.remove('on'); void bar.offsetWidth; bar.classList.add('on'); }
+else { bar.classList.remove('on'); bar.style.transform = 'scaleX(1)'; setTimeout(function () { bar.style.transform = ''; }, 300); }
+}
+var lastClicked = null;
+document.addEventListener('click', function (e) {
+var b = e.target.closest && e.target.closest('button, .btn, a.btn, [type="submit"]');
+if (b) lastClicked = { el: b, at: Date.now() };
+}, true);
+function lock(els) {
+els.forEach(function (el) {
+if (!el || el.__locked) return;
+el.__locked = true;
+el.classList.add('is-saving');
+if ('disabled' in el) { el.__wasDisabled = el.disabled; el.disabled = true; }
+el.setAttribute('aria-busy', 'true');
+});
+return els;
+}
+function unlock(els) {
+(els || []).forEach(function (el) {
+if (!el || !el.__locked) return;
+el.__locked = false;
+el.classList.remove('is-saving');
+if ('disabled' in el) el.disabled = !!el.__wasDisabled;
+el.removeAttribute('aria-busy');
+});
+}
+function buttonsFor(origin) {
+var list = [];
+if (origin) list.push(origin);
+var box = origin && origin.closest ? origin.closest('form, .modal, .swal2-popup') : null;
+if (box) box.querySelectorAll('button[type="submit"], input[type="submit"], .btn-primary, .btn-success, .btn-danger').forEach(function (b) { list.push(b); });
+return list;
+}
+document.addEventListener('submit', function (e) {
+var form = e.target;
+if (e.defaultPrevented || form.method.toLowerCase() === 'get' || form.hasAttribute('data-no-lock')) return;
+if (form.__sending) { e.preventDefault(); return; }
+setTimeout(function () {
+if (e.defaultPrevented) return; // a page script sends it by ajax: handled below
+form.__sending = true;
+lock(buttonsFor(form.querySelector('[type="submit"]')));
+busyBar(true);
+}, 0);
+});
+if (!window.jQuery) return;
+var $ = window.jQuery;
+var inFlight = {};
+$.ajaxPrefilter(function (options, original, xhr) {
+var method = (options.type || options.method || 'GET').toUpperCase();
+if (method === 'GET' || options.allowRepeat) return;
+var data = typeof options.data === 'string' ? options.data : (options.data instanceof FormData ? '[form]' : JSON.stringify(options.data || ''));
+var key = method + ' ' + options.url + ' ' + data;
+if (inFlight[key]) { xhr.abort(); return; }
+inFlight[key] = true;
+var origin = lastClicked && Date.now() - lastClicked.at < 3000 ? lastClicked.el : null;
+var locked = lock(buttonsFor(origin));
+busyBar(true);
+xhr.always(function () {
+delete inFlight[key];
+unlock(locked);
+if (!Object.keys(inFlight).length) busyBar(false);
+});
+});
+$(document).ajaxError(function (e, xhr, settings, error) {
+if (error === 'abort' || xhr.status !== 0 || settings.type === 'GET') return;
+if (window.Swal) Swal.fire({ icon: 'warning', title: document.documentElement.lang === 'en' ? 'No connection' : (document.documentElement.lang === 'ps' ? 'انټرنېټ نشته' : 'اتصال نیست'),
+text: document.documentElement.lang === 'en' ? 'It was not saved. Check the internet and try again.' : (document.documentElement.lang === 'ps' ? 'خوندي نه شو. انټرنېټ وګورئ او بیا هڅه وکړئ.' : 'ذخیره نشد. انترنت را بررسی کنید و دوباره کوشش کنید.') });
+});
+})();

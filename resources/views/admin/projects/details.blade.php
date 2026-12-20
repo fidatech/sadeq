@@ -3,9 +3,8 @@
 @section('title', "Project Details — {$project->name}")
 
 @section('css')
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-minimal/minimal.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('libs/bootstrap-icons@1.10.5/bootstrap-icons.min.css') }}">
+    <link href="{{ asset('libs/select2@4.1.0-rc.0/select2.min.css') }}" rel="stylesheet" />
 
     <style>
         /* ============================
@@ -367,6 +366,45 @@
                 <div class="text-muted small mt-2">
                     {{ __('ui.materials_cost') }}: <span data-fin="materials" dir="ltr">{{ number_format($f['materials'], 2) }}</span>
                     · {{ __('ui.other_expenses') }}: <span data-fin="other" dir="ltr">{{ number_format($f['other'], 2) }}</span>
+                </div>
+
+                {{-- the employees' part of the profit, as it stands now (booked when the project is completed) --}}
+                <div class="mt-3">
+                    <div class="fw-semibold">{{ __('ui.profit_share_preview') }}
+                        <span class="text-muted small">({{ __('ui.profit_share_rule', ['rate' => $f['share_rate'] * 100]) }})</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table-sm mb-0 table align-middle">
+                            <thead>
+                                <tr>
+                                    <th width="44">#</th>
+                                    <th>{{ __('ui.employee') }}</th>
+                                    <th class="text-center">{{ __('ui.weight') }}</th>
+                                    <th class="text-center">%</th>
+                                    <th class="text-end">{{ __('ui.amount') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectShares">
+                                @forelse ($f['shares'] as $s)
+                                    <tr>
+                                        <td class="text-muted">{{ $loop->iteration }}</td>
+                                        <td>{{ $s['name'] }}</td>
+                                        <td class="text-center">{{ $s['weight'] }}</td>
+                                        <td class="text-center" dir="ltr">{{ $s['percent'] }}%</td>
+                                        <td class="text-end fw-semibold" dir="ltr">{{ number_format($s['amount'], 2) }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="5" class="text-muted text-center">{{ __('ui.no_employees_assigned') }}</td></tr>
+                                @endforelse
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="4">{{ __('ui.total') }}</td>
+                                    <td class="text-end" dir="ltr" data-fin="share_pool">{{ number_format($f['share_pool'], 2) }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
                 </div>
                 <div class="row text-center">
                     @if ($project->status === 'completed')
@@ -969,20 +1007,19 @@
 
 @section('js')
     {{-- jQuery (must load first) --}}
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     {{-- Select2 --}}
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="{{ asset('libs/select2@4.1.0-rc.0/select2.min.js') }}"></script>
 
     {{-- DataTables --}}
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="{{ asset('libs/datatables@1.13.6/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables@1.13.6/dataTables.bootstrap5.min.js') }}"></script>
 
     {{-- DataTables Buttons (optional) --}}
-    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+    <script src="{{ asset('libs/datatables-buttons@2.4.1/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables-buttons@2.4.1/buttons.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables-buttons@2.4.1/buttons.html5.min.js') }}"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('libs/sweetalert2@11/sweetalert2.all.min.js') }}"></script>
     <script>
         // the overview's money, worked out again by the server after any change in a tab
         function refreshFinancials() {
@@ -994,6 +1031,11 @@
                 });
                 $('[data-fin="profit"]').toggleClass('text-success', f.profit >= 0).toggleClass('text-danger', f.profit < 0);
                 $('[data-fin="cash"]').toggleClass('text-primary', f.cash >= 0).toggleClass('text-danger', f.cash < 0);
+                if (Array.isArray(f.shares) && f.shares.length) {
+                    $('#projectShares').html(f.shares.map((s, i) =>
+                        `<tr><td class="text-muted">${i + 1}</td><td>${$('<i>').text(s.name).html()}</td><td class="text-center">${s.weight}</td>` +
+                        `<td class="text-center" dir="ltr">${s.percent}%</td><td class="text-end fw-semibold" dir="ltr">${fmt(s.amount)}</td></tr>`).join(''));
+                }
             });
         }
     </script>

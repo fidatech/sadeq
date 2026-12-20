@@ -3,7 +3,7 @@
 @section('title', 'Payroll')
 
 @section('css')
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('libs/datatables@1.13.6/dataTables.bootstrap5.min.css') }}">
 
     <style>
         body { background: linear-gradient(135deg, #f8f9ff 0%, #f2f4ff 100%); }
@@ -90,7 +90,7 @@
             <p class="mt-4">{{ __('ui.rule_daily') }}</p>
             <p>{{ __('ui.rule_monthly') }}</p>
             <div class="mt-2 locked-note">
-                <strong>Note:</strong> Fridays are auto counted as <b>Present</b> and are <b>payable</b>.
+                {{ __('ui.payroll_note_marked_days') }}
                 Future Shamsi months are locked.
             </div>
         </div>
@@ -219,7 +219,7 @@
 @endsection
 
 @section('js')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('libs/sweetalert2@11/sweetalert2.all.min.js') }}"></script>
 
 <script>
     const token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');

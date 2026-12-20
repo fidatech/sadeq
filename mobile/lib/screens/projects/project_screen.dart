@@ -282,7 +282,7 @@ class _Overview extends StatelessWidget {
       SectionTitle(t(context, 'profit_share_distribution')),
       Panel(
         child: b.shares.isEmpty
-            ? Padding(padding: const EdgeInsets.all(16), child: Text(t(context, 'no_profit_yet'), style: const TextStyle(color: AppColors.muted)))
+            ? _SharePreview(b: b, f: f)
             : Column(children: [
                 for (final s in b.shares)
                   ListTile(
@@ -322,4 +322,40 @@ class _Fig extends StatelessWidget {
           Num(value, style: TextStyle(fontWeight: FontWeight.w700, fontSize: bold ? 16 : 14.5, color: color)),
         ]),
       );
+}
+
+/// Before completion: what each assigned employee would get now — 10% of the profit, split by share
+/// weight (the website's rule; booked when the project is completed).
+class _SharePreview extends StatelessWidget {
+  const _SharePreview({required this.b, required this.f});
+  final ProjectBundle b;
+  final ProjectFacts f;
+
+  static const rate = 0.10;
+
+  @override
+  Widget build(BuildContext context) {
+    final team = b.assigned;
+    final pool = (f.profit > 0 ? f.profit : 0) * rate;
+    final weights = team.fold<double>(0, (s, a) => s + a.n('share_weight'));
+    final c = f.code;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Text(t(context, 'share_preview_note', {'rate': (rate * 100).round()}), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+      ),
+      if (team.isEmpty)
+        Padding(padding: const EdgeInsets.all(16), child: Text(t(context, 'no_profit_yet'), style: const TextStyle(color: AppColors.muted)))
+      else
+        for (final a in team)
+          ListTile(
+            title: Text(b.employees[a.i('employee_id')]?.s('name') ?? '#${a.s('employee_id')}'),
+            subtitle: Text('${ltr('${(weights > 0 ? a.n('share_weight') / weights * 100 : 0).toStringAsFixed(1)}%')}  ·  ${t(context, 'share_weight')}: ${a.s('share_weight')}'),
+            trailing: Num(money(weights > 0 ? pool * a.n('share_weight') / weights : 0, c), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.credit)),
+          ),
+      const Divider(),
+      InfoRow(t(context, 'total_distributed'), money(pool, c)),
+      InfoRow(t(context, 'company_profit'), money(f.profit - pool, c), bold: true),
+    ]);
+  }
 }

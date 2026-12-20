@@ -259,11 +259,13 @@ class InfoRow extends StatelessWidget {
 /// The ⋮ button of a row: Edit and Delete, always visible next to the row.
 /// [onDelete] makes the change and gives its outbox key; it is asked for first and sent at once.
 class RowMenu extends StatelessWidget {
-  const RowMenu({super.key, this.onEdit, this.onDelete, this.deleteQuestion, this.deleteLabel});
+  const RowMenu({super.key, this.onEdit, this.onDelete, this.deleteQuestion, this.deleteLabel, this.confirmDelete});
   final VoidCallback? onEdit;
   final Future<String> Function()? onDelete;
   final String? deleteQuestion;
   final String? deleteLabel;
+  /// Asks before deleting in place of the plain question (e.g. a second, admin approval step).
+  final Future<bool> Function()? confirmDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -273,7 +275,7 @@ class RowMenu extends StatelessWidget {
       icon: const Icon(Icons.more_vert, color: AppColors.muted),
       onSelected: (v) async {
         if (v == 'edit') onEdit!();
-        if (v == 'delete' && await confirm(context, deleteQuestion ?? t(context, 'delete_confirm_any'), action: deleteLabel) && context.mounted) {
+        if (v == 'delete' && await (confirmDelete?.call() ?? confirm(context, deleteQuestion ?? t(context, 'delete_confirm_any'), action: deleteLabel)) && context.mounted) {
           await saveAndSend(context, onDelete!, pop: false);
         }
       },

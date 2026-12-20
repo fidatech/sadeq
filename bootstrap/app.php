@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.token' => \App\Http\Middleware\ApiTokenAuth::class,
         ]);
         // dates are typed in Shamsi; everything behind the forms gets Gregorian
-        $middleware->web(append: [\App\Http\Middleware\ConvertShamsiDates::class]);
+        $middleware->web(append: [\App\Http\Middleware\ConvertShamsiDates::class, \App\Http\Middleware\PreventDuplicateSubmits::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (HttpException $e, $request) {

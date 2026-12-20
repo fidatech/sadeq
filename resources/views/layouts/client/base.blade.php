@@ -30,13 +30,13 @@
 
         <!-- Vendor Styles -->
         <link rel="stylesheet" href="{{ asset('assets/vendor/libs/node-waves/node-waves.css') }}" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" />
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('libs/remixicon@3.5.0/remixicon.css') }}" />
+        <link href="{{ asset('libs/bootstrap-icons@1.10.5/bootstrap-icons.min.css') }}" rel="stylesheet">
         <link rel="stylesheet" href="{{ asset('assets/vendor/libs/pickr/pickr-themes.css') }}" />
         <link rel="stylesheet" href="{{ asset('assets/vendor/css/core.css') }}" />
         <link rel="stylesheet" href="{{ asset('assets/css/demo.css') }}" />
         <link rel="stylesheet" href="{{ asset('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
-        <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+        <link href="{{ asset('libs/sweetalert2@11/sweetalert2.min.css') }}" rel="stylesheet">
 
         @yield('css')
 
@@ -62,14 +62,14 @@
         </div>
 
         <!-- Core JS -->
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="{{ asset('libs/jquery@3.7.1/jquery.min.js') }}"></script>
         <script src="{{ asset('assets/vendor/libs/popper/popper.js') }}"></script>
         <script src="{{ asset('assets/vendor/js/bootstrap.js') }}"></script>
         <script src="{{ asset('assets/vendor/libs/node-waves/node-waves.js') }}"></script>
         <script src="{{ asset('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js') }}"></script>
         <script src="{{ asset('assets/vendor/js/menu.js') }}"></script>
         <script src="{{ asset('assets/js/main.js') }}"></script>
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="{{ asset('libs/sweetalert2@11/sweetalert2.all.min.js') }}"></script>
         @yield('js')
 
     </body>

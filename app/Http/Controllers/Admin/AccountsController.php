@@ -456,16 +456,40 @@ public function filteredSummary($id, Request $request)
             return response()->json(['success' => false, 'message' => __('ui.account_protected')], 422);
         }
 
+        // an account still in use elsewhere (a project's client, a safe of payments or expenses,
+        // an employee) is not deleted: say where it is used instead of failing
+        $usedBy = collect([
+            'projects'          => DB::table('projects')->where('client_account_id', $account->id)->count(),
+            'expenses'          => DB::table('expenses')->where('paid_from_account_id', $account->id)->orWhere('vendor_account_id', $account->id)->count(),
+            'project_payments'  => DB::table('project_payments')->where('client_account_id', $account->id)->orWhere('received_in_account_id', $account->id)->count(),
+            'material_purchases'=> DB::table('material_purchases')->where('vendor_account_id', $account->id)->orWhere('paid_from_account_id', $account->id)->count(),
+            'employees'         => DB::table('employees')->where('account_id', $account->id)->count(),
+        ])->filter();
+        if ($usedBy->isNotEmpty()) {
+            return response()->json(['success' => false, 'message' => __('ui.account_in_use', [
+                'where' => $usedBy->map(fn ($n, $t) => __('ui.table_'.$t).' ('.$n.')')->implode('، '),
+            ])], 422);
+        }
+
+        // its transactions go with it, but only when an admin approves that (second step)
+        $count = Transaction::where('account_id', $account->id)->count();
+        if ($count > 0 && ! request()->boolean('approve_transactions')) {
+            return response()->json([
+                'success' => false,
+                'needs_approval' => true,
+                'transactions' => $count,
+                'message' => __('ui.account_delete_needs_approval', ['n' => $count]),
+            ], 409);
+        }
+        if ($count > 0 && ! auth()->user()?->hasRole('admin')) {
+            return response()->json(['success' => false, 'message' => __('ui.only_admin_approves')], 403);
+        }
+
         try {
-            $hasTransactions = Transaction::where('account_id', $account->id)->exists();
-
-            if ($hasTransactions) {
-                // Delete all related transactions
+            DB::transaction(function () use ($account) {
                 Transaction::where('account_id', $account->id)->delete();
-            }
-
-            // Then delete the account
-            $account->delete();
+                $account->delete();
+            });
 
             return response()->json([
                 'success' => true,

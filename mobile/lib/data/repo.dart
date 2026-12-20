@@ -112,12 +112,18 @@ class Repo {
     return 'accounts|${a.key}';
   }
 
-  /// Delete an account; the website deletes its transactions with it.
-  Future<String> deleteAccount(Account a) async {
+  /// How many transactions an account has here (asked before deleting it).
+  Future<int> accountTxnCount(String key) async =>
+      (await db.rawQuery('SELECT COUNT(*) AS n FROM transactions WHERE account_key = ? AND deleted = 0', [key])).first['n'] as int? ?? 0;
+
+  /// Delete an account. With transactions, the website deletes them too, but only when an admin
+  /// approved it ([approveTransactions]); otherwise it refuses and the account comes back at the next sync.
+  Future<String> deleteAccount(Account a, {bool approveTransactions = false}) async {
     await db.transaction((tx) async {
       await tx.delete('accounts', where: 'key = ?', whereArgs: [a.key]);
       await tx.delete('transactions', where: 'account_key = ?', whereArgs: [a.key]);
-      await _web(tx, 'accounts|${a.key}', 'DELETE', 'admin/accounts/${_pathRef(a.key)}', const {}, a.name);
+      await _web(tx, 'accounts|${a.key}', 'DELETE', 'admin/accounts/${_pathRef(a.key)}',
+          {'approve_transactions': approveTransactions ? 1 : 0}, a.name);
     });
     return 'accounts|${a.key}';
   }

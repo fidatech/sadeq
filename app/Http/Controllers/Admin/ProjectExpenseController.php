@@ -145,9 +145,10 @@ class ProjectExpenseController extends Controller
 public function reportIndex()
 {
     $projects   = Project::orderBy('name')->get();
-    $currencies = \App\Models\Currency::all();
+    $currencies = \App\Models\Currency::orderBy('id')->get();
+    $safes      = \App\Models\Account::where('is_safe', true)->orderBy('id')->get();
 
-    return view('admin.projects.expenses.report', compact('projects', 'currencies'));
+    return view('admin.projects.expenses.report', compact('projects', 'currencies', 'safes'));
 }
 
 public function reportData(Request $request)

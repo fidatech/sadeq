@@ -8,6 +8,9 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Project extends Model
 {
+    /** The part of a project's profit shared among its employees, by their share weights. */
+    public const PROFIT_SHARE_RATE = 0.10;
+
     use LogsActivity;
 
     protected static $logName = 'project';
@@ -140,6 +143,18 @@ class Project extends Model
         $contract  = (float) $this->contract_amount;
         $expenses  = round($materials + $other, 2);
 
+        // the employees' part of the profit, split by their share weights (as on completion)
+        $pool = round(max($contract - $expenses, 0) * self::PROFIT_SHARE_RATE, 2);
+        $team = $this->employees()->get();
+        $weights = (float) $team->sum(fn ($e) => (float) $e->pivot->share_weight);
+        $shares = $team->map(fn ($e) => [
+            'employee_id' => $e->id,
+            'name'        => $e->name,
+            'weight'      => (float) $e->pivot->share_weight,
+            'percent'     => $weights > 0 ? round((float) $e->pivot->share_weight / $weights * 100, 2) : 0,
+            'amount'      => $weights > 0 ? round($pool * (float) $e->pivot->share_weight / $weights, 2) : 0,
+        ])->values()->all();
+
         return [
             'currency'  => $this->currency?->code,
             'contract'  => $contract,
@@ -150,6 +165,9 @@ class Project extends Model
             'expenses'  => $expenses,
             'profit'    => round($contract - $expenses, 2),
             'cash'      => round($received - $expenses, 2),
+            'share_rate' => self::PROFIT_SHARE_RATE,
+            'share_pool' => $pool,
+            'shares'     => $shares,
         ];
     }
 

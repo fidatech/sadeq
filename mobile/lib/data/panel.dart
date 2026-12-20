@@ -92,6 +92,7 @@ class PanelStore {
       } else if (table != null && deletes != null) {
         entity = deletes;
         await tx.update('rows', {'deleted': 1, 'pending': 1}, where: 'tbl = ? AND key = ?', whereArgs: [table, deletes]);
+        if (table == 'projects') await _hideProjectParts(tx, deletes);
       }
       await tx.insert('outbox', {
         'uuid': uuid,
@@ -102,6 +103,21 @@ class PanelStore {
       });
     });
     return table == null ? entity : '$table|$entity';
+  }
+
+  /// A deleted project takes everything of it along (the website deletes them too): hide them at once.
+  Future<void> _hideProjectParts(Transaction tx, String projectKey) async {
+    final row = await tx.query('rows', columns: ['data'], where: 'tbl = ? AND key = ?', whereArgs: ['projects', projectKey]);
+    final id = row.isEmpty ? null : (jsonDecode('${row.first['data']}') as Map<String, dynamic>)['id'];
+    if (id == null) return;
+    final parts = await tx.query('rows', columns: ['tbl', 'key', 'data'], where: 'tbl <> ? AND deleted = 0', whereArgs: ['projects']);
+    for (final r in parts) {
+      final data = jsonDecode('${r['data']}');
+      if (data is Map && '${data['project_id']}' == '$id') {
+        await tx.update('rows', {'deleted': 1}, where: 'tbl = ? AND key = ?', whereArgs: [r['tbl'], r['key']]);
+      }
+    }
+    await tx.delete('expenses', where: 'project_id = ?', whereArgs: [id]);
   }
 
   // ------------------------------------------------------------ server pages

@@ -151,11 +151,25 @@ class _AccountTile extends StatelessWidget {
           ]),
           RowMenu(
             onEdit: session.can('update customers') ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => AccountFormScreen(account: account))) : null,
-            onDelete: session.can('delete customers') && !account.isProtected ? () => context.read<Repo>().deleteAccount(account) : null,
-            deleteQuestion: t(context, 'delete_account_confirm'),
+            onDelete: session.can('delete customers') && !account.isProtected ? () => deleteAccountApproved(context, account) : null,
+            confirmDelete: () => confirmAccountDelete(context, account),
           ),
         ]),
       ),
     );
   }
+}
+
+/// Deleting an account asks first; when it has transactions, an admin must approve deleting them too.
+Future<bool> confirmAccountDelete(BuildContext context, Account a) async {
+  if (!await confirm(context, t(context, 'delete_account_confirm')) || !context.mounted) return false;
+  final n = await context.read<Repo>().accountTxnCount(a.key);
+  if (n == 0 || !context.mounted) return n == 0;
+  return confirm(context, t(context, 'delete_account_approval', {'n': n}), action: t(context, 'approve_delete'));
+}
+
+/// The delete itself, approved when the account has transactions (asked in [confirmAccountDelete]).
+Future<String> deleteAccountApproved(BuildContext context, Account a) async {
+  final repo = context.read<Repo>();
+  return repo.deleteAccount(a, approveTransactions: await repo.accountTxnCount(a.key) > 0);
 }

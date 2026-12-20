@@ -23,8 +23,8 @@
     <meta name="twitter:image" content="https://fida.af/images/rahe-arya-sarafi.jpg" />
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/node-waves/node-waves.css') }}" />
     <!-- Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('libs/remixicon@3.5.0/remixicon.css') }}" />
+    <link href="{{ asset('libs/bootstrap-icons@1.10.5/bootstrap-icons.min.css') }}" rel="stylesheet">
 
     <link rel="stylesheet" href="{{ asset('assets/vendor/libs/pickr/pickr-themes.css') }}" />
 
@@ -116,8 +116,6 @@
 
     </style>
     @endif
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css">
     <style>
         html {
             font-size: 15px;
@@ -194,7 +192,7 @@
                             <div class="card border-0 shadow-sm h-100">
                                 <div class="card-body p-2">
                                     <h6 class="text-primary fw-semibold mb-2" style="font-size: 0.95rem;">
-                                        <i class="fas fa-user-circle me-1"></i> Client Information
+                                        <i class="bi bi-person-circle me-1"></i> Client Information
                                     </h6>
                                     <div class="row mb-2">
                                         <div class="col-6">
@@ -214,7 +212,7 @@
                             <div class="card border-0 shadow-sm h-100">
                                 <div class="card-body p-2">
                                     <h6 class="text-primary fw-semibold mb-2" style="font-size: 0.95rem;">
-                                        <i class="fas fa-balance-scale me-1"></i> Balances
+                                        <i class="bi bi-bank me-1"></i> Balances
                                     </h6>
                                     <div class="d-flex flex-column gap-2">
                                         @php
@@ -281,7 +279,7 @@
         </div>
     </div>
     <!-- Core JS -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{{ asset('libs/jquery@3.7.1/jquery.min.js') }}"></script>
 
     <script src="{{ asset('assets/vendor/libs/popper/popper.js') }}"></script>
     <script src="{{ asset('assets/vendor/js/bootstrap.js') }}"></script>

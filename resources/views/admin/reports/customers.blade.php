@@ -3,8 +3,8 @@
 @section('title', 'Customers Report')
 
 @section('css')
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('libs/datatables@1.13.6/dataTables.bootstrap5.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('libs/datatables-buttons@2.4.1/buttons.bootstrap5.min.css') }}">
 @endsection
 
 @section('content')
@@ -126,12 +126,12 @@
 
 
 @section('js')
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+    <script src="{{ asset('libs/datatables@1.13.6/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables@1.13.6/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables-buttons@2.4.1/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables-buttons@2.4.1/buttons.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables-buttons@2.4.1/buttons.html5.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables-buttons@2.4.1/buttons.print.min.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
     <script>

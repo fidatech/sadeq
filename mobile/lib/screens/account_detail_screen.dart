@@ -12,6 +12,7 @@ import '../widgets/common.dart';
 import '../widgets/loader.dart';
 import '../widgets/forms.dart';
 import 'account_form_screen.dart';
+import 'accounts_screen.dart' show confirmAccountDelete, deleteAccountApproved;
 import 'transaction_form_screen.dart';
 import 'transaction_sheet.dart';
 
@@ -71,8 +72,8 @@ class _AccountDetailScreenState extends State<AccountDetailScreen> {
                   if (v == 'edit') {
                     await Navigator.push(context, MaterialPageRoute(builder: (_) => AccountFormScreen(account: a)));
                     if (context.mounted) setState(() {});
-                  } else if (v == 'delete' && await confirm(context, t(context, 'delete_account_confirm')) && context.mounted) {
-                    await saveAndSend(context, () => context.read<Repo>().deleteAccount(a));
+                  } else if (v == 'delete' && await confirmAccountDelete(context, a) && context.mounted) {
+                    await saveAndSend(context, () => deleteAccountApproved(context, a));
                   }
                 },
                 itemBuilder: (c) => [

@@ -27,9 +27,9 @@
         @include('layouts.admin.font')
 
         {{-- icon fonts and plugins the pages use --}}
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+        <link rel="stylesheet" href="{{ asset('libs/remixicon@3.5.0/remixicon.css') }}" />
+        <link rel="stylesheet" href="{{ asset('libs/bootstrap-icons@1.10.5/bootstrap-icons.min.css') }}">
+        <link rel="stylesheet" href="{{ asset('libs/sweetalert2@11/sweetalert2.min.css') }}">
 
         @yield('css')
     </head>
@@ -74,10 +74,10 @@
         <form method="POST" id="logout-form" action="{{ route('logout') }}" hidden>@csrf</form>
 
         {{-- Core JS --}}
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="{{ asset('libs/jquery@3.7.1/jquery.min.js') }}"></script>
         <script src="{{ asset('assets/vendor/libs/popper/popper.js') }}"></script>
         <script src="{{ asset('assets/vendor/js/bootstrap.js') }}"></script>
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="{{ asset('libs/sweetalert2@11/sweetalert2.all.min.js') }}"></script>
         <script>window.ERP_TEXT = {{ Illuminate\Support\Js::from(['noResults' => __('ui.no_results')]) }};</script>
         <script src="{{ asset_v('fida/js/app.js') }}"></script>
         <script src="{{ asset_v('fida/js/shamsi.js') }}"></script>

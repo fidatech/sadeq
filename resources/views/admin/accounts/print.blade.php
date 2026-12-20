@@ -3,8 +3,6 @@
 @section('title', 'Account Summary')
 
 @section('css')
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css">
 <style>
     html { font-size: 15px; background: #f0f2f5; }
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -104,8 +102,8 @@
 
 @section('content')
 <div class="export-actions">
-    <button class="btn btn-outline-primary btn-sm" id="exportImage"><i class="fas fa-image"></i> Export Image</button>
-    <button class="btn btn-outline-danger btn-sm" id="exportPdf"><i class="fas fa-file-pdf"></i> Export PDF</button>
+    <button class="btn btn-outline-primary btn-sm" id="exportImage"><i class="bi bi-image"></i> Export Image</button>
+    <button class="btn btn-outline-danger btn-sm" id="exportPdf"><i class="bi bi-file-earmark-pdf"></i> Export PDF</button>
 </div>
 
 <div id="export-area" class="export-box">
@@ -118,7 +116,7 @@
     </div>
 
     <div class="section-card">
-        <div class="section-title"><i class="fas fa-user-circle me-2"></i> Client Information</div>
+        <div class="section-title"><i class="bi bi-person-circle me-2"></i> Client Information</div>
         <div class="info-item"><span class="info-label">Code:</span><span class="info-value">{{ $account->code }}</span></div>
         {{-- <div class="info-item"><span class="info-label">Category:</span><span class="info-value">{{ $account->subCategory->name ?? 'N/A' }}</span></div> --}}
         <div class="info-item"><span class="info-label">Contact:</span><span class="info-value">{{ $account->contact ?? 'N/A' }}</span></div>
@@ -127,7 +125,7 @@
     </div>
 
     <div class="section-card">
-        <div class="section-title"><i class="fas fa-wallet me-2"></i> Currency Summary</div>
+        <div class="section-title"><i class="bi bi-wallet2 me-2"></i> Currency Summary</div>
         <div class="currency-summary-row">
             @foreach ($summariesByCurrency as $currency => $summary)
                 @php

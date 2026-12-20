@@ -314,6 +314,9 @@ void main() {
     await settle(tester);
     await tester.tap(find.byType(FloatingActionButton));
     await settle(tester);
+    await shot(tester, '28a_projects_add_menu_ps');
+    await tester.tap(find.text('نوې پروژه').last);
+    await settle(tester);
     await shot(tester, '28_project_form_ps');
     back(tester);
     await settle(tester);

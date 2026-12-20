@@ -231,19 +231,36 @@ class ProjectsController extends Controller
         ]);
     }
 
+    /**
+     * A deleted project leaves nothing behind: its payments, expenses (wages too), materials used,
+     * attendance, profit shares and every transaction they made go with it.
+     */
     public function destroy(Project $project)
     {
-        Transaction::where('table_name', 'projects')
-            ->where('table_row_id', $project->id)
-            ->delete();
+        DB::transaction(function () use ($project) {
+            $ids = fn (string $table) => DB::table($table)->where('project_id', $project->id)->pluck('id')->all();
+            $paymentIds = $ids('project_payments');
+            $expenseIds = $ids('expenses');
+            $materialIds = $ids('project_materials');
+            $shareIds = $ids('project_profit_share_details');
 
-        foreach ($project->materials as $material) {
-            Transaction::where('table_name', 'project_materials')
-                ->where('table_row_id', $material->pivot->id)
-                ->delete();
-        }
+            $remove = fn (array $tables, array $rowIds) => $rowIds
+                ? Transaction::whereIn('table_name', $tables)->whereIn('table_row_id', $rowIds)->delete() : 0;
+            Transaction::where('table_name', 'projects')->where('table_row_id', $project->id)->delete();
+            $remove(['project_payment', 'project_payments'], $paymentIds);
+            $remove(['project_expense', 'expenses'], $expenseIds);
+            $remove(['project_materials', 'project_material'], $materialIds);
+            $remove(['project_profit_share_details'], $shareIds);
 
-        $project->delete();
+            DB::table('expenses')->where('project_id', $project->id)->delete();
+            DB::table('employee_attendances')->where('project_id', $project->id)->delete();
+            DB::table('project_payments')->where('project_id', $project->id)->delete();
+            DB::table('project_materials')->where('project_id', $project->id)->delete();
+            DB::table('project_profit_share_details')->where('project_id', $project->id)->delete();
+            DB::table('project_employee')->where('project_id', $project->id)->delete();
+
+            $project->delete();
+        });
 
         return response()->json([
             'status'  => 'success',
@@ -570,7 +587,7 @@ class ProjectsController extends Controller
             $netProfit = $project->financials()['profit'];
             if ($netProfit < 0) $netProfit = 0;
 
-            $profitPool = $netProfit * 0.10;
+            $profitPool = $netProfit * Project::PROFIT_SHARE_RATE;
 
             $employees = $project->employees()->withPivot('share_weight')->get();
             $totalWeight = $employees->sum('pivot.share_weight');

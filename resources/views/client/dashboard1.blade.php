@@ -7,8 +7,8 @@
   <title>Client Wallet</title>
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+  <link href="{{ asset('libs/bootstrap@5.3.2/bootstrap.min.css') }}" rel="stylesheet">
+  <script src="{{ asset('libs/chart.js@4.4.1/chart.umd.js') }}"></script>
 
   <style>
     :root{
@@ -368,7 +368,7 @@
   <a href="#" data-target="tab-remit"><i class="fa-solid fa-paper-plane"></i><span>Remit</span></a>
 </nav>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="{{ asset('libs/jquery@3.7.1/jquery.min.js') }}"></script>
 <script>
 (() => {
   const $ = window.jQuery;

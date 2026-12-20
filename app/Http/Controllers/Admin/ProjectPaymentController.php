@@ -177,7 +177,9 @@ class ProjectPaymentController extends Controller
 public function reportIndex()
 {
     return view('admin.projects.payments.report', [
-        'projects' => Project::orderBy('name')->get(),
+        'projects'   => Project::orderBy('name')->get(),
+        'safes'      => \App\Models\Account::where('is_safe', true)->orderBy('id')->get(),
+        'currencies' => \App\Models\Currency::orderBy('id')->get(),
     ]);
 }
 

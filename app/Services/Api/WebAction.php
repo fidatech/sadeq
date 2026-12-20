@@ -39,6 +39,8 @@ class WebAction
         $sub = Request::create('/'.$path, $method, $data);
         $sub->headers->set('Accept', 'application/json');
         $sub->headers->set('X-Requested-With', 'XMLHttpRequest');
+        // the app's changes are made once already (api_ops), never refused as repeats
+        $sub->attributes->set('mobile_op', true);
         $sub->setUserResolver(fn () => $user);
 
         try {

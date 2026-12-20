@@ -2,7 +2,7 @@
 @section('title', 'Expense Categories')
 
 @section('css')
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('libs/datatables@1.13.6/dataTables.bootstrap5.min.css') }}">
     <style>
         .offcanvas-header .btn-close {
             margin: 0;
@@ -67,10 +67,9 @@
 @endsection
 
 @section('js')
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ asset('libs/datatables@1.13.6/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables@1.13.6/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('libs/sweetalert2@11/sweetalert2.all.min.js') }}"></script>
 
     <script>
         $(function() {

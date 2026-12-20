@@ -3,8 +3,8 @@
 @section('title', 'Project Payments Report')
 
 @section('css')
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="{{ asset('libs/datatables@1.13.6/dataTables.bootstrap5.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('libs/select2@4.1.0-rc.0/select2.min.css') }}" />
     <style>
         .summary-card {
             border-radius: 14px;
@@ -39,6 +39,9 @@
     <!-- PAGE HEADER -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="fw-bold mb-0">{{ __('ui.project_payments_report') }}</h4>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#quickPaymentModal">
+            <i class="bi bi-plus-lg"></i> {{ __('ui.add_payment') }}
+        </button>
     </div>
 
     <!-- FILTERS -->
@@ -85,12 +88,13 @@
         </table>
     </div>
 
+    @include('admin.projects.partials.quick-add')
 @endsection
 
 
 @section('js')
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="{{ asset('libs/datatables@1.13.6/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('libs/select2@4.1.0-rc.0/select2.min.js') }}"></script>
 
     <script>
         $('.select2').select2({

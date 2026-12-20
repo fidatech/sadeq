@@ -3,10 +3,8 @@
 @section('title', 'Account Details')
 
 @section('css')
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('libs/datatables@1.13.6/dataTables.bootstrap5.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('libs/datatables-buttons@2.4.1/buttons.bootstrap5.min.css') }}">
     <link href="https://fonts.googleapis.com/earlyaccess/droidarabickufi.css" rel="stylesheet">
 
     <style>
@@ -105,7 +103,7 @@
                     <div class="card-body p-3">
                         <div class="export-actions mb-2 text-end">
                             <a href="{{ route('admin.accounts.exportPdf', $account->id) }}" class="btn btn-sm btn-outline-primary">
-                                <i class="fas fa-file-pdf"></i> {{ __('ui.pdf_statement') }}
+                                <i class="bi bi-file-earmark-pdf"></i> {{ __('ui.pdf_statement') }}
                             </a>
                         </div>
 
@@ -125,7 +123,7 @@
                                     <div class="card border-0 shadow-sm h-100">
                                         <div class="card-body p-2">
                                             <h6 class="text-primary fw-semibold mb-2" style="font-size: 0.95rem;">
-                                                <i class="fas fa-user-circle me-1"></i> {{ __('ui.client_information') }}
+                                                <i class="bi bi-person-circle me-1"></i> {{ __('ui.client_information') }}
                                             </h6>
                                             <div class="row mb-2">
                                                 <div class="col-6">
@@ -381,55 +379,17 @@
 
 
 @section('js')
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src="{{ asset('libs/datatables@1.13.6/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables@1.13.6/dataTables.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables-buttons@2.4.1/dataTables.buttons.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables-buttons@2.4.1/buttons.bootstrap5.min.js') }}"></script>
+    <script src="{{ asset('libs/datatables-buttons@2.4.1/buttons.html5.min.js') }}"></script>
+    <script src="{{ asset('libs/moment@2.29.4/moment.min.js') }}"></script>
+    @include('admin.accounts.partials.delete-js')
 
     <script>
         function deleteAccountPermanently(id) {
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "Deleting this account will permanently remove all its transactions, history, and associated data. This action cannot be undone.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Yes, delete it!'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: `/admin/accounts/${id}`,
-                        type: 'POST',
-                        data: {
-                            _method: 'DELETE',
-                            _token: '{{ csrf_token() }}'
-                        },
-                        success: function() {
-                            Swal.fire({
-                                icon: 'success',
-                                title: 'Deleted!',
-                                text: 'Account deleted successfully.',
-                                timer: 3000,
-                                showConfirmButton: false
-                            }).then(() => {
-                                location.replace("{{ route('admin.accounts.index') }}");
-                            });
-                        },
-                        error: function(xhr) {
-                            Swal.fire({
-                                icon: 'error',
-                                title: 'Oops...',
-                                text: xhr.responseJSON?.message || 'Something went wrong!',
-                                timer: 3000,
-                                showConfirmButton: false
-                            });
-                        }
-                    });
-                }
-            });
+            erpDeleteAccount(`{{ url('admin/accounts') }}/${id}`, () => location.replace("{{ route('admin.accounts.index') }}"));
         }
 
         $(document).ready(function() {
