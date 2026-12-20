@@ -109,7 +109,7 @@
                 <!-- Joining Date -->
                 <div class="mb-3">
                     <label class="form-label">{{ __('ui.joining_date') }}</label>
-                    <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" name="joining_date" class="form-control">
+                    <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" value="{{ input_date(now()) }}" name="joining_date" class="form-control">
                     <span class="text-danger error-text joining_date_error"></span>
                 </div>
 

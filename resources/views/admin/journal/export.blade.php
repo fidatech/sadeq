@@ -167,7 +167,7 @@
                         <tr>
                             <td class="text-center">{{ $i + 1 }}</td>
                             <td>{{ shamsi($txn->created_at, true) }}</td>
-                            <td>[{{ $txn->account->code ?? '-' }}] <br> {{ $txn->account->name ?? '-' }}</td>
+                            <td>[{{ $txn->account->code ?? '-' }}] <br> {{ $txn->account->name ?? '-' }}@if ($txn->cash_account_name)<br><small>{{ $txn->cash_account_name }}</small>@endif</td>
                             <td>{{ $txn->note }}</td>
                             <td class="{{ $txn->transaction_type === 'credit' ? 'credit' : 'debit' }}">
                                 {{ ucfirst($txn->transaction_type) }}

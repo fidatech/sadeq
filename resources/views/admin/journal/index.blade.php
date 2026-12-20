@@ -186,8 +186,11 @@
                     {
                         data: 'account_code',
                         name: 'account.code',
+                        orderable: false,
+                        // one line per entry: the party, and the safe the money went through
                         render: (code, type, row) =>
-                            `<span class="fw-bold text-primary">[${code}]<br>${row.account_name}</span>`
+                            `<span class="fw-bold text-primary">[${code}] ${$('<i>').text(row.account_name).html()}</span>` +
+                            (row.cash_account ? `<br><small class="text-muted"><i class="bi bi-safe2 me-1"></i>${$('<i>').text(row.cash_account).html()}</small>` : '')
                     },
                     {
                         data: 'note',
@@ -198,22 +201,16 @@
                         name: 'transaction_type',
                         render: function(data) {
                             const classList = data === 'credit' ? 'badge rounded-pill bg-success' : 'badge rounded-pill bg-danger';
-                            const text = data.charAt(0).toUpperCase() + data.slice(1);
+                            const text = data === 'credit' ? @json(__('ui.credit')) : @json(__('ui.debit'));
                             return `<span class="${classList}">${text}</span>`;
                         }
                     },
                     {
                         data: 'type',
                         name: 'type',
-                        render: function(data) {
-                            const classList = {
-                                journal: 'badge rounded-pill bg-primary',
-                                exchange: 'badge rounded-pill bg-info',
-                                'exchange-purchase': 'badge rounded-pill bg-warning',
-                                remittance: 'badge rounded-pill bg-secondary'
-                            } [data] || 'badge rounded-pill bg-dark';
-                            const text = data.charAt(0).toUpperCase() + data.slice(1);
-                            return `<span class="${classList}">${text}</span>`;
+                        render: function(data, type, row) {
+                            const classList = data === 'journal' ? 'badge rounded-pill bg-primary' : 'badge rounded-pill bg-secondary';
+                            return `<span class="${classList}">${$('<i>').text(row.type_label || data).html()}</span>`;
                         }
                     },
                     {
@@ -236,7 +233,7 @@
                             return `
                                 <div class="btn-group btn-group-sm gap-2" role="group">
                                     @can('delete journal')
-                                        <button class="btn btn-outline-danger rounded-pill btn-sm btn-delete" data-id="${id}" title="Delete"><i class="bi bi-trash"></i></button>
+                                        ${row.manual ? `<button class="btn btn-outline-danger rounded-pill btn-sm btn-delete" data-id="${id}" title="Delete"><i class="bi bi-trash"></i></button>` : ''}
                                     @endcan
                                     @can('send-whatsapp journal')
                                     <a href="${whatsappLink}" target="_blank" class="btn btn-outline-success rounded-pill btn-sm" title="Send on WhatsApp"><i class="bi bi-whatsapp"></i></a>
@@ -326,17 +323,17 @@
                                     </div>
 
                                     <div class="d-flex justify-content-between align-items-center fs-6 mb-3">
-                                        <span class="fw-semibold text-white">💰 Total Credit</span>
+                                        <span class="fw-semibold text-white">💰 {{ __('ui.total_credit') }}</span>
                                         <span class="fw-bold fs-5">${symbol} ${Math.round(credit).toLocaleString()}</span>
                                     </div>
 
                                     <div class="d-flex justify-content-between align-items-center fs-6 mb-3">
-                                        <span class="fw-semibold text-white">📤 Total Debit</span>
+                                        <span class="fw-semibold text-white">📤 {{ __('ui.total_debit') }}</span>
                                         <span class="fw-bold fs-5">${symbol} ${Math.round(debit).toLocaleString()}</span>
                                     </div>
 
                                     <div class="d-flex justify-content-between align-items-center fs-6">
-                                        <span class="fw-semibold text-white">${balanceIcon} Balance</span>
+                                        <span class="fw-semibold text-white">${balanceIcon} {{ __('ui.balance') }}</span>
                                         <span class="fw-bold fs-5">${symbol} ${Math.round(balance).toLocaleString()}</span>
                                     </div>
                                 </div>

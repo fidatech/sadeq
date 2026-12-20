@@ -41,7 +41,7 @@ class ProjectBundle {
 
 /// An expense of the project: from the server, or a preview of a change not sent yet.
 class ExpenseItem {
-  ExpenseItem({required this.key, this.id, required this.amount, required this.date, this.description, this.paidFrom, this.vendor, this.paidFromId, this.vendorId, this.currencyId, this.pending = false});
+  ExpenseItem({required this.key, this.id, required this.amount, required this.date, this.description, this.paidFrom, this.vendor, this.paidFromId, this.vendorId, this.currencyId, this.employeeId, this.pending = false});
   final String key;
   final int? id;
   final double amount;
@@ -52,6 +52,8 @@ class ExpenseItem {
   final int? paidFromId;
   final int? vendorId;
   final int? currencyId;
+  /// Set on a wage booked when the project was completed.
+  final int? employeeId;
   final bool pending;
 }
 
@@ -90,6 +92,7 @@ Future<ProjectBundle?> loadProject(BuildContext context, String key) async {
         paidFromId: int.tryParse('${d['paid_from_account_id']}'),
         vendorId: int.tryParse('${d['vendor_account_id'] ?? ''}'),
         currencyId: int.tryParse('${d['currency_id']}'),
+        employeeId: int.tryParse('${d['employee_id'] ?? ''}'),
         paidFrom: accounts[int.tryParse('${d['paid_from_account_id']}')]?.name,
         vendor: accounts[int.tryParse('${d['vendor_account_id'] ?? ''}')]?.name,
         pending: preview != null,
@@ -215,7 +218,6 @@ class _Overview extends StatelessWidget {
     final f = b.facts;
     final p = b.project;
     final c = f.code;
-    final distributed = b.shares.fold<double>(0, (s, x) => s + x.n('amount'));
     return ListView(padding: const EdgeInsets.all(16), children: [
       Container(
         padding: const EdgeInsets.all(16),
@@ -279,22 +281,8 @@ class _Overview extends StatelessWidget {
           ],
         ]),
       ),
-      SectionTitle(t(context, 'profit_share_distribution')),
-      Panel(
-        child: b.shares.isEmpty
-            ? _SharePreview(b: b, f: f)
-            : Column(children: [
-                for (final s in b.shares)
-                  ListTile(
-                    title: Text(b.employees[s.i('employee_id')]?.s('name') ?? '#${s.s('employee_id')}'),
-                    subtitle: Text('${ltr('${s.n('share_percent').toStringAsFixed(1)}%')}  ·  ${t(context, 'share_weight')}: ${s.s('share_weight')}'),
-                    trailing: Num(money(s.n('amount'), c), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.credit)),
-                  ),
-                const Divider(),
-                InfoRow(t(context, 'total_distributed'), money(distributed, c)),
-                InfoRow(t(context, 'company_profit'), money(f.profit - distributed, c), bold: true),
-              ]),
-      ),
+      SectionTitle(t(context, 'employee_earnings')),
+      Panel(child: _Earnings(b: b, f: f)),
     ]);
   }
 }
@@ -324,38 +312,107 @@ class _Fig extends StatelessWidget {
       );
 }
 
-/// Before completion: what each assigned employee would get now — 10% of the profit, split by share
-/// weight (the website's rule; booked when the project is completed).
-class _SharePreview extends StatelessWidget {
-  const _SharePreview({required this.b, required this.f});
+/// Each employee's earnings from the project: salary for the days worked, profit share, and both,
+/// with the totals. Completed: what was booked. Before: what completion would book now (the
+/// website's rule: wages first, then 10% of the profit left, split by share weight).
+class _Earnings extends StatelessWidget {
+  const _Earnings({required this.b, required this.f});
   final ProjectBundle b;
   final ProjectFacts f;
 
   static const rate = 0.10;
 
+  static double wageFor(R? e, int days) {
+    if (e == null || days <= 0) return 0;
+    return switch (e.s('salary_type')) {
+      'daily' => days * e.n('daily_wage'),
+      'monthly' => days * e.n('monthly_salary') / 30,
+      _ => 0,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final completed = b.project.s('status') == 'completed';
     final team = b.assigned;
-    final pool = (f.profit > 0 ? f.profit : 0) * rate;
+    final days = <int, int>{};
+    b.attendance.forEach((k, status) {
+      if (['present', 'half_day', 'on_site'].contains(status)) {
+        final id = int.tryParse(k.split('|').first);
+        if (id != null) days[id] = (days[id] ?? 0) + 1;
+      }
+    });
+    final salary = <int, double>{
+      for (final a in team)
+        a.i('employee_id') ?? 0: completed
+            ? b.expenses.where((e) => e.employeeId == a.i('employee_id')).fold(0, (s, e) => s + e.amount)
+            : wageFor(b.employees[a.i('employee_id')], days[a.i('employee_id')] ?? 0),
+    };
+    final pending = completed ? 0.0 : salary.values.fold<double>(0, (s, v) => s + v);
+    final profitLeft = f.profit - pending;
+    final pool = (profitLeft > 0 ? profitLeft : 0) * rate;
     final weights = team.fold<double>(0, (s, a) => s + a.n('share_weight'));
+    double shareOf(R a) => completed
+        ? b.shares.where((s) => s.i('employee_id') == a.i('employee_id')).fold(0, (s, r) => s + r.n('amount'))
+        : (weights > 0 ? pool * a.n('share_weight') / weights : 0);
+
     final c = f.code;
+    final totSalary = team.fold<double>(0, (s, a) => s + (salary[a.i('employee_id')] ?? 0));
+    final totShare = team.fold<double>(0, (s, a) => s + shareOf(a));
+    const head = TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600);
+    Widget cell(String v, {bool bold = false, Color? color}) =>
+        Expanded(flex: 3, child: Num(v, textAlign: TextAlign.end, style: TextStyle(fontSize: 13, fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color)));
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        child: Text(t(context, 'share_preview_note', {'rate': (rate * 100).round()}), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+        child: Text(completed ? t(context, 'earnings_booked') : t(context, 'share_preview_note', {'rate': (rate * 100).round()}),
+            style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
       ),
       if (team.isEmpty)
-        Padding(padding: const EdgeInsets.all(16), child: Text(t(context, 'no_profit_yet'), style: const TextStyle(color: AppColors.muted)))
-      else
-        for (final a in team)
-          ListTile(
-            title: Text(b.employees[a.i('employee_id')]?.s('name') ?? '#${a.s('employee_id')}'),
-            subtitle: Text('${ltr('${(weights > 0 ? a.n('share_weight') / weights * 100 : 0).toStringAsFixed(1)}%')}  ·  ${t(context, 'share_weight')}: ${a.s('share_weight')}'),
-            trailing: Num(money(weights > 0 ? pool * a.n('share_weight') / weights : 0, c), style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.credit)),
+        Padding(padding: const EdgeInsets.all(16), child: Text(t(context, 'no_data'), style: const TextStyle(color: AppColors.muted)))
+      else ...[
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Row(children: [
+            Expanded(flex: 4, child: Text(t(context, 'employee'), style: head)),
+            Expanded(flex: 3, child: Text(t(context, 'total_salary'), textAlign: TextAlign.end, style: head)),
+            Expanded(flex: 3, child: Text(t(context, 'profit_share'), textAlign: TextAlign.end, style: head)),
+            Expanded(flex: 3, child: Text(t(context, 'total'), textAlign: TextAlign.end, style: head)),
+          ]),
+        ),
+        const Divider(height: 1),
+        for (final (i, a) in team.indexed)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            child: Row(children: [
+              Expanded(
+                flex: 4,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${i + 1}. ${b.employees[a.i('employee_id')]?.s('name') ?? '#${a.s('employee_id')}'}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text('${t(context, 'days')}: ${days[a.i('employee_id')] ?? 0}  ·  ${t(context, 'share_weight')}: ${a.s('share_weight')}',
+                      style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                ]),
+              ),
+              cell(money(salary[a.i('employee_id')] ?? 0)),
+              cell(money(shareOf(a)), color: AppColors.credit),
+              cell(money((salary[a.i('employee_id')] ?? 0) + shareOf(a)), bold: true),
+            ]),
           ),
-      const Divider(),
-      InfoRow(t(context, 'total_distributed'), money(pool, c)),
-      InfoRow(t(context, 'company_profit'), money(f.profit - pool, c), bold: true),
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(children: [
+            Expanded(flex: 4, child: Text(t(context, 'total'), style: const TextStyle(fontWeight: FontWeight.w800))),
+            cell(money(totSalary), bold: true),
+            cell(money(totShare), bold: true, color: AppColors.credit),
+            cell(money(totSalary + totShare), bold: true),
+          ]),
+        ),
+      ],
+      const Divider(height: 1),
+      InfoRow(t(context, 'company_profit'), money(profitLeft - totShare, c), bold: true),
     ]);
   }
 }

@@ -119,4 +119,48 @@ class ProjectFlowAndDeletesTest extends TestCase
         $this->postJson('/admin/accounts', $body)->assertStatus(409)->assertJson(['duplicate' => true]);
         $this->assertSame(1, Account::where('name', 'Double')->count());
     }
+
+    public function test_an_employee_is_assigned_once_and_earnings_add_up(): void
+    {
+        $client = $this->client();
+        $p = $this->project($client, 100000);
+        $acc = $this->client('Worker account');
+        $e = \App\Models\Employee::create(['name' => 'Worker', 'salary_type' => 'daily', 'daily_wage' => 1000, 'account_id' => $acc->id, 'is_active' => true]);
+
+        $this->postJson("/admin/projects/{$p->id}/employees", ['employee_id' => $e->id, 'share_weight' => 1])->assertSuccessful();
+        $this->postJson("/admin/projects/{$p->id}/employees", ['employee_id' => $e->id, 'share_weight' => 2])->assertStatus(422);
+        $this->assertSame(1, DB::table('project_employee')->where('project_id', $p->id)->count());
+        // the assign list no longer offers him
+        $html = $this->get("/admin/projects/{$p->id}/details")->assertOk()->getContent();
+        preg_match('/<select name="employee_id" id="employee_id".*?<\/select>/s', $html, $m);
+        $this->assertNotEmpty($m);
+        $this->assertStringNotContainsString('value="'.$e->id.'"', $m[0]);
+
+        foreach ([1, 2, 3] as $d) {
+            \App\Models\EmployeeAttendance::create(['employee_id' => $e->id, 'project_id' => $p->id, 'date' => now()->subDays($d)->toDateString(), 'status' => 'present']);
+        }
+        $f = $p->fresh()->financials();
+        $row = $f['shares'][0];
+        $this->assertSame(3, $row['days']);
+        $this->assertEquals(3000, $row['salary']);
+        // wages come off the profit first: (100000 - 3000) × 10%
+        $this->assertEquals(9700, $row['amount']);
+        $this->assertEquals(12700, $row['total']);
+        $this->assertEquals(12700, $f['team_total']);
+    }
+
+    public function test_the_journal_shows_one_line_per_entry(): void
+    {
+        $client = $this->client();
+        $p = $this->project($client);
+        $this->postJson("/admin/projects/{$p->id}/payments", ['amount' => 5000, 'client_account_id' => $client->id, 'currency_id' => $p->currency_id, 'received_in_account_id' => 1, 'payment_date' => now()->toDateString()])->assertSuccessful();
+        $this->assertSame(2, Transaction::where('table_name', 'project_payment')->count()); // both sides are still booked
+
+        $rows = collect($this->getJson('/admin/journal/data?draw=1&start=0&length=100')->assertOk()->json('data'));
+        $payment = $rows->where('type', 'project_payment');
+        $this->assertCount(1, $payment);
+        $this->assertSame($client->name, $payment->first()['account_name']);
+        $this->assertStringContainsString('Main Cash', $payment->first()['cash_account']);
+        $this->assertFalse($payment->first()['manual']);
+    }
 }

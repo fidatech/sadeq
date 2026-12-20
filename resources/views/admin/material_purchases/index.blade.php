@@ -118,7 +118,7 @@
                     {{-- Purchase Date --}}
                     <div class="col-md-4">
                         <label class="form-label">{{ __('ui.purchase_date') }} *</label>
-                        <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" id="purchase_date" name="purchase_date" class="form-control">
+                        <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" value="{{ input_date(now()) }}" id="purchase_date" name="purchase_date" class="form-control">
                     </div>
 
                     {{-- Notes --}}

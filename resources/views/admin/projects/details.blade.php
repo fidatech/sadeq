@@ -368,10 +368,10 @@
                     · {{ __('ui.other_expenses') }}: <span data-fin="other" dir="ltr">{{ number_format($f['other'], 2) }}</span>
                 </div>
 
-                {{-- the employees' part of the profit, as it stands now (booked when the project is completed) --}}
+                {{-- each employee's earnings from this project: salary (days worked), profit share, and both --}}
                 <div class="mt-3">
-                    <div class="fw-semibold">{{ __('ui.profit_share_preview') }}
-                        <span class="text-muted small">({{ __('ui.profit_share_rule', ['rate' => $f['share_rate'] * 100]) }})</span>
+                    <div class="fw-semibold">{{ __('ui.employee_earnings') }}
+                        <span class="text-muted small">({{ $project->status === 'completed' ? __('ui.earnings_booked') : __('ui.profit_share_rule', ['rate' => $f['share_rate'] * 100]) }})</span>
                     </div>
                     <div class="table-responsive">
                         <table class="table-sm mb-0 table align-middle">
@@ -379,9 +379,10 @@
                                 <tr>
                                     <th width="44">#</th>
                                     <th>{{ __('ui.employee') }}</th>
-                                    <th class="text-center">{{ __('ui.weight') }}</th>
-                                    <th class="text-center">%</th>
-                                    <th class="text-end">{{ __('ui.amount') }}</th>
+                                    <th class="text-center">{{ __('ui.days') }}</th>
+                                    <th class="text-end">{{ __('ui.total_salary') }}</th>
+                                    <th class="text-end">{{ __('ui.profit_share') }}</th>
+                                    <th class="text-end">{{ __('ui.total') }}</th>
                                 </tr>
                             </thead>
                             <tbody id="projectShares">
@@ -389,18 +390,21 @@
                                     <tr>
                                         <td class="text-muted">{{ $loop->iteration }}</td>
                                         <td>{{ $s['name'] }}</td>
-                                        <td class="text-center">{{ $s['weight'] }}</td>
-                                        <td class="text-center" dir="ltr">{{ $s['percent'] }}%</td>
-                                        <td class="text-end fw-semibold" dir="ltr">{{ number_format($s['amount'], 2) }}</td>
+                                        <td class="text-center" dir="ltr">{{ $s['days'] }}</td>
+                                        <td class="text-end" dir="ltr">{{ number_format($s['salary'], 2) }}</td>
+                                        <td class="text-end" dir="ltr">{{ number_format($s['amount'], 2) }} <small class="text-muted">({{ $s['percent'] }}%)</small></td>
+                                        <td class="text-end fw-semibold" dir="ltr">{{ number_format($s['total'], 2) }}</td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="5" class="text-muted text-center">{{ __('ui.no_employees_assigned') }}</td></tr>
+                                    <tr><td colspan="6" class="text-muted text-center">{{ __('ui.no_employees_assigned') }}</td></tr>
                                 @endforelse
                             </tbody>
                             <tfoot>
-                                <tr class="fw-bold">
-                                    <td colspan="4">{{ __('ui.total') }}</td>
+                                <tr class="fw-bold table-light">
+                                    <td colspan="3">{{ __('ui.total') }}</td>
+                                    <td class="text-end" dir="ltr" data-fin="team_salary">{{ number_format($f['team_salary'], 2) }}</td>
                                     <td class="text-end" dir="ltr" data-fin="share_pool">{{ number_format($f['share_pool'], 2) }}</td>
+                                    <td class="text-end" dir="ltr" data-fin="team_total">{{ number_format($f['team_total'], 2) }}</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -745,7 +749,9 @@
                         </label>
                         <select name="employee_id" id="employee_id" class="form-select">
                             <option value="">{{ __('ui.select_employee') }}</option>
-                            @foreach ($employees as $employee)
+                            {{-- an employee already on this project is not offered again --}}
+                            @php $onProject = $project->employees()->pluck('employees.id')->all(); @endphp
+                            @foreach ($employees->whereNotIn('id', $onProject) as $employee)
                                 <option value="{{ $employee->id }}">
                                     {{ $employee->name }} ({{ $employee->position }})
                                 </option>
@@ -807,7 +813,7 @@
 
                         <div class="col-md-6">
                             <label>{{ __('ui.date') }} *</label>
-                            <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control" id="expense_date" name="expense_date">
+                            <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" value="{{ input_date(now()) }}" class="form-control" id="expense_date" name="expense_date">
                         </div>
 
                         <div class="col-12">
@@ -980,7 +986,7 @@
 
                     <div class="mb-2">
                         <label>{{ __('ui.date') }}</label>
-                        <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" class="form-control" name="payment_date">
+                        <input type="text" data-shamsi-date inputmode="numeric" autocomplete="off" dir="ltr" placeholder="1405/01/01" value="{{ input_date(now()) }}" class="form-control" name="payment_date">
                     </div>
 
                     <div class="mb-2">
@@ -1033,8 +1039,9 @@
                 $('[data-fin="cash"]').toggleClass('text-primary', f.cash >= 0).toggleClass('text-danger', f.cash < 0);
                 if (Array.isArray(f.shares) && f.shares.length) {
                     $('#projectShares').html(f.shares.map((s, i) =>
-                        `<tr><td class="text-muted">${i + 1}</td><td>${$('<i>').text(s.name).html()}</td><td class="text-center">${s.weight}</td>` +
-                        `<td class="text-center" dir="ltr">${s.percent}%</td><td class="text-end fw-semibold" dir="ltr">${fmt(s.amount)}</td></tr>`).join(''));
+                        `<tr><td class="text-muted">${i + 1}</td><td>${$('<i>').text(s.name).html()}</td><td class="text-center" dir="ltr">${s.days}</td>` +
+                        `<td class="text-end" dir="ltr">${fmt(s.salary)}</td><td class="text-end" dir="ltr">${fmt(s.amount)} <small class="text-muted">(${s.percent}%)</small></td>` +
+                        `<td class="text-end fw-semibold" dir="ltr">${fmt(s.total)}</td></tr>`).join(''));
                 }
             });
         }

@@ -143,17 +143,46 @@ class Project extends Model
         $contract  = (float) $this->contract_amount;
         $expenses  = round($materials + $other, 2);
 
-        // the employees' part of the profit, split by their share weights (as on completion)
-        $pool = round(max($contract - $expenses, 0) * self::PROFIT_SHARE_RATE, 2);
-        $team = $this->employees()->get();
+        // each employee's earnings from this project: salary (wages for the days worked) and profit share.
+        // Once completed they are what was booked; before, what completion would book now.
+        $completed = $this->status === 'completed';
+        $team = $this->employees()->orderBy('employees.id')->get();
+        $days = \App\Models\EmployeeAttendance::where('project_id', $this->id)
+            ->whereIn('status', ['present', 'half_day', 'on_site'])
+            ->selectRaw('employee_id, COUNT(*) as n')->groupBy('employee_id')->pluck('n', 'employee_id');
+        $booked = $completed ? $this->expenses()->whereNotNull('employee_id')->get(['employee_id', 'amount', 'currency_id'])
+            ->groupBy('employee_id')->map(fn ($rows) => $sum($rows, 'amount')) : collect();
+        $bookedShares = $completed ? $this->profitShares()->get()->groupBy('employee_id')
+            ->map(fn ($rows) => round((float) $rows->sum('amount'), 2)) : collect();
+
+        $wages = $team->mapWithKeys(fn ($e) => [$e->id => $completed
+            ? (float) ($booked[$e->id] ?? 0)
+            : self::wageFor($e, (int) ($days[$e->id] ?? 0))]);
+        // wages not booked yet come off the profit before the employees' part is worked out (as on completion)
+        $pending = $completed ? 0 : round($wages->sum(), 2);
+        $pool = round(max($contract - $expenses - $pending, 0) * self::PROFIT_SHARE_RATE, 2);
         $weights = (float) $team->sum(fn ($e) => (float) $e->pivot->share_weight);
-        $shares = $team->map(fn ($e) => [
-            'employee_id' => $e->id,
-            'name'        => $e->name,
-            'weight'      => (float) $e->pivot->share_weight,
-            'percent'     => $weights > 0 ? round((float) $e->pivot->share_weight / $weights * 100, 2) : 0,
-            'amount'      => $weights > 0 ? round($pool * (float) $e->pivot->share_weight / $weights, 2) : 0,
-        ])->values()->all();
+
+        $shares = $team->map(function ($e) use ($completed, $bookedShares, $pool, $weights, $wages, $days) {
+            $weight = (float) $e->pivot->share_weight;
+            $share = $completed ? (float) ($bookedShares[$e->id] ?? 0)
+                : ($weights > 0 ? round($pool * $weight / $weights, 2) : 0);
+            $salary = round((float) $wages[$e->id], 2);
+
+            return [
+                'employee_id' => $e->id,
+                'name'        => $e->name,
+                'days'        => (int) ($days[$e->id] ?? 0),
+                'weight'      => $weight,
+                'percent'     => $weights > 0 ? round($weight / $weights * 100, 2) : 0,
+                'salary'      => $salary,
+                'amount'      => $share,
+                'total'       => round($salary + $share, 2),
+            ];
+        })->values()->all();
+        if ($completed) {
+            $pool = round(collect($shares)->sum('amount'), 2);
+        }
 
         return [
             'currency'  => $this->currency?->code,
@@ -168,7 +197,24 @@ class Project extends Model
             'share_rate' => self::PROFIT_SHARE_RATE,
             'share_pool' => $pool,
             'shares'     => $shares,
+            'wages_pending' => $pending,
+            'team_salary' => round(collect($shares)->sum('salary'), 2),
+            'team_total'  => round(collect($shares)->sum('total'), 2),
         ];
+    }
+
+    /** An employee's wage for [days] worked: daily wage × days, or monthly salary / 30 × days (as on completion). */
+    public static function wageFor(Employee $e, int $days): float
+    {
+        if ($days <= 0) {
+            return 0;
+        }
+
+        return match ($e->salary_type) {
+            'daily'   => round($days * (float) ($e->daily_wage ?? 0), 2),
+            'monthly' => round($days * (float) ($e->monthly_salary ?? 0) / 30, 2),
+            default   => 0,
+        };
     }
 
     /** Keeps the stored total_expenses / total_profit equal to the records. */

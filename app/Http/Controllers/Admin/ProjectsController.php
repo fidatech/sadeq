@@ -427,11 +427,12 @@ class ProjectsController extends Controller
     public function assignEmployee(Request $request, Project $project)
     {
         $data = $request->validate([
-            'employee_id'  => ['required', 'exists:employees,id'],
+            'employee_id'  => ['required', 'exists:employees,id',
+                Rule::unique('project_employee', 'employee_id')->where('project_id', $project->id)],
             'role'         => ['nullable', 'string', 'max:255'],
             'share_weight' => ['nullable', 'numeric', 'min:0'],
             'is_lead'      => ['nullable', 'boolean'],
-        ]);
+        ], ['employee_id.unique' => __('ui.employee_already_on_project')]);
 
         $employeeId = $data['employee_id'];
         $isLead     = (bool)($data['is_lead'] ?? false);
@@ -527,19 +528,8 @@ class ProjectsController extends Controller
                     continue;
                 }
 
-                // Calculate wage
-                $wageAmount = 0;
-
-                if ($emp->salary_type === 'daily') {
-
-                    $dailyRate = $emp->daily_wage ?? 0;
-                    $wageAmount = $workingDays * $dailyRate;
-                } elseif ($emp->salary_type === 'monthly') {
-
-                    $monthly = $emp->monthly_salary ?? 0;
-                    $perDay  = $monthly / 30;
-                    $wageAmount = round($workingDays * $perDay, 2);
-                }
+                // the same wage the project page shows before completion
+                $wageAmount = Project::wageFor($emp, $workingDays);
 
                 if ($wageAmount > 0) {
 

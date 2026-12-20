@@ -210,7 +210,7 @@ class _EmployeeFormState extends State<EmployeeForm> {
   late final _position = TextEditingController(text: widget.employee?.s('position'));
   late final _wage = TextEditingController(text: widget.employee == null ? '' : money(widget.employee!.n(widget.employee!.s('salary_type') == 'monthly' ? 'monthly_salary' : 'daily_wage')).replaceAll(',', ''));
   late String _type = widget.employee?.s('salary_type') == 'monthly' ? 'monthly' : 'daily';
-  late DateTime? _joined = widget.employee?.date('joining_date');
+  late DateTime? _joined = widget.employee == null ? DateTime.now() : widget.employee!.date('joining_date');
   late bool _active = widget.employee?.b('is_active') ?? true;
   bool _busy = false;
 
