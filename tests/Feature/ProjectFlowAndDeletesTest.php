@@ -163,4 +163,25 @@ class ProjectFlowAndDeletesTest extends TestCase
         $this->assertStringContainsString('Main Cash', $payment->first()['cash_account']);
         $this->assertFalse($payment->first()['manual']);
     }
+
+    public function test_deleting_a_journal_entry_deletes_all_of_it(): void
+    {
+        $client = $this->client();
+        $p = $this->project($client);
+        $this->postJson("/admin/projects/{$p->id}/payments", ['amount' => 5000, 'client_account_id' => $client->id, 'currency_id' => $p->currency_id, 'received_in_account_id' => 1, 'payment_date' => now()->toDateString()])->assertSuccessful();
+        $this->assertEquals(5000, $p->fresh()->financials()['received']);
+
+        $row = collect($this->getJson('/admin/journal/data?draw=1&start=0&length=100')->json('data'))->firstWhere('type', 'project_payment');
+        $this->deleteJson('/admin/journal/'.$row['id'])->assertSuccessful();
+
+        $this->assertSame(0, Transaction::where('table_name', 'project_payment')->count());
+        $this->assertSame(0, DB::table('project_payments')->where('project_id', $p->id)->count());
+        $this->assertEquals(0, $p->fresh()->financials()['received']);
+
+        // a manual transaction goes alone
+        $t = Transaction::create(['account_id' => $client->id, 'currency_id' => $p->currency_id, 'amount' => 10, 'transaction_type' => 'credit', 'status' => 'active', 'is_visible' => true, 'created_by' => auth()->id()]);
+        $before = Transaction::count();
+        $this->deleteJson('/admin/journal/'.$t->id)->assertSuccessful();
+        $this->assertSame($before - 1, Transaction::count());
+    }
 }

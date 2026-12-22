@@ -271,6 +271,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/journal/data', [JournalController::class, 'data'])->name('admin.journal.data');
     Route::get('/journal/summary', [JournalController::class, 'summary'])->name('admin.journal.summary');
     Route::get('/journal/export', [JournalController::class, 'export'])->name('admin.journal.export');
+    Route::delete('/journal/{transaction}', [JournalController::class, 'destroy'])->name('admin.journal.destroy')->middleware('permission.feedback:delete journal');
 
     // System Settings
     Route::get('/settings', [SettingsController::class, 'index'])->name('admin.settings.index')->middleware('permission.feedback:view settings');

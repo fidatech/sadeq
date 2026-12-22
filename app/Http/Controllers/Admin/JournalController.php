@@ -111,6 +111,40 @@ class JournalController extends Controller
         return abs($value) < 0.000001 ? 0.0 : $value;
     }
 
+    /**
+     * Delete one journal entry: every transaction of it (both sides), and the record it came from
+     * (a payment, an expense, a material purchase or use, a profit share), so pages and balances agree.
+     * A project's contract line removes only its transactions; the project stays.
+     */
+    public function destroy(Transaction $transaction)
+    {
+        $rows = $transaction->table_name && $transaction->table_row_id
+            ? Transaction::where('table_name', $transaction->table_name)->where('table_row_id', $transaction->table_row_id)
+            : Transaction::whereKey($transaction->id);
+        $count = (clone $rows)->count();
+        $id = $transaction->table_row_id;
+
+        DB::transaction(function () use ($transaction, $rows, $id) {
+            match ($transaction->table_name) {
+                // these undo stock too, as on their own pages
+                'material_purchases' => ($m = \App\Models\MaterialPurchase::find($id))
+                    ? app(MaterialPurchasesController::class)->destroy($m) : null,
+                'project_materials' => ($m = \App\Models\ProjectMaterial::find($id))
+                    ? app(ProjectMaterialsController::class)->destroy($m) : null,
+                'project_payment', 'project_payments' => \App\Models\ProjectPayment::find($id)?->delete(),
+                'project_expense', 'expenses' => \App\Models\Expense::find($id)?->delete(),
+                'project_profit_share_details' => DB::table('project_profit_share_details')->where('id', $id)->delete(),
+                default => null,
+            };
+            $rows->delete();
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => __('ui.journal_entry_deleted', ['n' => $count]),
+        ]);
+    }
+
     public function export(Request $request)
     {
         $transactions = $this->entries($request);

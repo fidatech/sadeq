@@ -579,4 +579,7 @@ return [
     'earnings_booked' => 'as booked on completion',
     'days' => 'Days',
     'profit_share' => 'Profit share',
+    'journal_entry_deleted' => 'Deleted, with its :n related transactions.',
+    'journal_delete_manual' => 'This transaction will be deleted.',
+    'journal_delete_linked' => 'This entry and all its related transactions will be deleted, with the payment, expense or purchase it belongs to.',
 ];

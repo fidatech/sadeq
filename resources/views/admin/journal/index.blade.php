@@ -233,7 +233,7 @@
                             return `
                                 <div class="btn-group btn-group-sm gap-2" role="group">
                                     @can('delete journal')
-                                        ${row.manual ? `<button class="btn btn-outline-danger rounded-pill btn-sm btn-delete" data-id="${id}" title="Delete"><i class="bi bi-trash"></i></button>` : ''}
+                                        <button class="btn btn-outline-danger rounded-pill btn-sm btn-delete" data-id="${id}" data-manual="${row.manual ? 1 : 0}" title="{{ __('ui.delete') }}"><i class="bi bi-trash"></i></button>
                                     @endcan
                                     @can('send-whatsapp journal')
                                     <a href="${whatsappLink}" target="_blank" class="btn btn-outline-success rounded-pill btn-sm" title="Send on WhatsApp"><i class="bi bi-whatsapp"></i></a>
@@ -273,6 +273,7 @@
             // 2. Today = yesterday balance + current range net
             // 3. Summary chart and currency total display
 
+            window.journalLoadSummary = () => loadSummary();
             function loadSummary() {
                 $('#currency_nets').html('<div class="text-muted">Loading summary...</div>');
 
@@ -366,39 +367,29 @@
         });
 
 
+        // deleting an entry deletes all of it: both sides, and the payment/expense/purchase it came from
         $(document).on('click', '.btn-delete', function() {
             const id = $(this).data('id');
-
+            const manual = $(this).data('manual') == 1;
             Swal.fire({
-                title: 'Are you sure?',
-                text: 'This will permanently delete the transaction.',
+                title: @json(__('ui.are_you_sure')),
+                text: manual ? @json(__('ui.journal_delete_manual')) : @json(__('ui.journal_delete_linked')),
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: 'Yes, delete it!'
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: @json(__('ui.delete')),
+                cancelButtonText: @json(__('ui.cancel')),
             }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: `/admin/transactions/${id}`,
-                        method: 'DELETE',
-                        data: {
-                            _token: '{{ csrf_token() }}'
-                        },
-                        success: function() {
-                            Swal.fire({
-                                title: 'Deleted!',
-                                text: 'Transaction deleted.',
-                                icon: 'success',
-                                showConfirmButton: false,
-                                timer: 3000
-                            }).then(() => {
-                                location.reload();
-                            });
-                        },
-                        error: function() {
-                            Swal.fire('Error', 'Failed to delete transaction.', 'error');
-                        }
-                    });
-                }
+                if (!result.isConfirmed) return;
+                $.ajax({
+                    url: `{{ url('admin/journal') }}/${id}`,
+                    method: 'POST',
+                    data: { _token: '{{ csrf_token() }}', _method: 'DELETE' },
+                }).done((res) => {
+                    Swal.fire({ icon: 'success', title: @json(__('ui.deleted')), text: res.message, timer: 1600, showConfirmButton: false });
+                    $('#journal-table').DataTable().ajax.reload(null, false);
+                    if (window.journalLoadSummary) window.journalLoadSummary();
+                }).fail((xhr) => Swal.fire({ icon: 'error', title: @json(__('ui.error')), text: xhr.responseJSON?.message || @json(__('ui.something_went_wrong')) }));
             });
         });
     </script>
