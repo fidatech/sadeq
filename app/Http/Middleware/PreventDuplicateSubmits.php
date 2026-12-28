@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The same change sent twice within a few seconds (a double click, or a slow connection that sends
  * the form again) is saved once: the second one is answered with 409 and changes nothing.
+ * A form that carries its own key is left to OncePerForm, which knows a repeat from a second paper.
  * Different data, or the same data after the pause, goes through as usual.
  */
 class PreventDuplicateSubmits
@@ -18,7 +19,7 @@ class PreventDuplicateSubmits
 
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->isMethodSafe() || $request->is('login', 'logout', 'api/*', 'admin/attendance/fetch') || $request->attributes->get('mobile_op')) {
+        if ($request->isMethodSafe() || $request->is('login', 'logout', 'api/*', 'admin/attendance/fetch') || $request->attributes->get('mobile_op') || $request->attributes->get('once')) {
             return $next($request);
         }
         $payload = $request->except(['_token', '_method']);
