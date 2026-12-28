@@ -14,3 +14,6 @@ Artisan::command('queue:run-once', function () {
         '--timeout' => 60,
     ]);
 })->describe('Runs the queue once (for cron on shared hosting)');
+
+// Every night a copy of the database, kept 14 days in storage/app/backups (not reachable from the web).
+\Illuminate\Support\Facades\Schedule::command('backup:database')->dailyAt('01:30')->timezone('Asia/Kabul')->withoutOverlapping();

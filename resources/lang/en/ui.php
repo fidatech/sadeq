@@ -547,6 +547,7 @@ return [
     'fin_cash_hint' => 'received − expenses',
     'account_protected' => 'This account is used by the system (main cash or purchases) and cannot be deleted.',
     'already_saving' => 'This is being saved already. Please wait.',
+    'already_saved' => 'This form was already saved. It was not saved a second time.',
     'payroll_note_marked_days' => 'Only the days marked on the attendance page are counted; Fridays too are counted only when marked.',
     'payment_date' => 'Date',
     'saved' => 'Saved',

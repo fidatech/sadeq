@@ -79,6 +79,10 @@
         <script src="{{ asset('assets/vendor/js/bootstrap.js') }}"></script>
         <script src="{{ asset('libs/sweetalert2@11/sweetalert2.all.min.js') }}"></script>
         <script>window.ERP_TEXT = {{ Illuminate\Support\Js::from(['noResults' => __('ui.no_results')]) }};</script>
+        {{-- every form carries its own key: when it arrives twice, the server saves it once (OncePerForm) --}}
+        <script>document.addEventListener('submit',function(e){var f=e.target;if(!f.elements._once&&(f.getAttribute('method')||'').toLowerCase()==='post')f.insertAdjacentHTML('beforeend','<input type="hidden" name="_once" value="'+Date.now().toString(36)+Math.random().toString(36).slice(2)+'">')},true)</script>
+        {{-- an answer arrived (forms sent without leaving the page): the next paper gets a new key --}}
+        <script>jQuery(document).ajaxSuccess(function(){document.querySelectorAll('input[name=_once]').forEach(function(i){i.remove()})})</script>
         <script src="{{ asset_v('fida/js/app.js') }}"></script>
         <script src="{{ asset_v('fida/js/shamsi.js') }}"></script>
         @yield('js')

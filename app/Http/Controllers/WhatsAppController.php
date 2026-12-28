@@ -20,7 +20,7 @@ class WhatsappController extends Controller
         $qr = null;
 
         if ($session->session_id) {
-            $response = Http::withHeaders([
+            $response = Http::connectTimeout(5)->timeout(15)->withHeaders([
                 'Authorization' => 'Bearer ' . $session->api_key
             ])->get("https://www.wasenderapi.com/api/whatsapp-sessions/{$session->session_id}");
 
@@ -29,7 +29,7 @@ class WhatsappController extends Controller
 
         if ($status !== 'connected') {
             // Start a new connection
-            $start = Http::withHeaders([
+            $start = Http::connectTimeout(5)->timeout(15)->withHeaders([
                 'Authorization' => 'Bearer ' . $session->api_key
             ])->post("https://www.wasenderapi.com/api/whatsapp-sessions/connect");
 
@@ -37,10 +37,9 @@ class WhatsappController extends Controller
             if ($session_id) {
                 $session->update(['session_id' => $session_id]);
 
-                $qrRes = Http::withHeaders([
+                $qrRes = Http::connectTimeout(5)->timeout(15)->withHeaders([
                     'Authorization' => 'Bearer ' . $session->api_key
                 ])->get("https://www.wasenderapi.com/api/whatsapp-sessions/{$session_id}/qrcode");
-                \Log::info('QR response:', ['data' => $qrRes->body()]); // Add this to debug
                 $qr = $qrRes->json()['qr'] ?? null;
             }
         }
@@ -52,11 +51,10 @@ class WhatsappController extends Controller
 {
     $token = env('WASENDER_API_KEY');
 
-    $response = Http::withHeaders([
+    $response = Http::connectTimeout(5)->timeout(15)->withHeaders([
         'Authorization' => 'Bearer ' . $token
     ])->get('https://www.wasenderapi.com/api/whatsapp-sessions');
 
-    \Log::info('WhatsApp sessions response:', ['body' => $response->body()]);
 
     $sessions = $response->json();
 
